@@ -1,0 +1,129 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+
+async function makePng(page: Page, width: number, height: number) {
+  const base64 = await page.evaluate(({ width, height }) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = "#006386";
+    context.fillRect(width / 4, height / 4, width / 2, height / 2);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }, { width, height });
+  return Buffer.from(base64, "base64");
+}
+
+async function downloadImage(page: Page, label: string) {
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: label, exact: true }).click();
+  const download = await pending;
+  return { filename: download.suggestedFilename(), bytes: await readFile((await download.path()) as string) };
+}
+
+test("background removal compares actual PNG output with keyboard controls and reuses the source", async ({ page }) => {
+  const apiRequests: string[] = [];
+  page.on("request", (request) => { if (request.url().includes("/image-tools/")) apiRequests.push(request.url()); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/remove-background");
+  await page.locator('input[type="file"]').setInputFiles({ name: "subject.png", mimeType: "image/png", buffer: await makePng(page, 64, 32) });
+  const threshold = page.getByRole("slider", { name: "Threshold", exact: true });
+  await expect(threshold).toHaveValue("44");
+  await page.getByRole("button", { name: "Remove Background", exact: true }).click();
+  const comparison = page.getByRole("slider", { name: "Before and after comparison", exact: true });
+  await expect(comparison).toHaveValue("50");
+  await comparison.press("Home");
+  await expect(comparison).toHaveValue("0");
+  await comparison.press("End");
+  await expect(comparison).toHaveValue("100");
+  await comparison.press("ArrowLeft");
+  await expect(comparison).toHaveValue("99");
+  await page.getByRole("button", { name: "Original", exact: true }).click();
+  await expect(page.getByRole("img", { name: "Original", exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Result", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Result", exact: true }).click();
+  await expect(page.getByRole("img", { name: "Result", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(comparison).toHaveValue("99");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const output = await downloadImage(page, "Download PNG");
+  expect(output.filename).toBe("subject_no-bg.png");
+  expect([output.bytes.readUInt32BE(16), output.bytes.readUInt32BE(20)]).toEqual([64, 32]);
+  const alpha = await page.evaluate(async (base64) => {
+    const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type: "image/png" }));
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return [context.getImageData(0, 0, 1, 1).data[3], context.getImageData(32, 16, 1, 1).data[3]];
+  }, output.bytes.toString("base64"));
+  expect(alpha).toEqual([0, 255]);
+  await threshold.press("ArrowRight");
+  await expect(threshold).toHaveValue("45");
+  await expect(page.getByText("Threshold: 44 · Edge Softness: 18", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Apply settings", exact: true }).click();
+  await expect(page.getByText("Threshold: 45 · Edge Softness: 18", { exact: true })).toBeVisible();
+  await expect(comparison).toHaveValue("50");
+  expect(apiRequests).toEqual([]);
+  await page.getByRole("button", { name: "Process Another", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Select image", exact: true })).toBeVisible();
+  await expect(threshold).toHaveValue("44");
+});
+
+test("upscale uses the existing API, displays actual output size and preserves the last successful result on retry failure", async ({ page }) => {
+  const submitted: string[] = [];
+  const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "x-locale,x-job-token,content-type", "access-control-allow-methods": "GET,POST,OPTIONS" };
+  await page.addInitScript(() => Object.defineProperty(window, "EventSource", { value: undefined, configurable: true }));
+  await page.goto("/upscale-image");
+  const source = await makePng(page, 32, 16);
+  const artifact = await makePng(page, 48, 24);
+  const retriedArtifact = await makePng(page, 128, 64);
+  await page.route("**/image-tools/**", async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "OPTIONS") await route.fulfill({ status: 204, headers });
+    else if (path.endsWith("/ai/super-resolution") && request.method() === "POST") {
+      submitted.push(request.postData() ?? "");
+      await route.fulfill({ json: { id: String(submitted.length) }, headers });
+    } else if (path.endsWith("/artifacts/first.png")) {
+      await route.fulfill({ contentType: "image/png", body: artifact, headers });
+    } else if (path.endsWith("/artifacts/retried.png")) {
+      await route.fulfill({ contentType: "image/png", body: retriedArtifact, headers });
+    } else if (/\/jobs\/\d+$/.test(path)) {
+      const id = path.split("/").pop();
+      if (id === "2") await route.fulfill({ json: { id, status: "failed", progress: 20, error: "Mock upscale failure" }, headers });
+      else await route.fulfill({ json: { id, status: "completed", progress: 100, output: { enhancedUrl: id === "1" ? "/image-tools/artifacts/first.png" : "/image-tools/artifacts/retried.png" } }, headers });
+    } else await route.fulfill({ status: 404, headers });
+  });
+  await expect(page.getByText("Images are uploaded to the server for processing.", { exact: true })).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles({ name: "subject.png", mimeType: "image/png", buffer: source });
+  await page.getByRole("button", { name: "2x", exact: true }).click();
+  await page.getByRole("button", { name: /Portrait \(Face Enhance\)/ }).click();
+  const estimate = page.getByText("Estimated output dimensions", { exact: true }).locator("..");
+  await expect(estimate).toContainText("64 × 32 px");
+  await page.getByRole("button", { name: "Upscale 2x", exact: true }).click();
+  const outputSize = page.getByText("Output size", { exact: true }).locator("..");
+  await expect(outputSize).toContainText("48 × 24 px");
+  expect(submitted[0]).toMatch(/name="scale"\r?\n\r?\n2/);
+  expect(submitted[0]).toMatch(/name="faceEnhance"\r?\n\r?\ntrue/);
+  const comparison = page.getByRole("slider", { name: "Before and after comparison", exact: true });
+  await expect(comparison).toHaveValue("50");
+  await page.getByRole("button", { name: "4x", exact: true }).click();
+  await page.getByRole("button", { name: "Upscale 4x", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Mock upscale failure" })).toBeVisible();
+  await expect(outputSize).toContainText("48 × 24 px");
+  const old = await downloadImage(page, "Download Image");
+  expect(old.filename).toBe("subject_upscaled_2x.png");
+  expect(old.bytes.equals(artifact)).toBe(true);
+  await page.getByRole("button", { name: "Upscale 4x", exact: true }).click();
+  await expect(outputSize).toContainText("128 × 64 px");
+  await expect(page.getByRole("alert").filter({ hasText: "Mock upscale failure" })).toHaveCount(0);
+  const latest = await downloadImage(page, "Download Image");
+  expect(latest.filename).toBe("subject_upscaled_4x.png");
+  expect(latest.bytes.equals(retriedArtifact)).toBe(true);
+  expect(submitted).toHaveLength(3);
+});

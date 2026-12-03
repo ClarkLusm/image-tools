@@ -1,237 +1,54 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useLocale } from "next-intl";
-import { Loader2, Scissors } from "lucide-react";
-import { motion } from "framer-motion";
-import { Uploader } from "@/app/components/shared/uploader";
+import { Button } from "@/app/components/ui/button";
+import { Slider } from "@/app/components/ui/slider";
+import { ImageComparisonWorkspace } from "@/app/components/shared/image-comparison-workspace";
+import { useEditorSession } from "@/app/components/shared/use-editor-session";
 import { useImageWorker } from "@/hooks/use-image-worker";
-import { downloadBlob, formatBytes } from "@/lib/image-utils";
-import BeforeAfterSlider from "@/app/components/home/before-after-slider";
+import { loadImage } from "@/lib/image-utils";
 import { pickText } from "@/lib/localized-text";
 
 export default function RemoveBackgroundClient() {
   const locale = useLocale();
-  const [file, setFile] = useState<File | null>(null);
-  const [resultBlob, setResultBlob] = useState<Blob | null>(null);
   const [threshold, setThreshold] = useState(44);
   const [softness, setSoftness] = useState(18);
-  const { processImage, isProcessing, error } = useImageWorker();
-
-  const beforeUrl = useMemo(() => {
-    if (!file) return null;
-    return URL.createObjectURL(file);
-  }, [file]);
-
-  const afterUrl = useMemo(() => {
-    if (!resultBlob) return null;
-    return URL.createObjectURL(resultBlob);
-  }, [resultBlob]);
-
-  useEffect(() => {
-    return () => {
-      if (beforeUrl) URL.revokeObjectURL(beforeUrl);
-    };
-  }, [beforeUrl]);
-
-  useEffect(() => {
-    return () => {
-      if (afterUrl) URL.revokeObjectURL(afterUrl);
-    };
-  }, [afterUrl]);
-
-  const handleProcess = async () => {
-    if (!file) return;
-    setResultBlob(null);
-    const blob = await processImage("remove-background", file, {
-      background: { threshold, softness },
-    });
-    if (blob) setResultBlob(blob);
-  };
-
-  const handleDownload = () => {
-    if (!resultBlob || !file) return;
-    const filename = file.name.replace(/\.[^/.]+$/, "") + "_no-bg.png";
-    downloadBlob(resultBlob, filename);
-  };
-
-  return (
-    <div
-      className="space-y-8"
-      data-tool-active-image={file ? "true" : undefined}
-    >
-      {!resultBlob && (
-        <Uploader
-          processingLocation="local"
-          onFileSelect={(nextFile) => {
-            setFile(nextFile);
-            setResultBlob(null);
-          }}
-          accept={{
-            "image/jpeg": [".jpg", ".jpeg"],
-            "image/png": [".png"],
-            "image/webp": [".webp"],
-          }}
-          isProcessing={isProcessing}
-          aside={
-            file ? (
-              <div>
-                <h3 className="mb-5 text-lg font-semibold">
-                  {pickText(locale, {
-                    en: "Background Detection",
-                    vi: "Nhận diện nền",
-                    de: "Hintergrunderkennung",
-                  })}
-                </h3>
-
-                <div className="space-y-5">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <label className="font-medium">
-                        {pickText(locale, {
-                          en: "Threshold",
-                          vi: "Ngưỡng nhận diện",
-                          de: "Schwellenwert",
-                        })}
-                      </label>
-                      <span className="text-muted-foreground">{threshold}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={8}
-                      max={120}
-                      step={1}
-                      value={threshold}
-                      disabled={isProcessing}
-                      onChange={(event) => setThreshold(Number(event.target.value))}
-                      className="w-full accent-primary"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <label className="font-medium">
-                        {pickText(locale, {
-                          en: "Edge Softness",
-                          vi: "Độ mềm viền",
-                          de: "Kantenweichheit",
-                        })}
-                      </label>
-                      <span className="text-muted-foreground">{softness}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={60}
-                      step={1}
-                      value={softness}
-                      disabled={isProcessing}
-                      onChange={(event) => setSoftness(Number(event.target.value))}
-                      className="w-full accent-primary"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleProcess}
-                  disabled={isProcessing}
-                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-4 font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-50 disabled:transform-none"
-                >
-                  {isProcessing ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      {pickText(locale, {
-                        en: "Removing background...",
-                        vi: "Đang xóa nền...",
-                        de: "Hintergrund wird entfernt...",
-                      })}
-                    </>
-                  ) : (
-                    <>
-                      <Scissors className="h-5 w-5" />
-                      {pickText(locale, {
-                        en: "Remove Background",
-                        vi: "Xóa nền",
-                        de: "Hintergrund entfernen",
-                      })}
-                    </>
-                  )}
-                </button>
-              </div>
-            ) : undefined
-          }
-        />
-      )}
-
-      {error && <p className="text-sm text-red-500 text-center">{error}</p>}
-
-      {resultBlob && (
-        <motion.section
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="rounded-2xl p-8 text-center bg-gray-100"
-        >
-          <h3 className="text-2xl font-bold mb-2">
-            {pickText(locale, {
-              en: "Background Removed",
-              vi: "Đã xóa nền",
-              de: "Hintergrund entfernt",
-            })}
-          </h3>
-          <p className="text-muted-foreground mb-6">
-            {pickText(locale, {
-              en: "Output file size",
-              vi: "Dung lượng tệp đầu ra",
-              de: "Größe der Ausgabedatei",
-            })}:{" "}
-            <span className="font-semibold">{formatBytes(resultBlob.size)}</span>
-          </p>
-
-          {beforeUrl && afterUrl && (
-            <div className="mx-auto mb-8 max-w-4xl">
-              <BeforeAfterSlider
-                beforeSrc={beforeUrl}
-                afterSrc={afterUrl}
-                alt={
-                  pickText(locale, {
-                    en: "Before and after background removal comparison",
-                    vi: "So sánh trước và sau khi xóa nền",
-                    de: "Vorher-nachher-Vergleich der Hintergrundentfernung",
-                  })
-                }
-                imageFit="contain"
-                className="aspect-[16/10] bg-white"
-              />
-            </div>
-          )}
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
-              onClick={handleDownload}
-              className="px-8 py-4 bg-primary text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
-            >
-              {pickText(locale, {
-                en: "Download PNG",
-                vi: "Tải PNG xuống",
-                de: "PNG herunterladen",
-              })}
-            </button>
-            <button
-              onClick={() => {
-                setFile(null);
-                setResultBlob(null);
-              }}
-              className="px-8 py-4 bg-white text-foreground border border-border font-bold rounded-xl shadow-sm hover:bg-secondary transition-all"
-            >
-              {pickText(locale, {
-                en: "Process Another",
-                vi: "Xử lý ảnh khác",
-                de: "Weiteres Bild bearbeiten",
-              })}
-            </button>
-          </div>
-        </motion.section>
-      )}
-    </div>
+  const { processImage } = useImageWorker();
+  const editor = useEditorSession(
+    pickText(locale, { en: "This image could not be opened.", vi: "Không thể mở ảnh này.", de: "Dieses Bild konnte nicht geöffnet werden." }),
+    pickText(locale, { en: "Background removal failed. Try again.", vi: "Xóa nền thất bại. Hãy thử lại.", de: "Hintergrundentfernung fehlgeschlagen. Versuche es erneut." }),
   );
+  const thresholdLabel = pickText(locale, { en: "Threshold", vi: "Ngưỡng nhận diện", de: "Schwellenwert" });
+  const softnessLabel = pickText(locale, { en: "Edge Softness", vi: "Độ mềm viền", de: "Kantenweichheit" });
+  return <ImageComparisonWorkspace {...editor} processingLocation="local"
+    onSelect={editor.select} onReset={() => { editor.reset(); setThreshold(44); setSoftness(18); }}
+    downloadLabel={pickText(locale, { en: "Download PNG", vi: "Tải PNG xuống", de: "PNG herunterladen" })}
+    settings={<>
+      <h2 className="text-base font-semibold">{pickText(locale, { en: "Background Detection", vi: "Nhận diện nền", de: "Hintergrunderkennung" })}</h2>
+      <p className="text-xs text-muted-foreground">{pickText(locale, {
+        en: "Color-based removal works best with simple backgrounds. All processing stays on your device.",
+        vi: "Xóa nền theo màu phù hợp nhất với nền đơn giản. Mọi xử lý diễn ra trên thiết bị của bạn.",
+        de: "Die farbbasierte Entfernung funktioniert am besten bei einfachen Hintergründen. Die Verarbeitung bleibt auf deinem Gerät.",
+      })}</p>
+      <div>
+        <label htmlFor="background-threshold" className="text-sm font-medium">{thresholdLabel}</label>
+        <span aria-hidden="true" className="float-right text-sm tabular-nums text-primary">{threshold}</span>
+        <Slider id="background-threshold" min={8} max={120} step={1} value={threshold} disabled={editor.busy} onChange={(event) => setThreshold(Number(event.target.value))} />
+      </div>
+      <div>
+        <label htmlFor="background-softness" className="text-sm font-medium">{softnessLabel}</label>
+        <span aria-hidden="true" className="float-right text-sm tabular-nums text-primary">{softness}</span>
+        <Slider id="background-softness" min={0} max={60} step={1} value={softness} disabled={editor.busy} onChange={(event) => setSoftness(Number(event.target.value))} />
+      </div>
+      <Button variant="secondary" className="w-full" disabled={editor.busy} onClick={() => { setThreshold(44); setSoftness(18); }}>{pickText(locale, { en: "Reset settings", vi: "Đặt lại thiết lập", de: "Einstellungen zurücksetzen" })}</Button>
+    </>}
+    actions={<Button variant={editor.result ? "secondary" : "primary"} disabled={!editor.source?.dimensions} loading={editor.busy} onClick={() => void editor.run(async (file) => {
+      const blob = await processImage("remove-background", file, { background: { threshold, softness } });
+      if (!blob) return null;
+      const image = await loadImage(blob);
+      return { blob, dimensions: { width: image.naturalWidth, height: image.naturalHeight },
+        filename: file.name.replace(/\.[^/.]+$/, "") + "_no-bg.png",
+        note: `${thresholdLabel}: ${threshold} · ${softnessLabel}: ${softness}` };
+    })}>{editor.result ? pickText(locale, { en: "Apply settings", vi: "Áp dụng thiết lập", de: "Einstellungen anwenden" }) : pickText(locale, { en: "Remove Background", vi: "Xóa nền", de: "Hintergrund entfernen" })}</Button>} />;
 }
