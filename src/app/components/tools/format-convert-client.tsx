@@ -2,33 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Download,
-  Loader2,
-  Settings,
-  SlidersHorizontal,
-} from "lucide-react";
-import { motion } from "framer-motion";
+import { Download, Settings, X } from "lucide-react";
 import { Uploader } from "@/app/components/shared/uploader";
+import { Button, IconButton } from "@/app/components/ui/button";
+import { Card } from "@/app/components/ui/card";
+import { Slider } from "@/app/components/ui/slider";
+import { ToolWorkspace } from "@/app/components/shared/tool-workspace";
+import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
+import { ToolFeedback } from "@/app/components/shared/tool-feedback";
+import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
+import { ProgressBar } from "@/app/components/shared/batch-progress";
+import { ResultSummary } from "@/app/components/shared/result-summary";
+import { BatchThumbnail, batchStatusLabel } from "@/app/components/shared/batch-workspace-helpers";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
-import {
-  createConvertToSvgJob,
-  downloadImageToolsArtifact,
-  resolveSingleJobDownloadUrl,
-  waitForImageToolsJobCompletion,
-} from "@/lib/image-tools-api";
+import { createConvertToSvgJob, downloadImageToolsArtifact, resolveSingleJobDownloadUrl, waitForImageToolsJobCompletion } from "@/lib/image-tools-api";
 import { downloadZip } from "@/lib/zip-utils";
 import { useImageWorker } from "@/app/hooks/use-image-worker";
 import { pickText } from "@/lib/localized-text";
 
-type WorkerConvertTask =
-  | "convert-to-jpg"
-  | "convert-to-webp"
-  | "convert-to-png";
+type WorkerConvertTask = "convert-to-jpg" | "convert-to-webp" | "convert-to-png";
 type ConvertTask = WorkerConvertTask | "convert-to-svg";
-
 type FormatConvertClientProps = {
   task: ConvertTask;
   accept: Record<string, string[]>;
@@ -40,752 +33,210 @@ type FormatConvertClientProps = {
   note?: string;
   autoProcessOnSelect?: boolean;
 };
-
-type ManualFormatConvertClientProps = Omit<FormatConvertClientProps, "task"> & {
-  task: WorkerConvertTask;
-};
-
-type ManualResultItem = {
-  file: File;
-  blob: Blob;
-};
-
-type AutoConversionItem = {
-  id: string;
+type ConversionItem = {
+  id: number;
   file: File;
   previewUrl: string;
-  status: "pending" | "processing" | "done" | "failed";
+  status: BatchStatus;
   blob?: Blob;
   error?: string;
+  appliedQuality?: number;
 };
 
-export default function FormatConvertClient(props: FormatConvertClientProps) {
-  if (props.autoProcessOnSelect || props.task === "convert-to-svg") {
-    return <AutoFormatConvertClient {...props} />;
-  }
-
-  return <ManualFormatConvertClient {...(props as ManualFormatConvertClientProps)} />;
-}
-
-function ManualFormatConvertClient({
-  task,
-  accept,
-  outputExt,
-  outputMime,
-  qualityDefault = 0.9,
-  showQuality = true,
-  buttonLabel,
-  note,
-}: ManualFormatConvertClientProps) {
-  const locale = useLocale();
-  const [files, setFiles] = useState<File[]>([]);
-  const [results, setResults] = useState<ManualResultItem[]>([]);
-  const [status, setStatus] = useState<"idle" | "processing" | "done">(
-    "idle",
-  );
-  const [quality, setQuality] = useState(qualityDefault);
-
-  const { processImage, isProcessing, error } = useImageWorker();
-  const resultsRef = useRef<HTMLDivElement | null>(null);
-
-  const handleProcess = async () => {
-    if (files.length === 0) return;
-    setResults([]);
-    setStatus("processing");
-
-    const nextResults: ManualResultItem[] = [];
-
-    for (const file of files) {
-      const blob = await processImage(task, file, {
-        quality,
-        mimeType: outputMime,
-        fillWhite: outputMime === "image/jpeg",
-      });
-
-      if (blob) {
-        nextResults.push({ file, blob });
-      }
-    }
-
-    setResults(nextResults);
-    setStatus("done");
-  };
-
-  const buildFilename = (file: File) =>
-    file.name.replace(/\.[^/.]+$/, "") + outputExt;
-
-  const handleDownload = (item: ManualResultItem) => {
-    downloadBlob(item.blob, buildFilename(item.file));
-  };
-
-  const handleDownloadAll = async () => {
-    if (results.length <= 1) return;
-    await downloadZip(
-      results.map((item) => ({
-        blob: item.blob,
-        filename: buildFilename(item.file),
-      })),
-      "converted-images.zip",
-    );
-  };
-
-  useEffect(() => {
-    if (results.length === 0) return;
-    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [results.length]);
-
-  return (
-    <div
-      className="space-y-8"
-      data-tool-active-image={files.length > 0 ? "true" : undefined}
-    >
-      {results.length === 0 && (
-        <Uploader
-          processingLocation="local"
-          onFileSelect={(file) => setFiles([file])}
-          onFilesSelect={(selected) => setFiles(selected)}
-          accept={accept}
-          isProcessing={isProcessing}
-          maxFiles={10}
-          aside={
-            files.length > 0 ? (
-              <div>
-                {showQuality && (
-                  <>
-                    <div className="mb-6 flex items-center gap-4">
-                      <SlidersHorizontal className="h-5 w-5 text-primary" />
-                      <h3 className="font-semibold text-lg">
-                        {pickText(locale, {
-                          en: "Quality Settings",
-                          vi: "Cài đặt chất lượng",
-                          de: "Qualitätseinstellungen",
-                        })}
-                      </h3>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div className="flex justify-between">
-                        <label className="text-sm font-medium">
-                          {pickText(locale, {
-                            en: "Quality",
-                            vi: "Chất lượng",
-                            de: "Qualität",
-                          })}
-                        </label>
-                        <span className="text-sm text-muted-foreground">
-                          {Math.round(quality * 100)}%
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0.1"
-                        max="1.0"
-                        step="0.01"
-                        value={quality}
-                        onChange={(event) =>
-                          setQuality(parseFloat(event.target.value))
-                        }
-                        className="w-full accent-primary"
-                      />
-                    </div>
-                  </>
-                )}
-
-                {note && (
-                  <p className="text-sm text-muted-foreground">{note}</p>
-                )}
-
-                <button
-                  onClick={handleProcess}
-                  disabled={isProcessing}
-                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-4 font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-50 disabled:transform-none"
-                >
-                  {isProcessing || status === "processing" ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />{" "}
-                      {pickText(locale, {
-                        en: "Converting in background...",
-                        vi: "Đang chuyển đổi trong nền...",
-                        de: "Wird im Hintergrund konvertiert...",
-                      })}
-                    </>
-                  ) : (
-                    `${buttonLabel ?? (pickText(locale, {
-                      en: "Convert",
-                      vi: "Chuyển đổi",
-                      de: "Konvertieren",
-                    }))}${files.length > 1 ? ` (${files.length} ${pickText(locale, {
-                      en: "files",
-                      vi: "tệp",
-                      de: "Dateien",
-                    })})` : ""}`
-                  )}
-                </button>
-              </div>
-            ) : undefined
-          }
-        />
-      )}
-
-      {error && <p className="text-center text-sm text-red-500">{error}</p>}
-
-      {results.length > 0 && (
-        <motion.div
-          ref={resultsRef}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="rounded-xl border border-green-200 bg-green-50/50 p-8 text-center dark:border-green-900/50 dark:bg-green-900/10"
-        >
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/50 dark:text-green-400">
-            <Download className="h-8 w-8" />
-          </div>
-          <h3 className="mb-2 text-2xl font-bold">
-            {pickText(locale, {
-              en: "Conversion Complete!",
-              vi: "Chuyển đổi hoàn tất!",
-              de: "Konvertierung abgeschlossen!",
-            })}
-          </h3>
-          <p className="mb-6 text-muted-foreground">
-            {pickText(locale, {
-              en: `Converted ${results.length} file${results.length > 1 ? "s" : ""}.`,
-              vi: `Đã chuyển đổi ${results.length} tệp.`,
-              de: `${results.length} Datei${results.length > 1 ? "en" : ""} konvertiert.`,
-            })}
-          </p>
-
-          <div className="mb-6 space-y-3">
-            {results.map((item) => (
-              <div
-                key={`${item.file.name}-${item.file.lastModified}`}
-                className="flex items-center justify-between gap-4 rounded-xl border border-border/50 bg-secondary/30 px-4 py-3 text-left"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">
-                    {item.file.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatBytes(item.blob.size)}
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleDownload(item)}
-                  className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white shadow transition-all hover:shadow-md"
-                >
-                  {pickText(locale, {
-                    en: "Download",
-                    vi: "Tải xuống",
-                    de: "Herunterladen",
-                  })}
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            {results.length > 1 ? (
-              <button
-                onClick={() => {
-                  void handleDownloadAll();
-                }}
-                className="rounded-xl bg-primary px-8 py-4 font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
-              >
-                {pickText(locale, {
-                  en: "Download All",
-                  vi: "Tải xuống tất cả",
-                  de: "Alle herunterladen",
-                })}
-              </button>
-            ) : (
-              <button
-                onClick={() => handleDownload(results[0])}
-                className="rounded-xl bg-primary px-8 py-4 font-bold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
-              >
-                {pickText(locale, {
-                  en: "Download Image",
-                  vi: "Tải ảnh xuống",
-                  de: "Bild herunterladen",
-                })}
-              </button>
-            )}
-            <button
-              onClick={() => {
-                setFiles([]);
-                setResults([]);
-                setStatus("idle");
-              }}
-              className="rounded-xl border border-border bg-white px-8 py-4 font-bold text-foreground shadow-sm transition-all hover:bg-secondary"
-            >
-              {pickText(locale, {
-                en: "Convert Another",
-                vi: "Chuyển ảnh khác",
-                de: "Weitere Datei konvertieren",
-              })}
-            </button>
-          </div>
-        </motion.div>
-      )}
-    </div>
-  );
-}
-
-function AutoFormatConvertClient({
-  task,
-  accept,
-  outputExt,
-  outputMime,
-  qualityDefault = 0.9,
-  showQuality = true,
-  note,
+export default function FormatConvertClient({
+  task, accept, outputExt, outputMime, qualityDefault = 0.9, showQuality = true,
+  buttonLabel, note, autoProcessOnSelect = false,
 }: FormatConvertClientProps) {
   const locale = useLocale();
-  const [items, setItems] = useState<AutoConversionItem[]>([]);
-  const [status, setStatus] = useState<"idle" | "processing" | "done">("idle");
+  const auto = autoProcessOnSelect || task === "convert-to-svg";
+  const [items, setItems] = useState<ConversionItem[]>([]);
   const [quality, setQuality] = useState(qualityDefault);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-
+  const [isSettingsOpen, setIsSettingsOpen] = useState(!auto);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [zipBusy, setZipBusy] = useState(false);
+  const itemsRef = useRef<ConversionItem[]>([]);
+  const sequenceRef = useRef(0);
+  const activeRef = useRef<AbortController | null>(null);
   const { processImage } = useImageWorker();
-  const itemsRef = useRef<AutoConversionItem[]>([]);
-  const runIdRef = useRef(0);
-  const resultsRef = useRef<HTMLDivElement | null>(null);
 
-  const revokePreviewUrls = (entries: AutoConversionItem[]) => {
-    entries.forEach((entry) => {
-      URL.revokeObjectURL(entry.previewUrl);
-    });
-  };
-
-  const appendItems = (nextItems: AutoConversionItem[]) => {
-    setItems((prev) => {
-      const mergedItems = [...prev, ...nextItems];
-      itemsRef.current = mergedItems;
-      return mergedItems;
-    });
-  };
-
-  const createItemId = (file: File, index: number) => {
-    if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-      return crypto.randomUUID();
-    }
-
-    return `${file.name}-${file.size}-${file.lastModified}-${Date.now()}-${index}`;
-  };
-
-  const updateItem = (
-    itemId: string,
-    updater: (item: AutoConversionItem) => AutoConversionItem,
-  ) => {
-    setItems((prev) => {
-      const next = prev.map((item) =>
-        item.id === itemId ? updater(item) : item,
-      );
-      itemsRef.current = next;
-      return next;
-    });
-  };
-
-  useEffect(() => {
-    return () => {
-      runIdRef.current += 1;
-      revokePreviewUrls(itemsRef.current);
-    };
+  // All list mutations use the same synchronous snapshot; object URLs are created
+  // outside state updaters and revoked on removal, replacement or unmount.
+  function commitItems(next: ConversionItem[]) {
+    itemsRef.current = next;
+    setItems(next);
+  }
+  function updateItem(id: number, changes: Partial<ConversionItem>) {
+    commitItems(itemsRef.current.map((item) => item.id === id ? { ...item, ...changes } : item));
+  }
+  useEffect(() => () => {
+    activeRef.current?.abort();
+    activeRef.current = null;
+    itemsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    itemsRef.current = [];
   }, []);
 
-  useEffect(() => {
-    if (items.length === 0) return;
-    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [items.length]);
-
-  const convertSelectedFile = async (file: File) => {
+  async function convertFile(file: File, appliedQuality: number, signal: AbortSignal) {
     if (task === "convert-to-svg") {
       const jobId = await createConvertToSvgJob(file);
-      const completedJob = await waitForImageToolsJobCompletion(jobId);
-      const downloadUrl = resolveSingleJobDownloadUrl(completedJob, [
-        "convertedUrl",
-        "resultUrl",
-      ]);
-
-      if (!downloadUrl) {
-        throw new Error(
-          pickText(locale, {
-            en: "The SVG output is not available yet.",
-            vi: "Tệp SVG đầu ra hiện chưa sẵn sàng.",
-            de: "Die SVG-Ausgabe ist noch nicht verfügbar.",
-          }),
-        );
-      }
-
-      return downloadImageToolsArtifact(downloadUrl);
+      const completed = await waitForImageToolsJobCompletion(jobId, { signal });
+      const url = resolveSingleJobDownloadUrl(completed, ["convertedUrl", "resultUrl"]);
+      if (!url) throw new Error(pickText(locale, { en: "The SVG output is not available yet.", vi: "Tệp SVG đầu ra hiện chưa sẵn sàng.", de: "Die SVG-Ausgabe ist noch nicht verfügbar." }));
+      return downloadImageToolsArtifact(url);
     }
-
-    const blob = await processImage(task, file, {
-      quality,
-      mimeType: outputMime,
-      fillWhite: outputMime === "image/jpeg",
-    });
-
-    if (!blob) {
-      throw new Error(
-        pickText(locale, {
-          en: "Conversion failed. Please try another image.",
-          vi: "Chuyển đổi thất bại. Vui lòng thử ảnh khác.",
-          de: "Die Konvertierung ist fehlgeschlagen. Bitte versuche es mit einem anderen Bild.",
-        }),
-      );
-    }
-
+    const blob = await processImage(task, file, { quality: appliedQuality, mimeType: outputMime, fillWhite: outputMime === "image/jpeg" });
+    if (!blob) throw new Error(pickText(locale, { en: "Conversion failed. Please try another image.", vi: "Chuyển đổi thất bại. Vui lòng thử ảnh khác.", de: "Die Konvertierung ist fehlgeschlagen. Versuche es mit einem anderen Bild." }));
     return blob;
-  };
+  }
 
-  const buildFilename = (file: File) =>
-    file.name.replace(/\.[^/.]+$/, "") + outputExt;
-
-  const handleProcess = async (selectedFiles: File[]) => {
-    if (selectedFiles.length === 0) return;
-
-    const currentRunId = runIdRef.current;
-
-    const nextItems: AutoConversionItem[] = selectedFiles.map((file, index) => ({
-      id: createItemId(file, index),
-      file,
-      previewUrl: URL.createObjectURL(file),
-      status: "pending",
-    }));
-
-    appendItems(nextItems);
-    setStatus("processing");
-
-    for (const item of nextItems) {
-      if (runIdRef.current !== currentRunId) {
-        return;
+  async function run(selected: ConversionItem[]) {
+    if (!selected.length || activeRef.current) return;
+    const controller = new AbortController();
+    activeRef.current = controller;
+    const applied = quality;
+    const ids = new Set(selected.map((item) => item.id));
+    setBusy(true);
+    setError(null);
+    commitItems(itemsRef.current.map((item) => ids.has(item.id)
+      ? { ...item, status: "pending", blob: undefined, error: undefined, appliedQuality: showQuality && task !== "convert-to-svg" ? applied : undefined }
+      : item));
+    try {
+      for (const item of selected) {
+        if (controller.signal.aborted) return;
+        updateItem(item.id, { status: "processing" });
+        try {
+          const blob = await convertFile(item.file, applied, controller.signal);
+          if (controller.signal.aborted) return;
+          updateItem(item.id, { status: "done", blob });
+        } catch (failure) {
+          if (controller.signal.aborted) return;
+          updateItem(item.id, { status: "failed", error: failure instanceof Error ? failure.message : pickText(locale, { en: "Conversion failed.", vi: "Chuyển đổi thất bại.", de: "Konvertierung fehlgeschlagen." }) });
+        }
       }
-
-      updateItem(item.id, (currentItem) => ({
-        ...currentItem,
-        status: "processing",
-        error: undefined,
-      }));
-
-      try {
-        const blob = await convertSelectedFile(item.file);
-
-        if (runIdRef.current !== currentRunId) {
-          return;
-        }
-
-        updateItem(item.id, (currentItem) => ({
-          ...currentItem,
-          status: "done",
-          blob,
-        }));
-      } catch (error) {
-        if (runIdRef.current !== currentRunId) {
-          return;
-        }
-
-        updateItem(item.id, (currentItem) => ({
-          ...currentItem,
-          status: "failed",
-          error:
-            error instanceof Error
-              ? error.message
-              : pickText(locale, {
-                en: "Conversion failed. Please try another image.",
-                vi: "Chuyển đổi thất bại. Vui lòng thử ảnh khác.",
-                de: "Die Konvertierung ist fehlgeschlagen. Bitte versuche es mit einem anderen Bild.",
-              }),
-        }));
+    } finally {
+      if (activeRef.current === controller) {
+        activeRef.current = null;
+        setBusy(false);
       }
     }
+  }
 
-    if (runIdRef.current !== currentRunId) {
+  function selectFiles(files: File[]) {
+    if (!files.length || activeRef.current || zipBusy) return;
+    const next = files.map((file): ConversionItem => ({
+      id: ++sequenceRef.current, file, previewUrl: URL.createObjectURL(file), status: "pending",
+    }));
+    if (!auto) itemsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    commitItems(auto ? [...itemsRef.current, ...next] : next);
+    setError(null);
+    if (auto) void run(next);
+  }
+
+  function remove(id: number) {
+    if (activeRef.current || zipBusy) return;
+    const item = itemsRef.current.find((entry) => entry.id === id);
+    if (item) URL.revokeObjectURL(item.previewUrl);
+    commitItems(itemsRef.current.filter((entry) => entry.id !== id));
+  }
+
+  function clear() {
+    if (activeRef.current || zipBusy) return;
+    itemsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    commitItems([]);
+    setError(null);
+  }
+
+  const filename = (file: File) => file.name.replace(/\.[^/.]+$/, "") + outputExt;
+  const done = items.filter((item): item is ConversionItem & { blob: Blob } => item.status === "done" && Boolean(item.blob));
+  const failed = items.filter((item) => item.status === "failed");
+  const pending = items.filter((item) => item.status === "pending");
+  const changed = done.filter((item) => item.appliedQuality !== undefined && item.appliedQuality !== quality);
+  const progressLabel = pickText(locale, { en: "Batch Progress", vi: "Tiến trình hàng loạt", de: "Fortschritt des Stapels" });
+  const resultsLabel = pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" });
+  const retryLabel = pickText(locale, { en: "Retry", vi: "Thử lại", de: "Erneut versuchen" });
+  const reconvertLabel = pickText(locale, { en: "Apply new quality", vi: "Áp dụng chất lượng mới", de: "Neue Qualität anwenden" });
+  const downloadLabel = pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" });
+  const zipLabel = pickText(locale, { en: "Download All (ZIP)", vi: "Tải tất cả (ZIP)", de: "Alle herunterladen (ZIP)" });
+
+  async function downloadResults() {
+    if (busy || zipBusy || !done.length) return;
+    if (done.length === 1) {
+      downloadBlob(done[0].blob, filename(done[0].file));
       return;
     }
+    setZipBusy(true);
+    try {
+      await downloadZip(done.map((item) => ({ blob: item.blob, filename: filename(item.file) })), "converted-images.zip");
+    } catch {
+      setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." }));
+    } finally {
+      setZipBusy(false);
+    }
+  }
 
-    setStatus("done");
-  };
-
-  const handleDownload = (item: AutoConversionItem) => {
-    if (!item.blob) return;
-    downloadBlob(item.blob, buildFilename(item.file));
-  };
-
-  const doneItems = items.filter(
-    (item): item is AutoConversionItem & { blob: Blob } =>
-      item.status === "done" && Boolean(item.blob),
-  );
-  const processingCount = items.filter(
-    (item) => item.status === "pending" || item.status === "processing",
-  ).length;
-  const failedCount = items.filter((item) => item.status === "failed").length;
-
-  const handleDownloadAll = async () => {
-    if (doneItems.length <= 1) return;
-    await downloadZip(
-      doneItems.map((item) => ({
-        blob: item.blob,
-        filename: buildFilename(item.file),
-      })),
-      "converted-images.zip",
-    );
-  };
-
-  const renderSettingsPanel = () => (
-    <div className="rounded-xl border border-border/70 bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
-      <div className="mb-6 flex items-center gap-3">
-        <SlidersHorizontal className="h-5 w-5 text-primary" />
-        <div>
-          <h3 className="font-semibold text-lg">
-            {pickText(locale, {
-              en: "Quality Settings",
-              vi: "Cài đặt chất lượng",
-              de: "Qualitätseinstellungen",
-            })}
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            {pickText(locale, {
-              en: `Current quality ${Math.round(quality * 100)}%`,
-              vi: `Chất lượng hiện tại ${Math.round(quality * 100)}%`,
-              de: `Aktuelle Qualität ${Math.round(quality * 100)}%`,
-            })}
-          </p>
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">
-            {pickText(locale, {
-              en: "Quality",
-              vi: "Chất lượng",
-              de: "Qualität",
-            })}
-          </label>
-          <span className="text-sm text-muted-foreground">
-            {Math.round(quality * 100)}%
-          </span>
-        </div>
-        <input
-          type="range"
-          min="0.1"
-          max="1.0"
-          step="0.01"
-          value={quality}
-          onChange={(event) => setQuality(parseFloat(event.target.value))}
-          className="w-full accent-primary"
-        />
-      </div>
-    </div>
-  );
-
-  const settingsTrigger = showQuality ? (
-    <button
-      type="button"
-      onClick={() => setIsSettingsOpen((value) => !value)}
-      className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border shadow-sm transition-colors ${
-        isSettingsOpen
-          ? "border-primary bg-primary text-white"
-          : "border-border bg-white/95 text-foreground hover:bg-secondary"
-      }`}
-      aria-label={
-        pickText(locale, {
-          en: "Toggle quality settings",
-          vi: "Bật hoặc tắt cài đặt chất lượng",
-          de: "Qualitätseinstellungen ein- oder ausblenden",
-        })
-      }
-      aria-pressed={isSettingsOpen}
-    >
-      <Settings className="h-4.5 w-4.5" />
-    </button>
-  ) : undefined;
-
+  const qualitySettings = showQuality && task !== "convert-to-svg" && isSettingsOpen;
   return (
-    <div
-      className="space-y-8"
-      data-tool-active-image={items.length > 0 ? "true" : undefined}
-    >
-      {showQuality && isSettingsOpen ? (
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-8">
-            <Uploader
-              processingLocation={task === "convert-to-svg" ? "server" : "local"}
-              onFileSelect={(file) => {
-                void handleProcess([file]);
-              }}
-              onFilesSelect={(selected) => {
-                void handleProcess(selected);
-              }}
-              accept={accept}
-              isProcessing={status === "processing"}
-              maxFiles={10}
-              showSelectedPreview={false}
-              topRightAction={settingsTrigger}
-            />
-          </div>
-          <div className="lg:col-span-4">{renderSettingsPanel()}</div>
-        </div>
-      ) : (
-        <Uploader
-          processingLocation={task === "convert-to-svg" ? "server" : "local"}
-          onFileSelect={(file) => {
-            void handleProcess([file]);
-          }}
-          onFilesSelect={(selected) => {
-            void handleProcess(selected);
-          }}
-          accept={accept}
-          isProcessing={status === "processing"}
-          maxFiles={10}
-          showSelectedPreview={false}
-          topRightAction={settingsTrigger}
-        />
-      )}
-
-      {note ? (
-        <div className="rounded-xl border border-border/70 bg-card/80 px-4 py-3 text-sm text-muted-foreground shadow-sm">
-          {note}
-        </div>
-      ) : null}
-
-      {items.length > 0 && (
-        <motion.div
-          ref={resultsRef}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="overflow-hidden rounded-xl border border-border/70 bg-white shadow-[0_28px_80px_rgba(15,23,42,0.08)]"
-        >
-          <div className="border-b border-border/60 bg-gradient-to-r from-primary/[0.08] via-white to-white px-4 py-4 sm:px-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  {processingCount > 0
-                    ? pickText(locale, {
-                      en: `${doneItems.length} of ${items.length} files finished. The rest are still processing.`,
-                      vi: `${doneItems.length}/${items.length} tệp đã xong. Các tệp còn lại vẫn đang xử lý.`,
-                      de: `${doneItems.length} von ${items.length} Dateien sind fertig. Die übrigen werden noch verarbeitet.`,
-                    })
-                    : pickText(locale, {
-                      en: `${doneItems.length} file${doneItems.length > 1 ? "s" : ""} converted successfully.${failedCount > 0 ? ` ${failedCount} file${failedCount > 1 ? "s" : ""} failed.` : ""}`,
-                      vi: `${doneItems.length} tệp đã được chuyển đổi thành công.${failedCount > 0 ? ` ${failedCount} tệp thất bại.` : ""}`,
-                      de: `${doneItems.length} Datei${doneItems.length > 1 ? "en wurden" : " wurde"} erfolgreich konvertiert.${failedCount > 0 ? ` ${failedCount} Datei${failedCount > 1 ? "en sind" : " ist"} fehlgeschlagen.` : ""}`,
-                    })}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                {doneItems.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleDownloadAll();
-                    }}
-                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-[0_16px_36px_rgba(37,99,235,0.24)] transition-transform hover:-translate-y-0.5"
-                  >
-                    <Download className="h-4 w-4" />
-                    {pickText(locale, {
-                      en: "Download All",
-                      vi: "Tải xuống tất cả",
-                      de: "Alle herunterladen",
-                    })}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3 px-4 py-4 sm:px-6 sm:py-6">
-            {items.map((item) => {
-              const sizeLabel = item.blob
-                ? `${formatBytes(item.file.size)} -> ${formatBytes(item.blob.size)}`
-                : formatBytes(item.file.size);
-
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-4 border-b border-border/70 py-2.5 sm:flex-row sm:items-center"
-                >
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-muted/40">
-                      <img
-                        src={item.previewUrl}
-                        alt={item.file.name}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-foreground sm:text-base">
-                        {item.file.name}
-                      </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-sm">
-                        <span>{sizeLabel}</span>
-                        {item.status === "failed" && item.error && (
-                          <span className="font-medium text-destructive">
-                            {item.error}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 sm:justify-end">
-                    <div
-                      className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                        item.status === "done"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : item.status === "failed"
-                            ? "bg-destructive/10 text-destructive"
-                            : "bg-primary/10 text-primary"
-                      }`}
-                    >
-                      {item.status === "done" ? (
-                        <CheckCircle2 className="h-4 w-4" />
-                      ) : item.status === "failed" ? (
-                        <AlertCircle className="h-4 w-4" />
-                      ) : (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      )}
-                      {item.status === "done"
-                        ? pickText(locale, {
-                          en: "Ready",
-                          vi: "Sẵn sàng",
-                          de: "Bereit",
-                        })
-                        : item.status === "failed"
-                          ? pickText(locale, {
-                            en: "Failed",
-                            vi: "Thất bại",
-                            de: "Fehlgeschlagen",
-                          })
-                          : pickText(locale, {
-                            en: "Converting",
-                            vi: "Đang chuyển đổi",
-                            de: "Wird konvertiert",
-                          })}
-                    </div>
-
-                    {item.blob && (
-                      <button
-                        type="button"
-                        onClick={() => handleDownload(item)}
-                        className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(37,99,235,0.2)] transition-transform hover:-translate-y-0.5"
-                      >
-                        <Download className="h-4 w-4" />
-                        {pickText(locale, {
-                          en: "Download",
-                          vi: "Tải xuống",
-                          de: "Herunterladen",
-                        })}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
-      )}
+    <div data-tool-active-image={items.length ? "true" : undefined}>
+      <ToolWorkspace settings={qualitySettings ? (
+        <Card className="space-y-4">
+          <h2 className="text-base font-semibold">{pickText(locale, { en: "Quality Settings", vi: "Cài đặt chất lượng", de: "Qualitätseinstellungen" })}</h2>
+          <label htmlFor="conversion-quality" className="flex justify-between text-sm font-medium">
+            {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })}
+            <span className="text-primary">{Math.round(quality * 100)}%</span>
+          </label>
+          <Slider id="conversion-quality" min={0.1} max={1} step={0.01} value={quality} disabled={busy || zipBusy} onChange={(event) => setQuality(Number(event.target.value))} />
+          <p className="text-xs text-muted-foreground">{pickText(locale, { en: "Existing results keep their applied quality until converted again.", vi: "Kết quả hiện có giữ chất lượng đã áp dụng cho đến khi chuyển đổi lại.", de: "Vorhandene Ergebnisse behalten ihre Qualität bis zur erneuten Konvertierung." })}</p>
+          {changed.length > 0 && <Button variant="secondary" className="w-full" disabled={busy || zipBusy} onClick={() => void run(changed)}>{reconvertLabel} ({changed.length})</Button>}
+        </Card>
+      ) : undefined} actions={items.length > 0 ? (
+        <ToolActionBar>
+          {!auto && pending.length > 0 && <Button disabled={busy || zipBusy} onClick={() => void run(pending)}>{buttonLabel ?? pickText(locale, { en: "Convert", vi: "Chuyển đổi", de: "Konvertieren" })} ({pending.length})</Button>}
+          {failed.length > 0 && <Button variant="secondary" disabled={busy || zipBusy} onClick={() => void run(failed)}>{retryLabel} ({failed.length})</Button>}
+          <Button variant="secondary" disabled={busy || zipBusy} onClick={clear}>{pickText(locale, { en: "Clear list", vi: "Xóa danh sách", de: "Liste leeren" })}</Button>
+          {done.length > 0 && <Button disabled={busy || zipBusy} loading={zipBusy} onClick={() => void downloadResults()}><Download aria-hidden="true" className="size-4" />{done.length > 1 ? zipLabel : downloadLabel}</Button>}
+        </ToolActionBar>
+      ) : undefined}>
+        <Uploader processingLocation={task === "convert-to-svg" ? "server" : "local"}
+          onFileSelect={(file) => selectFiles([file])} onFilesSelect={selectFiles}
+          accept={accept} maxFiles={10} showSelectedPreview={false} isProcessing={busy || zipBusy}
+          topRightAction={showQuality && task !== "convert-to-svg" ? (
+            <IconButton aria-label={pickText(locale, { en: "Toggle quality settings", vi: "Bật hoặc tắt cài đặt chất lượng", de: "Qualitätseinstellungen ein- oder ausblenden" })}
+              aria-pressed={isSettingsOpen} onClick={() => setIsSettingsOpen((value) => !value)}><Settings aria-hidden="true" className="size-5" /></IconButton>
+          ) : undefined} />
+        {items.length > 0 && <p className="text-xs text-muted-foreground">{auto ? pickText(locale, { en: "New images are added to this batch.", vi: "Ảnh mới được thêm vào danh sách hiện tại.", de: "Neue Bilder werden diesem Stapel hinzugefügt." }) : pickText(locale, { en: "Selecting new images replaces this batch.", vi: "Chọn ảnh mới sẽ thay thế danh sách hiện tại.", de: "Eine neue Auswahl ersetzt diesen Stapel." })}</p>}
+        {note && <ToolFeedback tone="info">{note}</ToolFeedback>}
+        {outputMime === "image/jpeg" && <p className="text-xs text-muted-foreground">{pickText(locale, { en: "JPEG does not support transparency. Transparent areas are filled with white.", vi: "JPEG không hỗ trợ nền trong suốt. Vùng trong suốt được tô trắng.", de: "JPEG unterstützt keine Transparenz. Transparente Bereiche werden weiß gefüllt." })}</p>}
+        {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
+        {items.length > 0 && <>
+          <Card className="space-y-3">
+            <h2 className="text-base font-semibold">{progressLabel}</h2>
+            <p role="status" className="text-sm text-body">{pickText(locale, {
+              en: `${done.length} of ${items.length} completed · ${failed.length} failed`,
+              vi: `${done.length}/${items.length} hoàn tất · ${failed.length} thất bại`,
+              de: `${done.length} von ${items.length} fertig · ${failed.length} fehlgeschlagen`,
+            })}</p>
+            <ProgressBar value={(done.length + failed.length) * 100 / items.length} label={progressLabel} />
+          </Card>
+          {done.length > 0 && <ResultSummary metrics={[
+            { label: pickText(locale, { en: "Original", vi: "Gốc", de: "Original" }), value: formatBytes(done.reduce((sum, item) => sum + item.file.size, 0)) },
+            { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(done.reduce((sum, item) => sum + item.blob.size, 0)) },
+            { label: pickText(locale, { en: "Format", vi: "Định dạng", de: "Format" }), value: outputExt.replace(/^\./, "").toUpperCase() },
+          ]} />}
+          <section aria-label={resultsLabel} className="rounded-ui-lg border border-border bg-surface">
+            {items.map((item) => <BatchFileRow key={item.id} name={item.file.name}
+              preview={<BatchThumbnail url={item.previewUrl} />}
+              details={<>{formatBytes(item.file.size)}{item.blob && <> → {formatBytes(item.blob.size)}</>}
+                {item.appliedQuality !== undefined && <> · {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })} {Math.round(item.appliedQuality * 100)}%</>}</>}
+              status={<FileStatus status={item.status} label={batchStatusLabel(locale, item.status)} />}
+              error={item.error}
+              actions={<>
+                {item.blob && <IconButton aria-label={pickText(locale, { en: `Download ${item.file.name}`, vi: `Tải ${item.file.name}`, de: `${item.file.name} herunterladen` })} onClick={() => item.blob && downloadBlob(item.blob, filename(item.file))}><Download aria-hidden="true" className="size-4" /></IconButton>}
+                {item.status === "failed" && <Button variant="secondary" size="compact" disabled={busy || zipBusy} onClick={() => void run([item])}>{retryLabel}</Button>}
+                <IconButton disabled={busy || zipBusy} aria-label={pickText(locale, { en: `Remove ${item.file.name}`, vi: `Xóa ${item.file.name}`, de: `${item.file.name} entfernen` })} onClick={() => remove(item.id)}><X aria-hidden="true" className="size-4" /></IconButton>
+              </>} />)}
+          </section>
+        </>}
+      </ToolWorkspace>
     </div>
   );
 }
