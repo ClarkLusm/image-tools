@@ -160,7 +160,8 @@ export function UploaderCore({
             isDragActive && "border-primary bg-primary-soft",
             isDragReject && "border-error bg-error/5",
           )}>
-            <input {...getInputProps({ "aria-label": selectLabel })} />
+            {/* The visible native button is the sole accessible file-picker control. */}
+            <input {...getInputProps({ "aria-hidden": true })} />
             {topRightAction && <div className="flex justify-end px-3 pt-3">{topRightAction}</div>}
             {!hasPreview ? (
               <div className="flex flex-col items-center gap-3 px-4 py-8 text-center sm:px-8 sm:py-12">

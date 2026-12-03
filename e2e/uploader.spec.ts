@@ -6,8 +6,10 @@ const image = (name: string) => ({ name, mimeType: "image/png", buffer: Buffer.f
 test("native picker opens from the select button and keeps the previous preview after a rejected replacement", async ({ page }) => {
   await page.goto("/resize-image");
   const select = page.getByRole("button", { name: "Select image", exact: true });
+  await expect(select).toHaveCount(1);
   await expect(select).toBeVisible();
   await expect(select).toBeEnabled();
+  await expect(page.locator('input[type="file"]')).toHaveAttribute("aria-hidden", "true");
   // Keyboard interaction also exercises the actual native file picker.
   const chooserPromise = page.waitForEvent("filechooser");
   await select.press("Enter");
