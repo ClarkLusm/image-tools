@@ -1,238 +1,63 @@
 "use client";
 
-import { useState } from "react";
-import { Menu, X, Camera, FileImage } from "lucide-react";
-import { Link, usePathname } from "@/i18n/navigation";
-import {
-  convertTools,
-  socialResizeTools,
-  toolsMenu,
-  topLevelNavItems,
-  type LocalizedNavItem,
-  type NavItem,
-} from "./navbar-data";
+import { useEffect, useId, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { IconButton } from "@/app/components/ui/button";
+import { NavToolGroup } from "./nav-tool-group";
+import { toolCategories, type ToolCategory } from "./tool-catalog";
 import { MobileLanguageMenu } from "./language-switcher";
-import { localizeNavItem, useI18n } from "@/app/lib/i18n";
+import { useI18n } from "@/app/lib/i18n";
+import { pickText } from "@/lib/localized-text";
 
-function getItemPaths(item: NavItem | LocalizedNavItem) {
-  return item.activePaths ?? [item.path];
-}
+export function NavbarMobile({ pathname }: { pathname: string }) {
+  const { t, languageCode } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [group, setGroup] = useState<ToolCategory | null>(null);
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  function close(restoreFocus = false) {
+    setOpen(false);
+    setGroup(null);
+    if (restoreFocus) trigger.current?.focus();
+  }
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) {
+        setOpen(false);
+        setGroup(null);
+      }
+    };
+    document.addEventListener("pointerdown", onOutside);
+    const breakpoint = window.matchMedia("(min-width: 1280px)");
+    const onBreakpoint = (event: MediaQueryListEvent) => {
+      if (event.matches) { setOpen(false); setGroup(null); }
+    };
+    breakpoint.addEventListener("change", onBreakpoint);
+    return () => {
+      document.removeEventListener("pointerdown", onOutside);
+      breakpoint.removeEventListener("change", onBreakpoint);
+    };
+  }, [open]);
 
-function matchesPath(pathname: string, target: string) {
-  return pathname === target || pathname.startsWith(`${target}/`);
-}
-
-export function NavbarMobile() {
-  const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isToolsOpen, setIsToolsOpen] = useState(false);
-  const [isConvertOpen, setIsConvertOpen] = useState(false);
-  const [isSocialOpen, setIsSocialOpen] = useState(false);
-  const { t } = useI18n();
-  const localizedToolsMenuItems = toolsMenu.items.map((item) =>
-    localizeNavItem(item, t),
-  );
-  const localizedConvertTools = convertTools.map((item) =>
-    localizeNavItem(item, t),
-  );
-  const localizedSocialResizeTools = socialResizeTools.map((item) =>
-    localizeNavItem(item, t),
-  );
-  const localizedTopLevelNavItems = topLevelNavItems.map((item) =>
-    localizeNavItem(item, t),
-  );
-
-  const closeMenu = () => {
-    setIsOpen(false);
-    setIsToolsOpen(false);
-    setIsConvertOpen(false);
-    setIsSocialOpen(false);
-  };
-
-  const isToolsActive = localizedToolsMenuItems.some((tool) =>
-    getItemPaths(tool).some((path) => matchesPath(pathname, path))
-  );
-  const isConvertActive = localizedConvertTools.some((tool) =>
-    matchesPath(pathname, tool.path)
-  );
-  const isSocialActive = localizedSocialResizeTools.some((tool) =>
-    matchesPath(pathname, tool.path)
-  );
-  const ToolsIcon = toolsMenu.icon;
-
-  return (
-    <div className="md:hidden">
-      <button
-        type="button"
-        aria-label={t("navigation.toggleMenu")}
-        aria-expanded={isOpen}
-        onClick={() => {
-          if (isOpen) {
-            closeMenu();
-            return;
-          }
-          setIsOpen(true);
-        }}
-        className="p-2 text-muted-foreground hover:text-foreground"
-      >
-        {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-      </button>
-
-      {isOpen && (
-        <div className="absolute top-full left-0 right-0 border-t border-border bg-background z-50">
-          <nav className="container mx-auto px-4 py-4 flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => setIsToolsOpen((prev) => !prev)}
-              className={`px-4 py-3 rounded-xl text-base font-medium transition-colors flex items-center justify-between ${
-                isToolsActive
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <ToolsIcon className="w-5 h-5" />
-                {t("navigation.tools")}
-              </span>
-              <span className="text-sm">{isToolsOpen ? "−" : "+"}</span>
-            </button>
-
-            {isToolsOpen && (
-              <div className="ml-4 flex flex-col gap-2">
-                {localizedToolsMenuItems.map((tool) => {
-                  const Icon = tool.icon;
-                  const isActive = getItemPaths(tool).some((path) =>
-                    matchesPath(pathname, path)
-                  );
-
-                  return (
-                    <Link
-                      key={tool.path}
-                      href={tool.path}
-                      onClick={closeMenu}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-3 ${
-                        isActive
-                          ? "bg-primary/10 text-primary"
-                          : "bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      {tool.name}
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setIsConvertOpen((prev) => !prev)}
-              className={`px-4 py-3 rounded-xl text-base font-medium transition-colors flex items-center justify-between ${
-                isConvertActive
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <FileImage className="w-5 h-5" />
-                {t("navigation.convertImage")}
-              </span>
-              <span className="text-sm">{isConvertOpen ? "−" : "+"}</span>
-            </button>
-
-            {isConvertOpen && (
-              <div className="ml-4 flex flex-col gap-2">
-                {localizedConvertTools.map((tool) => {
-                  const Icon = tool.icon;
-                  const isActive = matchesPath(pathname, tool.path);
-
-                  return (
-                    <Link
-                      key={tool.path}
-                      href={tool.path}
-                      onClick={closeMenu}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-3 ${
-                        isActive
-                          ? "bg-primary/10 text-primary"
-                          : "bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      {tool.name}
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setIsSocialOpen((prev) => !prev)}
-              className={`px-4 py-3 rounded-xl text-base font-medium transition-colors flex items-center justify-between ${
-                isSocialActive
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <Camera className="w-5 h-5" />
-                {t("navigation.socialResize")}
-              </span>
-              <span className="text-sm">{isSocialOpen ? "−" : "+"}</span>
-            </button>
-
-            {isSocialOpen && (
-              <div className="ml-4 flex flex-col gap-2">
-                {localizedSocialResizeTools.map((tool) => {
-                  const Icon = tool.icon;
-                  const isActive = matchesPath(pathname, tool.path);
-
-                  return (
-                    <Link
-                      key={tool.path}
-                      href={tool.path}
-                      onClick={closeMenu}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-3 ${
-                        isActive
-                          ? "bg-primary/10 text-primary"
-                          : "bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      {tool.name}
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-
-            {localizedTopLevelNavItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = getItemPaths(item).some((path) =>
-                matchesPath(pathname, path)
-              );
-
-              return (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  onClick={closeMenu}
-                  className={`px-4 py-3 rounded-xl text-base font-medium transition-colors flex items-center gap-3 ${
-                    isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                  {item.name}
-                </Link>
-              );
-            })}
-
-            <MobileLanguageMenu />
-          </nav>
-        </div>
-      )}
+  return <div ref={root} className="xl:hidden"
+    onBlur={(event) => { if (open && !event.currentTarget.contains(event.relatedTarget)) close(); }}
+    onKeyDown={(event) => { if (open && event.key === "Escape") { event.preventDefault(); close(true); } }}>
+    <IconButton ref={trigger} aria-label={t("navigation.toggleMenu")} aria-expanded={open} aria-controls={id}
+      onClick={() => open ? close(true) : setOpen(true)}>
+      {open ? <X aria-hidden="true" className="size-6" /> : <Menu aria-hidden="true" className="size-6" />}
+    </IconButton>
+    <div id={id} hidden={!open} className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-border bg-surface shadow-lg">
+      <nav aria-label={pickText(languageCode, { en: "Mobile navigation", vi: "Điều hướng di động", de: "Mobile Navigation" })} className="mx-auto max-w-2xl space-y-2 px-4 py-4">
+        {toolCategories.map((category) => <NavToolGroup key={category} category={category} pathname={pathname} mobile
+          open={group === category} onToggle={() => setGroup((current) => current === category ? null : category)}
+          onClose={() => setGroup(null)} onNavigate={() => close()} />)}
+        <Link href="/blog" aria-current={pathname === "/blog" ? "page" : undefined} onClick={() => close()}
+          className="ui-control flex items-center rounded-ui-md px-3 text-sm font-medium text-body hover:bg-muted">{t("navItems.blog.name")}</Link>
+        <MobileLanguageMenu onChange={() => close()} />
+      </nav>
     </div>
-  );
+  </div>;
 }
