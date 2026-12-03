@@ -16,9 +16,10 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
   const [resetKey, setResetKey] = useState(0);
   const sourceRef = useRef<EditorSource | null>(null);
   const resultRef = useRef<EditorResult | null>(null);
-  const activeRef = useRef<symbol | null>(null);
+  const activeRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => {
+    activeRef.current?.abort();
     activeRef.current = null;
     if (sourceRef.current) URL.revokeObjectURL(sourceRef.current.url);
     if (resultRef.current) URL.revokeObjectURL(resultRef.current.url);
@@ -61,15 +62,15 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
     setResetKey((key) => key + 1);
   }
 
-  async function run(process: (file: File, dimensions: ImageDimensions) => Promise<EditorExport | null>) {
+  async function run(process: (file: File, dimensions: ImageDimensions, signal: AbortSignal) => Promise<EditorExport | null>) {
     const current = sourceRef.current;
     if (!current?.dimensions || activeRef.current) return;
-    const token = Symbol();
+    const token = new AbortController();
     activeRef.current = token;
     setBusy(true);
     setError(null);
     try {
-      const output = await process(current.file, current.dimensions);
+      const output = await process(current.file, current.dimensions, token.signal);
       if (activeRef.current !== token) return;
       if (!output) throw new Error(processingMessage);
       const next = { ...output, url: URL.createObjectURL(output.blob) };
