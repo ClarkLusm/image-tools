@@ -11,7 +11,8 @@ describe("tool catalog", () => {
   });
   it("normalizes Vietnamese and German search terms", () => {
     expect(normalizeToolQuery("  Đổi KÍCH thước  ")).toBe("doi kich thuoc");
-    expect(normalizeToolQuery("Größe Ändern")).toBe("größe andern");
+    expect(normalizeToolQuery("Größe Ändern")).toBe("große andern");
+    expect(normalizeToolQuery("große andern")).toBe(normalizeToolQuery("Größe Ändern"));
   });
   it("matches nested tool paths without matching unrelated path prefixes", () => {
     const compress = catalogTools.find((item) => item.translationKey === "compressImage")!;
