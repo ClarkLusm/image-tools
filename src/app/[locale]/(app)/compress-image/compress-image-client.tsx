@@ -12,18 +12,16 @@ import {
   waitForImageToolsJobCompletion,
 } from "@/lib/image-tools-api";
 import { downloadZip } from "@/lib/zip-utils";
-import { motion } from "framer-motion";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock3,
-  Download,
-  ImagePlus,
-  Loader2,
-  Settings,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Button, IconButton } from "@/app/components/ui/button";
+import { Slider } from "@/app/components/ui/slider";
+import { Card } from "@/app/components/ui/card";
+import { ToolWorkspace } from "@/app/components/shared/tool-workspace";
+import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
+import { ToolFeedback } from "@/app/components/shared/tool-feedback";
+import { ProgressBar } from "@/app/components/shared/batch-progress";
+import { BatchFileRow, FileStatus } from "@/app/components/shared/batch-file-row";
+import { ResultSummary } from "@/app/components/shared/result-summary";
+import { Download, RefreshCcw, Settings, X } from "lucide-react";
 import { pickText } from "@/lib/localized-text";
 
 const COMPRESS_ACCEPT: Record<string, string[]> = {
@@ -57,6 +55,8 @@ type FileJob = {
   error?: string;
   previewUrl: string;
   previewSource: PreviewSource;
+  appliedQuality?: number;
+  retryable?: boolean;
 };
 
 const COMPRESSION_PROFILES = [
@@ -81,12 +81,10 @@ export default function CompressImageClient() {
   const [jobs, setJobs] = useState<FileJob[]>([]);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [uploaderKey, setUploaderKey] = useState(0);
   const [compressionProfile, setCompressionProfile] =
-    useState<CompressionProfile>("balanced");
+    useState<CompressionProfile | "custom">("balanced");
   const [quality, setQuality] = useState(82);
   const activeRequestRef = useRef<AbortController | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const jobsRef = useRef<FileJob[]>([]);
 
   useEffect(() => {
@@ -219,9 +217,10 @@ export default function CompressImageClient() {
 
   const handleProcess = async (
     filesToCompress: File[],
-    options?: { append?: boolean; leadingJobs?: FileJob[] },
+    options?: { append?: boolean; leadingJobs?: FileJob[]; replaceIds?: string[]; quality?: number },
   ) => {
     const leadingJobs = options?.leadingJobs ?? [];
+    const requestedQuality = options?.quality ?? quality;
 
     if (filesToCompress.length === 0) {
       if (leadingJobs.length > 0) {
@@ -243,12 +242,16 @@ export default function CompressImageClient() {
     activeRequestRef.current = abortController;
 
     const initialJobs: FileJob[] = filesToCompress.map((file) =>
-      createPendingJob(file, URL.createObjectURL(file), "local"),
+      ({ ...createPendingJob(file, URL.createObjectURL(file), "local"), appliedQuality: requestedQuality, retryable: true }),
     );
     const initialJobIds = initialJobs.map((job) => job.id);
     const initialJobIdSet = new Set(initialJobIds);
 
-    if (options?.append) {
+    if (options?.replaceIds) {
+      const replacements = new Map(options.replaceIds.map((id, index) => [id, initialJobs[index]]));
+      revokePreviewUrls(jobsRef.current.filter((job) => replacements.has(job.id)));
+      setJobs((prev) => prev.map((job) => replacements.get(job.id) ?? job));
+    } else if (options?.append) {
       setJobs((prev) => [...prev, ...leadingJobs, ...initialJobs]);
     } else {
       revokePreviewUrls(jobsRef.current);
@@ -278,7 +281,7 @@ export default function CompressImageClient() {
         );
 
         const remoteJobId = await createDeepCompressionJob(chunkFiles, {
-          quality,
+          quality: requestedQuality,
         });
         const completedJob = await waitForImageToolsJobCompletion(remoteJobId, {
           signal: abortController.signal,
@@ -289,7 +292,7 @@ export default function CompressImageClient() {
                   ? {
                       ...item,
                       progress:
-                        typeof job.progress === "number" ? job.progress : 0,
+                        Number.isFinite(job.progress) ? Math.max(0, Math.min(100, job.progress)) : 0,
                     }
                   : item,
               ),
@@ -313,8 +316,7 @@ export default function CompressImageClient() {
             const localJobId = jobIdByResultIndex.get(result.index);
 
             if (
-              !localJobId ||
-              !jobsRef.current.some((job) => job.id === localJobId)
+              !localJobId || abortController.signal.aborted
             ) {
               return result;
             }
@@ -350,6 +352,7 @@ export default function CompressImageClient() {
           }),
         );
 
+        if (abortController.signal.aborted) return;
         setJobs((prev) =>
           prev.map((job) => {
             if (!chunkJobIdSet.has(job.id)) {
@@ -402,24 +405,19 @@ export default function CompressImageClient() {
         );
       }
     } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
+      if (abortController.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
         revokePreviewUrls(initialJobs);
         return;
       }
 
-      setError(
-        err instanceof Error
-          ? err.message
-          : pickText(locale, {
-            en: "Upload failed.",
-            vi: "Tải tệp lên thất bại.",
-            de: "Upload fehlgeschlagen.",
-          }),
-      );
+      const failure = err instanceof Error ? err.message : pickText(locale, {
+        en: "Upload failed.", vi: "Tải tệp lên thất bại.", de: "Upload fehlgeschlagen.",
+      });
+      setError(failure);
       setJobs((prev) =>
         prev.map((job) =>
           initialJobIdSet.has(job.id) && job.status !== "done" && !job.blob
-            ? { ...job, status: "failed" }
+            ? { ...job, status: "failed", error: failure }
             : job,
         ),
       );
@@ -535,6 +533,7 @@ export default function CompressImageClient() {
   };
 
   const handleRemoveJob = (jobId: string) => {
+    if (isPending) return;
     const jobToRemove = jobsRef.current.find((job) => job.id === jobId);
 
     if (!jobToRemove) {
@@ -575,7 +574,7 @@ export default function CompressImageClient() {
       (sum, job) => sum + (job.blob?.size ?? 0),
       0,
     );
-    const savedBytes = Math.max(0, original - compressed);
+    const savedBytes = original - compressed;
 
     if (!original) {
       return {
@@ -593,7 +592,7 @@ export default function CompressImageClient() {
       compressedBytes: compressed,
       savedBytes,
       savingsPercent:
-        compressed > 0 ? Math.min(99.9, Math.max(0, rawPercent)) : 100,
+        compressed > 0 ? Math.min(99.9, rawPercent) : 100,
     };
   }, [jobs]);
 
@@ -620,467 +619,128 @@ export default function CompressImageClient() {
   )}%`;
 
   const handleUploaderSelection = (files: File[]) => {
-    if (files.length === 0) return;
-    setUploaderKey((prev) => prev + 1);
+    if (files.length === 0 || isPending) return;
     void startCompressionForFiles(files, jobsRef.current.length > 0);
   };
 
-  return (
-    <div
-      className="space-y-6"
-      data-tool-active-image={jobs.length > 0 ? "true" : undefined}
-    >
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".jpg,.jpeg,.png,.webp,.avif"
-        multiple
-        className="hidden"
-        onChange={(event) => {
-          const nextFiles = Array.from(event.target.files ?? []);
-
-          if (nextFiles.length > 0) {
-            void startCompressionForFiles(nextFiles, jobs.length > 0);
-          }
-        }}
-      />
-
-      <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
-        <div className="space-y-6 xl:col-span-8">
-          <Uploader
-            processingLocation="server"
-            key={uploaderKey}
-            onFileSelect={(file) => {
-              handleUploaderSelection([file]);
-            }}
-            onFilesSelect={(files) => {
-              handleUploaderSelection(files);
-            }}
-            accept={COMPRESS_ACCEPT}
-            isProcessing={isPending}
-            maxFiles={0}
-            maxSizeMB={10}
-            maxTotal={50}
-          />
-
-          {error && (
-            <div className="flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive shadow-sm">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>{error}</p>
-            </div>
-          )}
-
-          {jobs.length > 0 && (
-            <>
-              <motion.section
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="overflow-hidden rounded-xl border border-primary/10 bg-gradient-to-br from-white via-white to-primary/5 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)]"
-              >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="space-y-2 w-full lg:flex justify-between">
-                    <p className="text-sm font-semibold uppercase text-primary/70">
-                      {pickText(locale, {
-                        en: "Batch Progress",
-                        vi: "Tiến trình hàng loạt",
-                        de: "Fortschritt des Stapels",
-                      })}
-                    </p>
-                    <p className="max-w-2xl text-sm text-muted-foreground">
-                      {aggregateStats.savedBytes > 0
-                        ? pickText(locale, {
-                          en: `Saved ${totalSavingsLabel} overall and reduced ${formatBytes(
-                            aggregateStats.savedBytes,
-                            )}`,
-                          vi: `Đã giảm tổng cộng ${totalSavingsLabel} và tiết kiệm ${formatBytes(
-                            aggregateStats.savedBytes,
-                            )}`,
-                          de: `Insgesamt ${totalSavingsLabel} gespart und um ${formatBytes(aggregateStats.savedBytes)} verkleinert`,
-                        })
-                        : pickText(locale, {
-                          en: "Upload images and compression will begin automatically with your current settings.",
-                          vi: "Tải ảnh lên và quá trình nén sẽ tự động bắt đầu theo thiết lập hiện tại.",
-                          de: "Lade Bilder hoch – die Komprimierung startet automatisch mit deinen aktuellen Einstellungen.",
-                        })}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 h-3 overflow-hidden rounded-full bg-primary/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500"
-                    style={{ width: `${overallProgress}%` }}
-                  />
-                </div>
-              </motion.section>
-
-              <section className="space-y-4">
-                <div className="space-y-2">
-                  {jobs.map((job) => {
-                    const fileSavings =
-                      job.blob && job.file.size > 0
-                        ? Math.max(
-                            0,
-                            Math.min(
-                              99.9,
-                              ((job.file.size - job.blob.size) /
-                                job.file.size) *
-                                100,
-                            ),
-                          )
-                        : 0;
-                    const displayProgress =
-                      job.status === "done" || job.status === "failed"
-                        ? 100
-                        : job.status === "processing"
-                          ? Math.max(job.progress, 6)
-                          : 0;
-                    const statusLabel =
-                      job.status === "done"
-                        ? pickText(locale, {
-                          en: "Done",
-                          vi: "Hoàn tất",
-                          de: "Fertig",
-                        })
-                        : job.status === "processing"
-                          ? pickText(locale, {
-                            en: "Compressing",
-                            vi: "Đang nén",
-                            de: "Wird komprimiert",
-                          })
-                          : job.status === "failed"
-                            ? pickText(locale, {
-                              en: "Failed",
-                              vi: "Thất bại",
-                              de: "Fehlgeschlagen",
-                            })
-                            : pickText(locale, {
-                              en: "Waiting",
-                              vi: "Đang chờ",
-                              de: "Wartet",
-                            });
-
-                    return (
-                      <motion.div
-                        key={job.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="rounded-xl border border-border/70 bg-white p-4 shadow-[0_20px_45px_rgba(15,23,42,0.05)]"
-                      >
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                          <div className="flex min-w-0 items-start gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border/70 bg-muted/40">
-                              <img
-                                src={job.previewUrl}
-                                alt={job.file.name}
-                                onError={(event) => {
-                                  event.currentTarget.src =
-                                    NO_IMAGE_PREVIEW_URL;
-                                }}
-                                className="h-full w-full object-cover"
-                              />
-                            </div>
-
-                            <div className="min-w-0">
-                              <p className="truncate text-base font-semibold text-foreground">
-                                {job.file.name}
-                              </p>
-                              <p className="mt-1 text-sm text-muted-foreground">
-                                {job.blob ? (
-                                  <>
-                                    {formatBytes(job.file.size)}{" "}
-                                    {pickText(locale, {
-                                      en: "to",
-                                      vi: "thành",
-                                      de: "auf",
-                                    })}{" "}
-                                    <span className="font-semibold text-primary">
-                                      {formatBytes(job.blob.size)}
-                                    </span>
-                                    {" • "}
-                                    {fileSavings.toFixed(
-                                      fileSavings >= 10 ? 0 : 1,
-                                    )}
-                                    {pickText(locale, {
-                                      en: "% smaller",
-                                      vi: "% nhỏ hơn",
-                                      de: "% kleiner",
-                                    })}
-                                  </>
-                                ) : (
-                                  <>
-                                    {formatBytes(job.file.size)}
-                                    {job.status === "failed"
-                                      ? pickText(locale, {
-                                        en: " • Could not compress this file",
-                                        vi: " • Không thể nén tệp này",
-                                        de: " • Diese Datei konnte nicht komprimiert werden",
-                                      })
-                                      : job.status === "pending"
-                                        ? pickText(locale, {
-                                          en: " • Queued for processing",
-                                          vi: " • Đã đưa vào hàng chờ",
-                                          de: " • In der Warteschlange",
-                                        })
-                                        : pickText(locale, {
-                                          en: " • Processing now",
-                                          vi: " • Đang xử lý",
-                                          de: " • Wird gerade verarbeitet",
-                                        })}
-                                  </>
-                                )}
-                              </p>
-
-                              {job.status === "failed" && job.error ? (
-                                <p className="mt-3 rounded-xl bg-destructive/5 px-3 py-2 text-sm text-destructive">
-                                  {job.error}
-                                </p>
-                              ) : null}
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-3 lg:justify-end">
-                            <div
-                              className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold ${
-                                job.status === "done"
-                                  ? "bg-primary/10 text-primary"
-                                  : job.status === "processing"
-                                    ? "bg-primary/10 text-primary"
-                                    : job.status === "failed"
-                                      ? "bg-destructive/10 text-destructive"
-                                      : "bg-secondary text-muted-foreground"
-                              }`}
-                            >
-                              {job.status === "done" ? (
-                                <CheckCircle2 className="h-4 w-4" />
-                              ) : job.status === "processing" ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : job.status === "failed" ? (
-                                <AlertCircle className="h-4 w-4" />
-                              ) : (
-                                <Clock3 className="h-4 w-4" />
-                              )}
-                              {statusLabel}
-                            </div>
-
-                            {job.blob ? (
-                              <button
-                                type="button"
-                                onClick={() => handleDownload(job)}
-                                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white shadow-[0_16px_32px_rgba(37,99,235,0.28)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
-                              >
-                                <Download className="h-4 w-4" />
-                              </button>
-                            ) : null}
-
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveJob(job.id)}
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border/70 bg-white text-muted-foreground shadow-sm transition-colors hover:bg-secondary hover:text-foreground"
-                              aria-label={
-                                pickText(locale, {
-                                  en: `Remove ${job.file.name}`,
-                                  vi: `Xóa ${job.file.name}`,
-                                  de: `${job.file.name} entfernen`,
-                                })
-                              }
-                            >
-                              <X className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {job.status === "processing" ? (
-                          <div className="mt-4">
-                            <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                              <span>{pickText(locale, {
-                                en: "Progress",
-                                vi: "Tiến trình",
-                                de: "Fortschritt",
-                              })}</span>
-                              <span>{displayProgress}%</span>
-                            </div>
-                            <div className="h-2 overflow-hidden rounded-full bg-primary/10">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500"
-                                style={{ width: `${displayProgress}%` }}
-                              />
-                            </div>
-                          </div>
-                        ) : null}
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              </section>
-            </>
-          )}
-        </div>
-
-        <div className="xl:col-span-4">
-          <div className="space-y-5 xl:sticky xl:top-24">
-            <aside className="rounded-xl border border-primary/10 bg-gradient-to-b from-white via-white to-primary/5 p-6 shadow-[0_30px_90px_rgba(15,23,42,0.1)]">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl text-primary">
-                  <Settings className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-md font-display font-semibold text-foreground">
-                    {pickText(locale, {
-                      en: "Compression Settings",
-                      vi: "Cài đặt nén",
-                      de: "Komprimierungseinstellungen",
-                    })}
-                  </h3>
-                </div>
-              </div>
-
-              <div className="mt-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  {pickText(locale, {
-                    en: "Method",
-                    vi: "Chế độ",
-                    de: "Methode",
-                  })}
-                </p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {COMPRESSION_PROFILES.map((profile) => {
-                    const isActive = profile.id === compressionProfile;
-
-                    return (
-                      <button
-                        key={profile.id}
-                        type="button"
-                        onClick={() => {
-                          setCompressionProfile(profile.id);
-                          setQuality(profile.quality);
-                        }}
-                        className={`rounded-xl border px-4 py-4 text-left transition-all ${
-                          isActive
-                            ? "border-primary bg-primary/10 text-primary shadow-[0_18px_30px_rgba(37,99,235,0.12)]"
-                            : "border-border bg-white text-foreground hover:border-primary/30 hover:bg-primary/5"
-                        }`}
-                      >
-                        <div className="flex flex-col items-center gap-3">
-                          <div
-                            className={`rounded-xl p-2 ${
-                              isActive
-                                ? "bg-primary text-white"
-                                : "bg-secondary text-muted-foreground"
-                            }`}
-                          >
-                            <Sparkles className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold">
-                              {pickText(locale, {
-                                en: profile.label,
-                                vi: profile.id === "balanced"
-                                  ? "Cân bằng"
-                                  : "Tệp nhỏ hơn",
-                                de: profile.id === "balanced" ? "Ausgewogen" : "Kleinere Datei",
-                              })}
-                            </p>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="mt-8">
-                <div className="flex items-end justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase text-muted-foreground">
-                      {pickText(locale, {
-                        en: "Quality",
-                        vi: "Chất lượng",
-                        de: "Qualität",
-                      })}
-                    </p>
-                  </div>
-                  <p className="text-lg font-display font-semibold text-primary">
-                    {quality}%
-                  </p>
-                </div>
-                <input
-                  type="range"
-                  min={45}
-                  max={95}
-                  step={1}
-                  value={quality}
-                  onChange={(event) => {
-                    setQuality(Number(event.target.value));
-                  }}
-                  className="mt-4 h-2 w-full cursor-pointer accent-primary"
-                  aria-label={
-                    pickText(locale, {
-                      en: "Compression quality",
-                      vi: "Chất lượng nén",
-                      de: "Komprimierungsqualität",
-                    })
-                  }
-                />
-                <div className="mt-2 flex items-center justify-between text-xs font-semibold tracking-[0.14em] text-muted-foreground">
-                  <span>{pickText(locale, {
-                    en: "Smaller size",
-                    vi: "Tệp nhỏ hơn",
-                    de: "Kleinere Datei",
-                  })}</span>
-                  <span>
-                    {pickText(locale, {
-                      en: "Best quality",
-                      vi: "Chất lượng cao hơn",
-                      de: "Beste Qualität",
-                    })}
-                  </span>
-                </div>
-              </div>
-
-              {completedJobs.length > 0 && (
-                <div className="mt-8 space-y-3">
-                  {jobs.length > 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void handleDownloadAll();
-                      }}
-                      disabled={!isBatchComplete || completedJobs.length <= 1}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-4 text-base font-semibold text-white shadow-[0_18px_36px_rgba(37,99,235,0.28)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
-                    >
-                      <Download className="h-5 w-5" />
-                      {pickText(locale, {
-                        en: "Download All (ZIP)",
-                        vi: "Tải tất cả (ZIP)",
-                        de: "Alle herunterladen (ZIP)",
-                      })}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (completedJobs[0]) {
-                          handleDownload(completedJobs[0]);
-                        }
-                      }}
-                      disabled={!isBatchComplete || completedJobs.length === 0}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-4 text-base font-semibold text-white shadow-[0_18px_36px_rgba(37,99,235,0.28)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
-                    >
-                      <Download className="h-5 w-5" />
-                      {pickText(locale, {
-                        en: "Download Image",
-                        vi: "Tải ảnh xuống",
-                        de: "Bild herunterladen",
-                      })}
-                    </button>
-                  )}
-                </div>
-              )}
-            </aside>
-          </div>
-        </div>
+  const failedCount = jobs.filter((job) => job.status === "failed").length;
+  const retryableJobs = jobs.filter((job) => job.status === "failed" && job.retryable);
+  const changedJobs = jobs.filter((job) => job.status === "done" && job.appliedQuality !== quality);
+  const retryJobs = (items: FileJob[]) => {
+    if (isPending || !items.length) return;
+    // Each new request retains the existing 50 MB per-upload limit.
+    // Users can retry one file at a time if the accumulated batch is larger.
+    if (items.reduce((sum, job) => sum + job.file.size, 0) > COMPRESS_MAX_TOTAL_SIZE_BYTES) {
+      setError(pickText(locale, {
+        en: "This selection exceeds 50 MB. Retry or recompress a single file instead.",
+        vi: "Lựa chọn vượt 50 MB. Hãy thử lại hoặc nén lại từng tệp.",
+        de: "Die Auswahl überschreitet 50 MB. Versuche es mit einer einzelnen Datei.",
+      }));
+      return;
+    }
+    void handleProcess(items.map((job) => job.file), { replaceIds: items.map((job) => job.id), quality });
+  };
+  const progressLabel = pickText(locale, { en: "Batch Progress", vi: "Tiến trình hàng loạt", de: "Fortschritt des Stapels" });
+  const retryLabel = pickText(locale, { en: "Retry", vi: "Thử lại", de: "Erneut versuchen" });
+  const recompressLabel = pickText(locale, { en: "Recompress", vi: "Nén lại", de: "Erneut komprimieren" });
+  const settings = (
+    <Card className="space-y-5">
+      <h2 className="flex items-center gap-2 text-base font-semibold">
+        <Settings aria-hidden="true" className="size-5 text-primary" />
+        {pickText(locale, { en: "Compression Settings", vi: "Cài đặt nén", de: "Komprimierungseinstellungen" })}
+      </h2>
+      <fieldset disabled={isPending} className="space-y-3 disabled:opacity-60">
+        <legend className="text-sm font-medium text-body">{pickText(locale, { en: "Method", vi: "Chế độ", de: "Methode" })}</legend>
+        {COMPRESSION_PROFILES.map((profile) => (
+          <button key={profile.id} type="button" aria-pressed={compressionProfile === profile.id}
+            onClick={() => { setCompressionProfile(profile.id); setQuality(profile.quality); }}
+            className={`ui-control flex w-full items-center justify-between rounded-ui-md border px-3 text-left text-sm font-medium transition-colors ${compressionProfile === profile.id ? "border-primary bg-primary-soft text-primary" : "border-control-border bg-surface hover:bg-muted"}`}>
+            {pickText(locale, { en: profile.label, vi: profile.id === "balanced" ? "Cân bằng" : "Tệp nhỏ hơn", de: profile.id === "balanced" ? "Ausgewogen" : "Kleinere Datei" })}
+            <span>{profile.quality}%</span>
+          </button>
+        ))}
+      </fieldset>
+      <div>
+        <label htmlFor="compression-quality" className="flex items-center justify-between gap-2 text-sm font-medium">
+          {pickText(locale, { en: "Compression quality", vi: "Chất lượng nén", de: "Komprimierungsqualität" })}
+          <span className="font-semibold tabular-nums text-primary">{quality}%</span>
+        </label>
+        <Slider id="compression-quality" min={45} max={95} step={1} value={quality} disabled={isPending}
+          onChange={(event) => {
+            const next = Number(event.target.value);
+            setQuality(next);
+            setCompressionProfile(COMPRESSION_PROFILES.find((profile) => profile.quality === next)?.id ?? "custom");
+          }} />
+        <p className="text-xs text-muted-foreground">{pickText(locale, {
+          en: "New uploads use this setting automatically. Existing results keep their applied quality until recompressed.",
+          vi: "Ảnh mới tự động dùng thiết lập này. Kết quả hiện có giữ chất lượng đã áp dụng cho đến khi nén lại.",
+          de: "Neue Bilder verwenden diese Einstellung automatisch. Vorhandene Ergebnisse behalten ihre Qualität bis zur erneuten Komprimierung.",
+        })}</p>
       </div>
-    </div>
+      {changedJobs.length > 0 && <Button variant="secondary" className="w-full" disabled={isPending}
+        onClick={() => retryJobs(changedJobs)}><RefreshCcw aria-hidden="true" className="size-4" />{recompressLabel} ({changedJobs.length})</Button>}
+      {retryableJobs.length > 0 && <Button variant="secondary" className="w-full" disabled={isPending}
+        onClick={() => retryJobs(retryableJobs)}>{retryLabel} ({retryableJobs.length})</Button>}
+      <p className="text-xs text-muted-foreground">{pickText(locale, { en: "Retry and recompress upload the selected originals again.", vi: "Thử lại và nén lại sẽ tải ảnh gốc đã chọn lên máy chủ lần nữa.", de: "Beim erneuten Versuch oder Komprimieren werden die ausgewählten Originale erneut hochgeladen." })}</p>
+    </Card>
+  );
+
+  return (
+    <ToolWorkspace className="space-y-4" settings={settings}
+      actions={completedCount > 0 ? (
+        <ToolActionBar>
+          <Button className="w-full sm:w-auto" disabled={!isBatchComplete} onClick={() => {
+            if (completedCount === 1) handleDownload(completedJobs[0]);
+            else void handleDownloadAll().catch(() => setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." })));
+          }}>
+            <Download aria-hidden="true" className="size-5" />
+            {completedCount > 1 ? pickText(locale, { en: "Download All (ZIP)", vi: "Tải tất cả (ZIP)", de: "Alle herunterladen (ZIP)" }) : pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}
+          </Button>
+        </ToolActionBar>
+      ) : undefined}>
+      <div data-tool-active-image={jobs.length > 0 ? "true" : undefined} className="space-y-4">
+        <Uploader processingLocation="server" onFileSelect={(file) => handleUploaderSelection([file])}
+          onFilesSelect={handleUploaderSelection} accept={COMPRESS_ACCEPT} isProcessing={isPending}
+          maxFiles={0} maxSizeMB={10} maxTotal={50} showSelectedPreview={false} />
+        {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
+        {jobs.length > 0 && <>
+          <Card className="space-y-3">
+            <h2 className="text-base font-semibold">{progressLabel}</h2>
+            <p role="status" className="text-sm text-body">{pickText(locale, {
+              en: `${completedCount} of ${jobs.length} completed · ${failedCount} failed`,
+              vi: `${completedCount}/${jobs.length} hoàn tất · ${failedCount} thất bại`,
+              de: `${completedCount} von ${jobs.length} fertig · ${failedCount} fehlgeschlagen`,
+            })}</p>
+            <ProgressBar value={overallProgress} label={progressLabel} />
+          </Card>
+          {completedCount > 0 && <ResultSummary metrics={[
+            { label: pickText(locale, { en: "Original", vi: "Gốc", de: "Original" }), value: formatBytes(aggregateStats.originalBytes) },
+            { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(aggregateStats.compressedBytes) },
+            { label: aggregateStats.savedBytes >= 0 ? pickText(locale, { en: "Saved", vi: "Tiết kiệm", de: "Gespart" }) : pickText(locale, { en: "Size increase", vi: "Dung lượng tăng", de: "Größenzunahme" }), value: aggregateStats.savedBytes >= 0 ? totalSavingsLabel : `+${Math.abs(aggregateStats.savingsPercent).toFixed(1)}%`, positive: aggregateStats.savedBytes > 0 },
+          ]} />}
+          <section aria-label={pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" })} className="min-w-0 rounded-ui-lg border border-border bg-surface">
+            {jobs.map((job) => (
+              <BatchFileRow key={job.id} name={job.file.name}
+                preview={
+                  // eslint-disable-next-line @next/next/no-img-element -- Local blob URL.
+                  <img src={job.previewUrl} alt="" className="size-full object-cover" onError={(event) => { if (!event.currentTarget.src.endsWith(NO_IMAGE_PREVIEW_URL)) event.currentTarget.src = NO_IMAGE_PREVIEW_URL; }} />
+                }
+                details={<>{formatBytes(job.file.size)}{job.blob && <> → {formatBytes(job.blob.size)}</>}
+                  {job.appliedQuality !== undefined && <> · {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })} {job.appliedQuality}%</>}
+                </>}
+                status={<FileStatus status={job.status} label={job.status === "done" ? pickText(locale, { en: "Done", vi: "Hoàn tất", de: "Fertig" }) : job.status === "failed" ? pickText(locale, { en: "Failed", vi: "Thất bại", de: "Fehlgeschlagen" }) : job.status === "processing" ? pickText(locale, { en: "Compressing", vi: "Đang nén", de: "Wird komprimiert" }) : pickText(locale, { en: "Waiting", vi: "Đang chờ", de: "Wartet" })} />}
+                error={job.status === "failed" ? job.error : undefined}
+                progress={job.status === "processing" ? <ProgressBar value={job.progress} label={job.file.name} /> : undefined}
+                actions={<>
+                  {job.blob && <IconButton aria-label={pickText(locale, { en: `Download ${job.file.name}`, vi: `Tải ${job.file.name}`, de: `${job.file.name} herunterladen` })} onClick={() => handleDownload(job)}><Download aria-hidden="true" className="size-4" /></IconButton>}
+                  {!isPending && (job.status === "failed" && job.retryable || job.status === "done" && job.appliedQuality !== quality) &&
+                    <Button variant="secondary" size="compact" onClick={() => retryJobs([job])}>{job.status === "failed" ? retryLabel : recompressLabel}</Button>}
+                  <IconButton disabled={isPending} aria-label={pickText(locale, { en: `Remove ${job.file.name}`, vi: `Xóa ${job.file.name}`, de: `${job.file.name} entfernen` })} onClick={() => handleRemoveJob(job.id)}><X aria-hidden="true" className="size-4" /></IconButton>
+                </>} />
+            ))}
+          </section>
+        </>}
+      </div>
+    </ToolWorkspace>
   );
 }
