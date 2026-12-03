@@ -123,8 +123,13 @@ export const downloadBlob = (blob: Blob, filename: string) => {
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  try {
+    a.click();
+  } finally {
+    a.remove();
+    // Allow the browser to consume the blob before releasing the download URL.
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
 };
 
 export const formatBytes = (bytes: number, decimals = 2) => {

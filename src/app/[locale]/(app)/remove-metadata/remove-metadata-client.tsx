@@ -1,162 +1,50 @@
 "use client";
 
-import { useState } from "react";
 import { useLocale } from "next-intl";
-import { Download, Loader2, ShieldAlert } from "lucide-react";
-import { Uploader } from "@/app/components/shared/uploader";
-import { downloadBlob, formatBytes } from "@/lib/image-utils";
+import { ShieldCheck } from "lucide-react";
+import { Button } from "@/app/components/ui/button";
+import { ImageEditorWorkspace } from "@/app/components/shared/image-editor-workspace";
+import { useEditorSession } from "@/app/components/shared/use-editor-session";
+import { outputExtension } from "@/app/components/shared/editor-geometry";
 import { useImageWorker } from "@/hooks/use-image-worker";
-import { motion } from "framer-motion";
+import { loadImage } from "@/lib/image-utils";
 import { pickText } from "@/lib/localized-text";
+
+const ACCEPT = { "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"], "image/webp": [".webp"] };
 
 export default function RemoveMetadataClient() {
   const locale = useLocale();
-  const [file, setFile] = useState<File | null>(null);
-  const [resultBlob, setResultBlob] = useState<Blob | null>(null);
-
-  const { processImage, isProcessing, error } = useImageWorker();
-
-  const handleProcess = async () => {
-    if (!file) return;
-    setResultBlob(null);
-    const blob = await processImage("remove-metadata", file, {
-      mimeType: file.type || "image/jpeg",
-    });
-    if (blob) setResultBlob(blob);
-  };
-
-  const handleDownload = () => {
-    if (!resultBlob || !file) return;
-    const parts = file.name.split(".");
-    const ext = parts.pop();
-    const base = parts.join(".");
-    downloadBlob(resultBlob, `${base}_clean.${ext}`);
-  };
-
-  return (
-    <div
-      className="space-y-8"
-      data-tool-active-image={file ? "true" : undefined}
-    >
-      {!resultBlob && (
-        <Uploader
-          processingLocation="local"
-          onFileSelect={(f) => {
-            setFile(f);
-            setResultBlob(null);
-          }}
-          isProcessing={isProcessing}
-          accept={{
-            "image/jpeg": [".jpg", ".jpeg"],
-            "image/png": [".png"],
-            "image/webp": [".webp"],
-          }}
-          aside={
-            file ? (
-              <div className="text-center">
-                <div className="mb-4 inline-flex rounded-full bg-orange-100 p-3 text-orange-600 dark:bg-orange-900/50 dark:text-orange-400">
-                  <ShieldAlert className="h-8 w-8" />
-                </div>
-                <h3 className="font-display font-bold text-xl mb-2">
-                  {pickText(locale, {
-                    en: "Ready to Clean",
-                    vi: "Sẵn sàng làm sạch",
-                    de: "Bereit zur Bereinigung",
-                  })}
-                </h3>
-                <p className="mx-auto mb-8 max-w-md text-muted-foreground">
-                  {pickText(locale, {
-                    en: "This process will permanently delete camera models, dates, and GPS coordinates hidden inside this file.",
-                    vi: "Quá trình này sẽ xóa vĩnh viễn model máy ảnh, ngày chụp và tọa độ GPS ẩn trong tệp này.",
-                    de: "Dabei werden Kameramodell, Aufnahmedatum und GPS-Koordinaten, die in dieser Datei versteckt sind, dauerhaft gelöscht.",
-                  })}
-                </p>
-
-                <button
-                  onClick={handleProcess}
-                  disabled={isProcessing}
-                  className="mx-auto flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-12 py-4 font-bold text-white shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-50 disabled:transform-none"
-                >
-                  {isProcessing ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />{" "}
-                      {pickText(locale, {
-                        en: "Scrubbing in background...",
-                        vi: "Đang làm sạch trong nền...",
-                        de: "Wird im Hintergrund bereinigt...",
-                      })}
-                    </>
-                  ) : (
-                    pickText(locale, {
-                      en: "Remove All Metadata",
-                      vi: "Xóa toàn bộ metadata",
-                      de: "Alle Metadaten entfernen",
-                    })
-                  )}
-                </button>
-              </div>
-            ) : undefined
-          }
-          asideClassName="border-orange-200 bg-orange-50 dark:border-orange-900/50 dark:bg-orange-950/20"
-        />
-      )}
-
-      {error && <p className="text-sm text-red-500 text-center">{error}</p>}
-
-      {resultBlob && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center p-8 bg-green-50/50 dark:bg-green-900/10 border border-green-200 dark:border-green-900/50 rounded-2xl"
-        >
-          <div className="w-16 h-16 bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Download className="w-8 h-8" />
-          </div>
-          <h3 className="text-2xl font-bold mb-2">
-            {pickText(locale, {
-              en: "Image is 100% Clean!",
-              vi: "Ảnh đã được làm sạch hoàn toàn!",
-              de: "Bild ist zu 100 % sauber!",
-            })}
-          </h3>
-          <p className="text-muted-foreground mb-8">
-            {pickText(locale, {
-              en: "All personal metadata has been stripped. File size: ",
-              vi: "Toàn bộ metadata cá nhân đã được xóa. Dung lượng tệp: ",
-              de: "Alle persönlichen Metadaten wurden entfernt. Dateigröße: ",
-            })}
-            <span className="font-semibold">
-              {formatBytes(resultBlob.size)}
-            </span>
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
-              onClick={handleDownload}
-              className="px-8 py-4 bg-primary text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
-            >
-              {pickText(locale, {
-                en: "Download Safe Image",
-                vi: "Tải ảnh an toàn xuống",
-                de: "Sicheres Bild herunterladen",
-              })}
-            </button>
-            <button
-              onClick={() => {
-                setFile(null);
-                setResultBlob(null);
-              }}
-              className="px-8 py-4 bg-white text-foreground border border-border font-bold rounded-xl shadow-sm hover:bg-secondary transition-all"
-            >
-              {pickText(locale, {
-                en: "Clean Another",
-                vi: "Làm sạch ảnh khác",
-                de: "Weiteres Bild bereinigen",
-              })}
-            </button>
-          </div>
-        </motion.div>
-      )}
-    </div>
+  const { processImage } = useImageWorker();
+  const editor = useEditorSession(
+    pickText(locale, { en: "This image could not be opened.", vi: "Không thể mở ảnh này.", de: "Dieses Bild konnte nicht geöffnet werden." }),
+    pickText(locale, { en: "Metadata removal failed. Try again.", vi: "Xóa metadata thất bại. Hãy thử lại.", de: "Metadaten konnten nicht entfernt werden. Versuche es erneut." }),
   );
+  const explanation = pickText(locale, {
+    en: "The browser re-encodes the pixels into a new image, stripping embedded metadata such as EXIF. The original file is unchanged.",
+    vi: "Trình duyệt mã hóa lại pixel thành ảnh mới, loại bỏ metadata nhúng như EXIF. Tệp gốc không thay đổi.",
+    de: "Der Browser kodiert die Pixel in ein neues Bild und entfernt eingebettete Metadaten wie EXIF. Die Originaldatei bleibt unverändert.",
+  });
+  const limitation = pickText(locale, {
+    en: "The exported image may still contain information visible in its pixels. Re-encoding can change file size and quality.",
+    vi: "Ảnh xuất vẫn có thể chứa thông tin nhìn thấy trong pixel. Việc mã hóa lại có thể thay đổi dung lượng và chất lượng.",
+    de: "Das exportierte Bild kann weiterhin sichtbare Informationen in den Pixeln enthalten. Die erneute Kodierung kann Dateigröße und Qualität verändern.",
+  });
+  return <ImageEditorWorkspace {...editor} accept={ACCEPT}
+    onSelect={editor.select} onEdit={editor.edit} onReset={editor.reset}
+    downloadLabel={pickText(locale, { en: "Download cleaned image", vi: "Tải ảnh đã làm sạch", de: "Bereinigtes Bild herunterladen" })}
+    resetLabel={pickText(locale, { en: "Clean Another", vi: "Làm sạch ảnh khác", de: "Weiteres Bild bereinigen" })}
+    settings={<>
+      <h2 className="flex items-center gap-2 text-base font-semibold"><ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-primary" />
+        {pickText(locale, { en: "Ready to Clean", vi: "Sẵn sàng làm sạch", de: "Bereit zur Bereinigung" })}
+      </h2>
+      <p className="text-sm leading-relaxed text-body">{explanation}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{limitation}</p>
+    </>}
+    actions={<Button disabled={!editor.source?.dimensions} loading={editor.busy} onClick={() => void editor.run(async (file) => {
+      const blob = await processImage("remove-metadata", file, { mimeType: file.type || "image/jpeg" });
+      if (!blob) return null;
+      const image = await loadImage(blob);
+      return { blob, dimensions: { width: image.naturalWidth, height: image.naturalHeight },
+        filename: `${file.name.replace(/\.[^/.]+$/, "")}_clean.${outputExtension(blob.type)}`, note: limitation };
+    })}>{pickText(locale, { en: "Remove All Metadata", vi: "Xóa toàn bộ metadata", de: "Alle Metadaten entfernen" })}</Button>} />;
 }

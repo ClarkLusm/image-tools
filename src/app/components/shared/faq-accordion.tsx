@@ -1,59 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
-type FAQItem = {
-  q: string;
-  a: string;
-};
+type FAQItem = { q: string; a: string };
 
 interface FAQAccordionProps {
   items: FAQItem[];
   defaultOpenIndex?: number;
 }
 
-export function FAQAccordion({
-  items,
-  defaultOpenIndex = 0,
-}: FAQAccordionProps) {
-  const [openIndex, setOpenIndex] = useState<number | null>(
-    items.length > 0 ? defaultOpenIndex : null,
-  );
+export function FAQAccordion({ items, defaultOpenIndex = 0 }: FAQAccordionProps) {
+  const id = useId();
+  const [openIndex, setOpenIndex] = useState<number | null>(items.length > 0 ? defaultOpenIndex : null);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {items.map((item, index) => {
         const isOpen = openIndex === index;
-
-        return (
-          <div
-            key={item.q}
-            className="overflow-hidden rounded-xl border border-border bg-white shadow-[0_16px_40px_rgba(15,23,42,0.05)]"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setOpenIndex((current) => (current === index ? null : index));
-              }}
-              aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 px-7 py-6 text-left"
-            >
-              <h3 className="text-md font-semibold text-foreground">{item.q}</h3>
-              <ChevronDown
-                className={`h-5 w-5 flex-shrink-0 text-muted-foreground transition-transform duration-200 ${
-                  isOpen ? "rotate-180" : ""
-                }`}
-              />
+        const buttonId = `${id}-question-${index}`;
+        const panelId = `${id}-answer-${index}`;
+        return <div key={item.q} className="min-w-0 rounded-ui-lg border border-border bg-surface">
+          <h3>
+            <button id={buttonId} type="button" aria-expanded={isOpen} aria-controls={panelId}
+              onClick={() => setOpenIndex((current) => current === index ? null : index)}
+              className="ui-control flex w-full items-center justify-between gap-3 rounded-ui-md px-4 py-3 text-left text-sm font-semibold text-foreground hover:bg-muted sm:px-5">
+              <span className="min-w-0 break-words">{item.q}</span>
+              <ChevronDown aria-hidden="true" className={`size-5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`} />
             </button>
-
-            {isOpen ? (
-              <div className="border-t border-border/70 px-7 py-6">
-                <p className="leading-8 text-muted-foreground">{item.a}</p>
-              </div>
-            ) : null}
+          </h3>
+          <div id={panelId} hidden={!isOpen} aria-labelledby={buttonId} className="border-t border-border px-4 py-4 sm:px-5">
+            <p className="break-words text-sm leading-relaxed text-body">{item.a}</p>
           </div>
-        );
+        </div>;
       })}
     </div>
   );
