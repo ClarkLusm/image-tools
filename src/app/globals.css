@@ -172,5 +172,22 @@ body {
     [data-tool-active-image="true"]
   )
   .tool-layout-header {
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.tool-layout[data-collapse-header-on-active-image="true"]:has(
+    [data-tool-active-image="true"]
+  )
+  .tool-layout-header h1 {
+  margin-bottom: 0;
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  line-height: 1.3;
+}
+
+.tool-layout[data-collapse-header-on-active-image="true"]:has(
+    [data-tool-active-image="true"]
+  )
+  .tool-layout-header > p {
   display: none;
 }
