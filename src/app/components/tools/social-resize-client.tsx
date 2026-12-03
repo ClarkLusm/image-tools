@@ -387,6 +387,7 @@ export default function SocialResizeClient({
     >
       {!resultBlob && (
         <Uploader
+          processingLocation="local"
           onFileSelect={applyFileSelection}
           isProcessing={isProcessing}
           accept={{ "image/*": [".jpg", ".jpeg", ".png", ".webp"] }}

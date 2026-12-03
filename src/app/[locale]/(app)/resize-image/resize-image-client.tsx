@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { Download, Loader2, Settings, Lock, Unlock } from "lucide-react";
 import { Uploader } from "@/app/components/shared/uploader";
+import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
+import { ToolFeedback } from "@/app/components/shared/tool-feedback";
+import { Button } from "@/app/components/ui/button";
 import { downloadBlob, formatBytes, loadImage } from "@/lib/image-utils";
 import { useImageWorker } from "@/hooks/use-image-worker";
 import { motion } from "framer-motion";
@@ -16,19 +19,28 @@ export default function ResizeImageClient() {
 
   const [width, setWidth] = useState<number>(0);
   const [height, setHeight] = useState<number>(0);
+  const [decodeError, setDecodeError] = useState(false);
   const [maintainRatio, setMaintainRatio] = useState(true);
   const [originalRatio, setOriginalRatio] = useState(1);
 
   const { processImage, isProcessing, error } = useImageWorker();
 
   useEffect(() => {
+    let active = true;
     if (file) {
       loadImage(file).then((img) => {
+        if (!active) return;
         setWidth(img.width);
         setHeight(img.height);
         setOriginalRatio(img.width / img.height);
+      }).catch(() => {
+        if (!active) return;
+        setWidth(0);
+        setHeight(0);
+        setDecodeError(true);
       });
     }
+    return () => { active = false; };
   }, [file]);
 
   const handleWidthChange = (val: string) => {
@@ -73,7 +85,11 @@ export default function ResizeImageClient() {
     >
       {!resultBlob && (
         <Uploader
+          processingLocation="local"
           onFileSelect={(f) => {
+            setWidth(0);
+            setHeight(0);
+            setDecodeError(false);
             setFile(f);
             setResultBlob(null);
           }}
@@ -193,7 +209,12 @@ export default function ResizeImageClient() {
         />
       )}
 
-      {error && <p className="text-sm text-red-500 text-center">{error}</p>}
+      {decodeError && <ToolFeedback tone="error">{pickText(locale, {
+        en: "This image could not be opened. Select another image.",
+        vi: "Không thể mở ảnh này. Hãy chọn ảnh khác.",
+        de: "Dieses Bild konnte nicht geöffnet werden. Wähle ein anderes Bild.",
+      })}</ToolFeedback>}
+      {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
 
       {resultBlob && (
         <motion.div
@@ -204,7 +225,7 @@ export default function ResizeImageClient() {
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mx-auto mb-6">
             <Download className="w-8 h-8" />
           </div>
-          <h3 className="text-2xl font-bold mb-2">
+          <h3 role="status" className="text-2xl font-bold mb-2">
             {pickText(locale, {
               en: "Image Resized Successfully!",
               vi: "Đã đổi kích thước ảnh thành công!",
@@ -222,31 +243,25 @@ export default function ResizeImageClient() {
             </span>
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
-              onClick={handleDownload}
-              className="px-8 py-4 bg-primary text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
-            >
+          <ToolActionBar className="lg:justify-center">
+            <Button onClick={handleDownload}>
               {pickText(locale, {
                 en: "Download Image",
                 vi: "Tải ảnh xuống",
                 de: "Bild herunterladen",
               })}
-            </button>
-            <button
-              onClick={() => {
-                setFile(null);
-                setResultBlob(null);
-              }}
-              className="px-8 py-4 bg-white text-foreground border border-border font-bold rounded-xl shadow-sm hover:bg-secondary transition-all"
-            >
+            </Button>
+            <Button variant="secondary" onClick={() => {
+              setFile(null);
+              setResultBlob(null);
+            }}>
               {pickText(locale, {
                 en: "Resize Another",
                 vi: "Đổi ảnh khác",
                 de: "Weiteres Bild anpassen",
               })}
-            </button>
-          </div>
+            </Button>
+          </ToolActionBar>
         </motion.div>
       )}
     </div>

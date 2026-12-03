@@ -217,6 +217,7 @@ export default function CropImageClient() {
       data-tool-active-image={file ? "true" : undefined}
     >
       <Uploader
+        processingLocation="local"
         key={uploaderKey}
         onFileSelect={applyFileSelection}
         accept={{ "image/*": [".jpg", ".jpeg", ".png", ".webp"] }}

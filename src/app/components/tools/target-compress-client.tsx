@@ -296,6 +296,7 @@ export default function TargetCompressClient({
     >
       {selectedFiles.length === 0 && jobs.length === 0 && (
         <Uploader
+          processingLocation="server"
           onFileSelect={(file) => {
             setSelectedFiles([file]);
             setJobs([]);

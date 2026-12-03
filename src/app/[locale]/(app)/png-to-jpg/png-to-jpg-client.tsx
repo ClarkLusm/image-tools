@@ -33,6 +33,7 @@ export default function PngToJpgClient() {
     <div className="space-y-8">
       {!resultBlob && (
         <Uploader
+          processingLocation="local"
           onFileSelect={(f) => {
             setFile(f);
             setResultBlob(null);

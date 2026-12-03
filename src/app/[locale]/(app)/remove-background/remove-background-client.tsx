@@ -62,6 +62,7 @@ export default function RemoveBackgroundClient() {
     >
       {!resultBlob && (
         <Uploader
+          processingLocation="local"
           onFileSelect={(nextFile) => {
             setFile(nextFile);
             setResultBlob(null);
