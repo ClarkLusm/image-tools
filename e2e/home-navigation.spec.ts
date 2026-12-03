@@ -46,8 +46,17 @@ test("desktop navigation disclosure supports keyboard, outside click and locale 
   const convert = nav.getByRole("button", { name: "Convert", exact: true });
   await convert.click();
   await expect(nav.getByRole("link", { name: "Convert to SVG", exact: true })).toBeVisible();
-  await page.locator("h1").first().click();
+  // The dropdown intentionally overlays the heading. Click the page gutter
+  // below the sticky header, and verify it is genuinely outside the menu.
+  const outside = { x: 8, y: 100 };
+  expect(await page.evaluate(({ x, y }) => {
+    const target = document.elementFromPoint(x, y);
+    return Boolean(target && !target.closest("header, a, button"));
+  }, outside)).toBe(true);
+  await page.mouse.click(outside.x, outside.y);
   await expect(convert).toHaveAttribute("aria-expanded", "false");
+  await expect(nav.getByRole("link", { name: "Convert to SVG", exact: true })).toBeHidden();
+  await expect(page).toHaveURL(/\/compress-image$/);
   await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("de");
   await expect(page).toHaveURL(/\/de\/compress-image$/);
   await expect(page.getByRole("navigation", { name: "Hauptnavigation" })).toBeVisible();
