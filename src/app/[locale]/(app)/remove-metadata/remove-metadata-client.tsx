@@ -40,6 +40,7 @@ export default function RemoveMetadataClient() {
     >
       {!resultBlob && (
         <Uploader
+          processingLocation="local"
           onFileSelect={(f) => {
             setFile(f);
             setResultBlob(null);

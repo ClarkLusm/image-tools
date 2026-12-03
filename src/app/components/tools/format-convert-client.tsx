@@ -141,6 +141,7 @@ function ManualFormatConvertClient({
     >
       {results.length === 0 && (
         <Uploader
+          processingLocation="local"
           onFileSelect={(file) => setFiles([file])}
           onFilesSelect={(selected) => setFiles(selected)}
           accept={accept}
@@ -608,6 +609,7 @@ function AutoFormatConvertClient({
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-8">
             <Uploader
+              processingLocation={task === "convert-to-svg" ? "server" : "local"}
               onFileSelect={(file) => {
                 void handleProcess([file]);
               }}
@@ -625,6 +627,7 @@ function AutoFormatConvertClient({
         </div>
       ) : (
         <Uploader
+          processingLocation={task === "convert-to-svg" ? "server" : "local"}
           onFileSelect={(file) => {
             void handleProcess([file]);
           }}

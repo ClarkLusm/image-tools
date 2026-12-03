@@ -648,6 +648,7 @@ export default function CompressImageClient() {
       <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
         <div className="space-y-6 xl:col-span-8">
           <Uploader
+            processingLocation="server"
             key={uploaderKey}
             onFileSelect={(file) => {
               handleUploaderSelection([file]);

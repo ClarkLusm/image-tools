@@ -221,6 +221,7 @@ export default function UpscaleImageClient() {
               </div>
             ) : (
               <Uploader
+                processingLocation="server"
                 onFileSelect={(nextFile) => {
                   setFile(nextFile);
                   setResultBlob(null);
