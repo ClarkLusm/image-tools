@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import Hero from "@/app/components/home/hero";
+import { buttonVariants } from "@/app/components/ui/button";
 import BeforeAfterSlider from "@/app/components/home/before-after-slider";
 import BreadcrumbsJsonLd from "@/app/components/seo/breadcrumbs-jsonld";
 import { FAQAccordion } from "@/app/components/shared/faq-accordion";
@@ -572,14 +573,14 @@ export default async function Home({
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/compress-image"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-95 transition-opacity"
+                className={buttonVariants()}
               >
                 {tHome("hero.primaryCta")}
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/convert-to-webp"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-card text-foreground font-semibold hover:bg-secondary transition-colors"
+                className={buttonVariants({ variant: "secondary" })}
               >
                 {tHome("hero.secondaryCta")}
               </Link>
