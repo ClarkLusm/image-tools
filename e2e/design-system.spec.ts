@@ -9,7 +9,7 @@ test("homepage adopts V2 CTA tokens and supports keyboard focus", async ({ page 
   await primary.focus();
   await expect(primary).toBeFocused();
   await expect(primary).toHaveCSS("outline-style", "solid");
-  const secondary = page.getByRole("link", { name: "Convert to WebP", exact: true }).first();
+  const secondary = page.getByRole("link", { name: "Browse tools", exact: true });
   await expect(secondary).toHaveCSS("min-height", "48px");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(15, 23, 42)");
 });

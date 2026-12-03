@@ -1,0 +1,97 @@
+import { expect, test } from "@playwright/test";
+
+test("homepage directory combines categories and search, restores empty state and opens a real tool", async ({ page }) => {
+  await page.goto("/");
+  const directory = page.getByRole("region", { name: "All image tools", exact: true });
+  const search = directory.getByRole("searchbox", { name: "Search tools", exact: true });
+  await expect(directory.getByRole("heading", { level: 3 })).toHaveCount(18);
+  const filters = directory.getByRole("group", { name: "Filter by category", exact: true });
+  await filters.getByRole("button", { name: "Convert", exact: true }).click();
+  await expect(directory.getByRole("heading", { level: 3 })).toHaveCount(4);
+  await search.fill("100kb");
+  await expect(directory.getByRole("heading", { name: "No matching tools" })).toBeVisible();
+  await directory.getByRole("button", { name: "Clear filters", exact: true }).click();
+  await expect(directory.getByRole("heading", { level: 3 })).toHaveCount(18);
+  await search.fill("100kb");
+  await expect(directory.getByRole("heading", { level: 3 })).toHaveCount(1);
+  await directory.getByRole("link", { name: /Compress to 100 KB/ }).click();
+  await expect(page).toHaveURL(/\/compress-image-to\/100kb$/);
+});
+
+test("localized directory supports unaccented Vietnamese and German filters", async ({ page }) => {
+  await page.goto("/vi");
+  const vi = page.getByRole("region", { name: "Tất cả công cụ ảnh", exact: true });
+  await vi.getByRole("searchbox", { name: "Tìm công cụ" }).fill("doi kich thuoc");
+  await expect(vi.getByRole("heading", { name: "Đổi kích thước ảnh", exact: true })).toBeVisible();
+  await page.goto("/de");
+  const de = page.getByRole("region", { name: "Alle Bildtools", exact: true });
+  await de.getByRole("group", { name: "Nach Kategorie filtern" }).getByRole("button", { name: "Konvertieren", exact: true }).click();
+  await expect(de.getByRole("heading", { level: 3 })).toHaveCount(4);
+});
+
+test("desktop navigation disclosure supports keyboard, outside click and locale switch", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/compress-image");
+  const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+  const optimize = nav.getByRole("button", { name: "Optimize", exact: true });
+  await optimize.focus();
+  await optimize.press("Enter");
+  await expect(optimize).toHaveAttribute("aria-expanded", "true");
+  await expect(nav.getByRole("link", { name: "Compress", exact: true })).toHaveAttribute("aria-current", "page");
+  await optimize.press("Tab");
+  await expect(nav.getByRole("link", { name: "Resize Image", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(optimize).toHaveAttribute("aria-expanded", "false");
+  await expect(optimize).toBeFocused();
+  const convert = nav.getByRole("button", { name: "Convert", exact: true });
+  await convert.click();
+  await expect(nav.getByRole("link", { name: "Convert to SVG", exact: true })).toBeVisible();
+  // The dropdown intentionally overlays the heading. Click the page gutter
+  // below the sticky header, and verify it is genuinely outside the menu.
+  const outside = { x: 8, y: 100 };
+  expect(await page.evaluate(({ x, y }) => {
+    const target = document.elementFromPoint(x, y);
+    return Boolean(target && !target.closest("header, a, button"));
+  }, outside)).toBe(true);
+  await page.mouse.click(outside.x, outside.y);
+  await expect(convert).toHaveAttribute("aria-expanded", "false");
+  await expect(nav.getByRole("link", { name: "Convert to SVG", exact: true })).toBeHidden();
+  await expect(page).toHaveURL(/\/compress-image$/);
+  await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("de");
+  await expect(page).toHaveURL(/\/de\/compress-image$/);
+  await expect(page.getByRole("navigation", { name: "Hauptnavigation" })).toBeVisible();
+});
+
+test("mobile navigation is scrollable, supports Escape and localized route navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Toggle navigation menu", exact: true });
+  await toggle.click();
+  const nav = page.getByRole("navigation", { name: "Mobile navigation", exact: true });
+  await expect(nav).toBeVisible();
+  const social = nav.getByRole("button", { name: "Social", exact: true });
+  await social.click();
+  await expect(social).toHaveAttribute("aria-expanded", "true");
+  const instagram = nav.getByRole("link", { name: "Instagram", exact: true });
+  await instagram.focus();
+  await page.keyboard.press("Escape");
+  await expect(social).toBeFocused();
+  await expect(social).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await nav.getByRole("combobox", { name: "Language", exact: true }).selectOption("vi");
+  await expect(page).toHaveURL(/\/vi\/?$/);
+  await expect(page.getByRole("navigation", { name: "Điều hướng di động" })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("homepage tools are present in initial HTML without client search hydration", async ({ request }) => {
+  const response = await request.get("/");
+  expect(response.ok()).toBe(true);
+  const html = await response.text();
+  for (const path of ["/convert-to-svg", "/convert-to-jpg", "/resize-facebook", "/compress-image-to/100kb", "/remove-background"]) {
+    expect(html).toContain(`href="${path}"`);
+  }
+});

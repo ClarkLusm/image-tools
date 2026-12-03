@@ -1,0 +1,11 @@
+# Phase 4 — Homepage and navigation
+
+Base: Phase 3D merged into main.
+
+- Tool-first compact hero: no above-fold marketing background image, fewer visual effects, one primary Compress CTA and a Browse tools anchor. Homepage tool cards share the existing navigation inventory, with 14 main tools and 4 popular target-size routes.
+- Search and category filtering combine with accent-insensitive Vietnamese search and a result count, clear search and empty-state reset. All tool links are rendered in initial HTML; filtering is client-side. Popular shortcuts appear only with the default search/filter. Target size selection intentionally covers 50/100/200/500 KB, not every SEO landing page.
+- Optimize, Convert, Enhance & Privacy, Social categories share catalog definitions across desktop/mobile. Click disclosures, Escape restores focus, outside click / focus exit closes, route changes reset menu, exact page aria-current. Mobile panel is bounded and scrollable, desktop begins at 1280px to accommodate long locale labels. Language switch uses native labeled select and existing locale routing.
+- Existing route paths, metadata, FAQ copy/schema, key explanatory content, feature copy, and core internal links retained. ItemList expanded to displayed tools, with locale-specific URLs. Old illustrative SEO graphics and marketing before/after demo removed from the homepage; no processing feature removed. Homepage H1 and layout changed intentionally; search impact requires measurement. Legacy hero/marketing slider files remain untouched.
+- No dependencies, APIs, workers, sitemap or deployment changes.
+
+Verification: new catalog unit tests and browser tests for filter/search, Vietnamese accent normalization, German categories, desktop/mobile disclosure, focus return, outside click, locale switch and initial HTML links. Existing design-token test now checks Browse tools instead of removed Convert to WebP hero CTA. CI and actual visual/performance/a11y verification pending. Manual QA: 320/390/768/1024/1280/1440 viewport, long German labels, iOS native select/touch, keyboard navigation, direct nested tool routes, SEO rendering, p75 LCP/INP/CLS. Popular links are curated, not analytics-ranked.
