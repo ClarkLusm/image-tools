@@ -48,13 +48,22 @@ test("metadata editor exports a re-encoded PNG without the source text metadata"
 
 test("metadata editor rejects corrupt images and recovers with a valid replacement", async ({ page }) => {
   await page.goto("/remove-metadata");
+  // Limit alerts to the tool, excluding framework-level route announcements.
+  const tool = page.locator("[data-tool-active-image]");
   const picker = page.locator('input[type="file"]');
   await picker.setInputFiles({ name: "corrupt.png", mimeType: "image/png", buffer: Buffer.from("not a PNG") });
-  await expect(page.getByRole("alert").filter({ hasText: "This image could not be opened." })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Remove All Metadata", exact: true })).toBeDisabled();
+  const action = tool.getByRole("button", { name: "Remove All Metadata", exact: true });
+  await expect(tool.getByRole("alert").filter({ hasText: "This image could not be opened." })).toBeVisible();
+  await expect(action).toBeDisabled();
   await picker.setInputFiles({ name: "valid.png", mimeType: "image/png", buffer: PNG });
-  await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Remove All Metadata", exact: true })).toBeEnabled();
+  await expect(action).toBeEnabled();
+  await expect(tool.getByRole("alert")).toHaveCount(0);
+  const preview = tool.getByRole("img", { name: "valid.png", exact: true });
+  await expect(preview).toBeVisible();
+  await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(8);
+  await action.click();
+  await expect(tool.getByRole("img", { name: "Output preview", exact: true })).toBeVisible();
+  await expect(tool.getByRole("alert")).toHaveCount(0);
 });
 
 for (const locale of [
