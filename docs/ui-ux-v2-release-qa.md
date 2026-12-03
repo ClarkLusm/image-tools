@@ -1,10 +1,13 @@
 # Optimges V2 — Phase 5 QA & Release
 
-## Baseline verified
+## Post-merge status (updated 2026-12-04)
 
 - PR #10 merged into main at `7c171aee711489b8df6a7de1c5eb5eb71ba17f63`.
-- PR head `2486f80891cea1201e00f57a228618d1b80b9b8e`: [CI run 47155052878](https://github.com/ClarkLusm/image-tools/actions/runs/47155052878), lint, typecheck, i18n, 58 unit tests (11 files), production build and 63 Chromium E2E passed.
-- No confirmed deployment run for the merge SHA was returned during this audit. CI evidence is not production availability evidence.
+- PR #11 merged into main at `7dcd29141585ad3cb83b7945f2e55421d6ce2130`.
+- PR #11 final head `10e361f2dfd3f33772045cce82c35eb5b9295b52): [CI run 47157739524](https://github.com/ClarkLusm/image-tools/actions/runs/47157739524) succeeded — lint, typecheck, i18n, 58 unit tests (11 files), production build and 69 Chromium E2E passed.
+- [Production deployment run 47225470461](https://github.com/ClarkLusm/image-tools/actions/runs/47225470461) succeeded on merge commit `7dcd29141585ad3cb83b7945f2e55421d6ce2130`, including build-release, VPS artifact upload and activation.
+- These workflow results confirm CI and deployment steps succeeded; they do not replace independent production HTTP, browser, real-backend or user-journey smoke tests.
+- Playwright currently covers Chromium only. Firefox, WebKit and real iOS/Android behavior remain unverified.
 
 ## Final hardening changes
 
@@ -38,4 +41,4 @@ Use [VPS CI/CD runbook](vps-cicd.md). Before activation, record the actual curre
 
 ## Deferred / scope
 
-No new dependencies, API/worker algorithm changes, production workflow changes, merge, release tag or deployment in this PR. No production URL or credentials verified in this audit. Older V1 feature branch remains separate; do not merge wholesale without review. Release remains pending actual CI, manual and production gates.
+No new dependencies, API/worker algorithm changes, production workflow changes, merge, release tag or deployment in this PR. No production URL or credentials were inspected in this audit, and no independent HTTP/browser smoke report is recorded here. Older V1 feature branches remain separate; do not merge wholesale without review. CI and deployment workflow gates passed; manual accessibility, cross-browser, real-backend, performance and production smoke gates remain open.
