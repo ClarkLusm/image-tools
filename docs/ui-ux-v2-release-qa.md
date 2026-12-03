@@ -1,10 +1,13 @@
 # Optimges V2 — Phase 5 QA & Release
 
-## Baseline verified
+## Post-merge status (updated 2026-12-04)
 
 - PR #10 merged into main at `7c171aee711489b8df6a7de1c5eb5eb71ba17f63`.
-- PR head `2486f80891cea1201e00f57a228618d1b80b9b8e`: [CI run 47155052878](https://github.com/ClarkLusm/image-tools/actions/runs/47155052878), lint, typecheck, i18n, 58 unit tests (11 files), production build and 63 Chromium E2E passed.
-- No confirmed deployment run for the merge SHA was returned during this audit. CI evidence is not production availability evidence.
+- PR #11 merged into main at `7dcd29141585ad3cb83b7945f2e55421d6ce2130`.
+- PR #11 final head `10e361f2dfd3f33772045cce82c35eb5b9295b52`: [CI run 47157739524](https://github.com/ClarkLusm/image-tools/actions/runs/47157739524) succeeded — lint, typecheck, i18n, 58 unit tests (11 files), production build and 69 Chromium E2E passed.
+- [Production deployment run 47225470461](https://github.com/ClarkLusm/image-tools/actions/runs/47225470461) succeeded on merge commit `7dcd29141585ad3cb83b7945f2e55421d6ce2130`, including build-release, VPS artifact upload and activation.
+- These workflow results confirm CI and deployment steps succeeded; they do not replace independent production HTTP, browser, real-backend or user-journey smoke tests.
+- Playwright currently covers Chromium only. Firefox, WebKit and real iOS/Android behavior remain unverified.
 
 ## Final hardening changes
 
@@ -16,26 +19,26 @@
 
 ## Verification added
 
-`e2e/release-qa.spec.ts`: real metadata worker export (PNG tEXt marker removal; not comprehensive EXIF/GPS coverage), malformed source and replacement, EN/VI/DE labels, homepage 320–1920px overflow and navbar button height, locale canonical/hreflang and FAQ keyboard/ARIA. Existing test suites retained. New tests are pending CI; no local browser run performed.
+`e2e/release-qa.spec.ts`: real metadata worker export (PNG tEXt marker removal; not comprehensive EXIF/GPS coverage), malformed source and replacement, EN/VI/DE labels, homepage 320–1920px overflow and navbar button height, locale canonical/hreflang and FAQ keyboard/ARIA. Existing test suites retained. PR #11 CI run 47157739524 passed all 69 Chromium E2E tests. No local browser run was performed by the implementer.
 
-## Release gates — do not treat unchecked items as passed
+## Post-deployment verification gates — do not treat unchecked items as passed
 
-- [ ] PR CI green (lint, typecheck, i18n, unit, build, E2E).
-- [ ] Manual desktop/mobile review across all tool states and locales; include 320/390/768/1024/1280/1440/1920px, 200% zoom, keyboard and touch crop, long filenames, long German labels, errors, retries, downloads.
+- [x] PR CI green: lint, typecheck, i18n, 58 unit tests, production build and 69 Chromium E2E — PR #11 run 47157739524.
+- [x] Production deployment workflow completed: run 47225470461 (build-release and deploy jobs succeeded). This confirms workflow activation, not independent application health.
+- [ ] Manual desktop/mobile review across all tool states and locales; include 320/390/768/1024/1280/1440/1920px, 200% zoom, keyboard and touch crop, long filenames, long German labels, errors, retries and downloads.
 - [ ] WCAG 2.2 AA audit (contrast, keyboard, focus not obscured, screen reader, labels/status); 44px design target for primary controls. Browser assertions alone are not WCAG conformance.
-- [ ] Real service smoke: compression, target compression, SVG conversion, AI upscale; valid outputs, failed jobs, retry, actual server progress/SSE. Use small synthetic/non-sensitive files. Existing E2E mocks do not validate service quality.
-- [ ] Browser QA on Chromium, Firefox and WebKit/Safari (native picker, workers, clipboard, downloads, mobile touch).
-- [ ] Production/staging canonical, hreflang, robots, sitemap and structured data; verify all primary route links and redirects, no indexation regression.
-- [ ] Establish baseline and compare performance before/after. Field p75 goals LCP <= 2.5s, INP <= 200ms, CLS <= 0.1 (mobile and desktop where available); lab Lighthouse is a diagnostic, not a substitute for field data. No measured values yet.
-- [ ] Confirm production environment variables, deployment approval/maintenance window and previous known-good release; ensure operator has access.
-- [ ] Decide whether to release only after gates; record any explicit waivers and owner.
-
+- [ ] Real service smoke: compression, target compression, SVG conversion, upscale; valid outputs, failed jobs, retry and actual server progress/SSE. Use small synthetic/non-sensitive files. Existing E2E mocks do not validate service quality.
+- [ ] Cross-browser QA on Firefox and WebKit/Safari, plus real iOS/Android touch, native picker, clipboard and downloads. Chromium is the only automated Playwright project currently configured.
+- [ ] Production canonical, hreflang, robots, sitemap and structured data; verify primary route links and redirects, and check for indexation regression.
+- [ ] Establish performance baseline and compare before/after. Field p75 goals: LCP <= 2.5s, INP <= 200ms, CLS <= 0.1 (mobile and desktop where available). Lab Lighthouse is diagnostic, not a substitute for field data. No measured values are recorded here.
+- [ ] Verify current production health, environment configuration, PM2 status and previous known-good release/rollback readiness with the authorized operator.
+- [ ] Record owners, outcomes and explicit waivers for remaining post-deployment checks.
 ## Deploy / rollback
 
-Existing `.github/workflows/deploy-production.yml` runs automatically on push to main and on manual dispatch. **Merging this PR can trigger production deployment** if environment configuration permits. No workflow is dispatched by this change; do not merge before release approval. Build-release currently runs lint/typecheck/i18n/unit/build, not E2E; require passing PR CI before merge. Do not change branch protection or production settings without owner approval.
+Existing `.github/workflows/deploy-production.yml` runs automatically on push to main and on manual dispatch. PR #11 merge triggered run 47225470461, which completed both build-release and deploy successfully. **Any future merge to main can trigger another production deployment.** The production workflow runs lint/typecheck/i18n/unit/build, not E2E; require passing PR CI before merge. Do not change branch protection or production settings without owner approval.
 
 Use [VPS CI/CD runbook](vps-cicd.md). Before activation, record the actual current symlink target and PM2 app/port/environment; verify the previous artifact remains available. After deployment, confirm workflow conclusion, current release identity, PM2 health, HTTP checks on home and tool routes in all locales, synthetic local/remote operations, and error monitoring. The existing deploy script reloads PM2 but does not implement HTTP health-check/automatic rollback; operator must verify health. If critical regression, restore known-good release using documented symlink + PM2 reload with the original deployment configuration, verify health, and reconcile Git main before subsequent deployment. Do not delete releases while rollback may be required.
 
 ## Deferred / scope
 
-No new dependencies, API/worker algorithm changes, production workflow changes, merge, release tag or deployment in this PR. No production URL or credentials verified in this audit. Older V1 feature branch remains separate; do not merge wholesale without review. Release remains pending actual CI, manual and production gates.
+The V2 implementation did not add dependencies, change API/worker algorithms or modify the production workflow. No production URL or credentials were inspected in this audit, and no independent HTTP/browser smoke report is recorded here. Older V1 feature branches remain separate; do not merge wholesale without review. CI and deployment workflow gates passed; manual accessibility, cross-browser, real-backend, performance and production smoke gates remain open.
