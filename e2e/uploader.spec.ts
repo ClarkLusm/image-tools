@@ -65,3 +65,32 @@ test("upload CTA and processing disclosure are localized", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Bild auswählen", exact: true })).toBeVisible();
   await expect(page.getByText("Die Bildverarbeitung erfolgt auf deinem Gerät.", { exact: true })).toBeVisible();
 });
+
+// Synthetic DOM drag/drop tests the browser event and validation paths, not OS file dragging.
+test("drag and drop rejects unsupported files and accepts a valid image", async ({ page }) => {
+  await page.goto("/resize-image");
+  const dropzone = page.getByRole("group", { name: "Select image", exact: true });
+  await expect(dropzone).toBeVisible();
+
+  async function drop(name: string, mimeType: string, base64: string) {
+    await dropzone.evaluate((element, file) => {
+      const data = new DataTransfer();
+      const bytes = Uint8Array.from(atob(file.base64), (char) => char.charCodeAt(0));
+      data.items.add(new File([bytes], file.name, { type: file.mimeType }));
+      element.dispatchEvent(new DragEvent("drop", {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer: data,
+      }));
+    }, { name, mimeType, base64 });
+  }
+
+  await drop("invalid.txt", "text/plain", "aW52YWxpZA==");
+  const error = page.getByRole("alert").filter({ hasText: "Unsupported format" });
+  await expect(error).toBeVisible();
+  await expect(page.getByRole("button", { name: "Select image", exact: true })).toBeVisible();
+  await drop("dropped.png", "image/png", PNG);
+  await expect(page.getByRole("img", { name: "dropped.png", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Resize Image", exact: true })).toBeEnabled();
+  await expect(error).toHaveCount(0);
+});
