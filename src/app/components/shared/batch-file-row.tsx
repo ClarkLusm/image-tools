@@ -20,13 +20,14 @@ export function FileStatus({ status, label }: { status: BatchStatus; label: stri
   );
 }
 
-export function BatchFileRow({ name, preview, details, status, actions, progress, error }: {
+export function BatchFileRow({ name, preview, details, status, actions, progress, error, selection }: {
   name: string; preview: ReactNode; details: ReactNode; status: ReactNode;
-  actions?: ReactNode; progress?: ReactNode; error?: ReactNode;
+  actions?: ReactNode; progress?: ReactNode; error?: ReactNode; selection?: ReactNode;
 }) {
   return (
-    <div className="min-w-0 space-y-3 border-b border-border p-3 last:border-b-0 sm:p-4">
+    <div data-batch-file-row="" className="min-w-0 space-y-3 border-b border-border p-3 last:border-b-0 sm:p-4">
       <div className="flex flex-wrap items-center gap-3">
+        {selection}
         <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-ui-md bg-muted">{preview}</div>
         <div className="min-w-0 flex-1">
           <p title={name} className="truncate text-sm font-semibold">{name}</p>

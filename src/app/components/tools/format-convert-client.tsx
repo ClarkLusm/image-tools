@@ -12,6 +12,7 @@ import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
+import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } from "@/app/components/shared/batch-manager";
 import { BatchExportSettings, ExportNameDetails, useBatchExportNames } from "@/app/components/shared/export-settings";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { BatchThumbnail, batchStatusLabel } from "@/app/components/shared/batch-workspace-helpers";
@@ -52,6 +53,7 @@ export default function FormatConvertClient({
   const exportNames = useBatchExportNames("converted-images.zip");
   const auto = autoProcessOnSelect || task === "convert-to-svg";
   const [items, setItems] = useState<ConversionItem[]>([]);
+  const manager = useBatchManager(items);
   const [quality, setQuality] = useState(qualityDefault);
   const [isSettingsOpen, setIsSettingsOpen] = useState(!auto);
   const [busy, setBusy] = useState(false);
@@ -128,7 +130,7 @@ export default function FormatConvertClient({
     const next = files.map((file): ConversionItem => ({
       id: ++sequenceRef.current, file, previewUrl: URL.createObjectURL(file), status: "pending",
     }));
-    if (!auto || !itemsRef.current.length) exportNames.reset();
+    if (!auto || !itemsRef.current.length) { manager.reset(); exportNames.reset(); }
     if (!auto) itemsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     commitItems(auto ? [...itemsRef.current, ...next] : next);
     setError(null);
@@ -140,12 +142,14 @@ export default function FormatConvertClient({
     const item = itemsRef.current.find((entry) => entry.id === id);
     if (item) URL.revokeObjectURL(item.previewUrl);
     commitItems(itemsRef.current.filter((entry) => entry.id !== id));
+    manager.forget(id);
   }
 
   function clear() {
     if (activeRef.current || zipBusy) return;
     itemsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     commitItems([]);
+    manager.reset();
     exportNames.reset();
     setError(null);
   }
@@ -156,6 +160,10 @@ export default function FormatConvertClient({
   const failed = items.filter((item) => item.status === "failed");
   const pending = items.filter((item) => item.status === "pending");
   const changed = done.filter((item) => item.appliedQuality !== undefined && item.appliedQuality !== quality);
+  const selectedDone = done.filter(entry => manager.selectedIds.has(entry.id));
+  const selectedPending = pending.filter(entry => manager.selectedIds.has(entry.id));
+  const selectedFailed = failed.filter(entry => manager.selectedIds.has(entry.id));
+  const selectedChanged = changed.filter(entry => manager.selectedIds.has(entry.id));
   const progressLabel = pickText(locale, { en: "Batch Progress", vi: "Tiến trình hàng loạt", de: "Fortschritt des Stapels" });
   const resultsLabel = pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" });
   const retryLabel = pickText(locale, { en: "Retry", vi: "Thử lại", de: "Erneut versuchen" });
@@ -163,15 +171,15 @@ export default function FormatConvertClient({
   const downloadLabel = pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" });
   const zipLabel = pickText(locale, { en: "Download All (ZIP)", vi: "Tải tất cả (ZIP)", de: "Alle herunterladen (ZIP)" });
 
-  async function downloadResults() {
-    if (busy || zipBusy || !done.length) return;
-    if (done.length === 1) {
-      downloadBlob(done[0].blob, exportName(done[0]));
+  async function downloadResults(selected = done) {
+    if (busy || zipBusy || !selected.length) return;
+    if (selected.length === 1) {
+      downloadBlob(selected[0].blob, exportName(selected[0]));
       return;
     }
     setZipBusy(true);
     try {
-      await downloadZip(done.map((item) => ({ blob: item.blob, filename: exportName(item) })), exportNames.archiveFilename);
+      await downloadZip(selected.map((item) => ({ blob: item.blob, filename: exportName(item) })), exportNames.archiveFilename);
     } catch {
       setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." }));
     } finally {
@@ -228,8 +236,16 @@ export default function FormatConvertClient({
             { label: pickText(locale, { en: "Format", vi: "Định dạng", de: "Format" }), value: [...new Set(done.map(item => item.blob.type || "—"))].join(", ") },
           ]} />}
           {done.length > 0 && <BatchExportSettings names={exportNames} count={done.length} disabled={busy || zipBusy} />}
+          <BatchManagerPanel manager={manager} total={items.length} disabled={busy || zipBusy} actions={[
+            { label: pickText(locale, { en: "Download selected", vi: "Tải ảnh đã chọn", de: "Ausgewählte herunterladen" }), count: selectedDone.length, run: () => void downloadResults(selectedDone) },
+            { label: pickText(locale, { en: "Process selected", vi: "Xử lý ảnh đã chọn", de: "Ausgewählte verarbeiten" }), count: selectedPending.length, run: () => void run(selectedPending) },
+            { label: pickText(locale, { en: "Retry selected", vi: "Thử lại ảnh đã chọn", de: "Ausgewählte erneut versuchen" }), count: selectedFailed.length, run: () => void run(selectedFailed) },
+            { label: pickText(locale, { en: "Apply quality to selected", vi: "Áp dụng chất lượng cho ảnh đã chọn", de: "Qualität auf Auswahl anwenden" }), count: selectedChanged.length, run: () => void run(selectedChanged) },
+            { label: pickText(locale, { en: "Remove selected", vi: "Xóa ảnh đã chọn", de: "Ausgewählte entfernen" }), count: manager.selected.length, run: () => { manager.selected.forEach(entry => remove(entry.id)); manager.clearSelection(); } },
+          ]} />
+          <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} qualityScale={100} />
           <section aria-label={resultsLabel} className="rounded-ui-lg border border-border bg-surface">
-            {items.map((item) => <BatchFileRow key={item.id} name={item.file.name}
+            {manager.visible.map((item) => <BatchFileRow key={item.id} name={item.file.name} selection={<BatchRowControls entry={item} manager={manager} disabled={busy || zipBusy} />}
               preview={<BatchThumbnail url={item.previewUrl} />}
               details={<>{formatBytes(item.file.size)}{item.blob && <> → {formatBytes(item.blob.size)}<ExportNameDetails name={exportName(item)} mime={item.blob.type} /></>}
                 {item.appliedQuality !== undefined && <> · {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })} {Math.round(item.appliedQuality * 100)}%</>}</>}
