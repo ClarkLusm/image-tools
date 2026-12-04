@@ -1,13 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 
 type Probe = { live: Map<string, number>; created: number; revoked: number; documentId: string; decodeStarted: boolean; decodeFinished: boolean; releaseDecode?: () => void };
-type ProbeWindow = Window & { __qaBlobProbe: Probe };
+// The probe exists only after Playwright installs the test instrumentation.
+declare global {
+  interface Window {
+    __qaBlobProbe?: Probe;
+  }
+}
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVR4nGP4z8DQgA8zjAwFAJKHX8FJV0QtAAAAAElFTkSuQmCC", "base64");
 
 async function install(page: Page, delayDecode = false) {
   await page.addInitScript(({ delayDecode }) => {
     const probe: Probe = { live: new Map(), created: 0, revoked: 0, documentId: Math.random().toString(36), decodeStarted: false, decodeFinished: false };
-    (window as ProbeWindow).__qaBlobProbe = probe;
+    window.__qaBlobProbe = probe;
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
     URL.createObjectURL = value => {
@@ -37,7 +42,8 @@ async function install(page: Page, delayDecode = false) {
 
 async function snapshot(page: Page) {
   return page.evaluate(() => {
-    const p = (window as ProbeWindow).__qaBlobProbe;
+    const p = window.__qaBlobProbe;
+    if (!p) throw new Error("Blob lifecycle probe not installed");
     return { live: [...p.live.keys()], bytes: [...p.live.values()].reduce((sum, size) => sum + size, 0), created: p.created, revoked: p.revoked, documentId: p.documentId, decodeStarted: p.decodeStarted, decodeFinished: p.decodeFinished };
   });
 }
@@ -195,7 +201,11 @@ test("compress unmount during validation releases pending URLs and prevents late
   const before = await snapshot(page);
   await leave(page);
   await count(page, 0);
-  await page.evaluate(() => (window as ProbeWindow).__qaBlobProbe.releaseDecode!());
+  await page.evaluate(() => {
+    const release = window.__qaBlobProbe?.releaseDecode;
+    if (!release) throw new Error("Delayed decode gate not installed");
+    release();
+  });
   await expect.poll(async () => (await snapshot(page)).decodeFinished).toBe(true);
   // Flush the resolved decode/validation continuations before checking.
   await page.evaluate(() => new Promise<void>(resolve => setTimeout(resolve, 0)));

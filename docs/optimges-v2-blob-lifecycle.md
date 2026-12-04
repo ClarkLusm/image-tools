@@ -16,3 +16,7 @@ Five cases per engine: repeated 2048×1024 editor select/replace/process/edit/re
 The large fixture is synthetic and highly compressible: 2,097,152 pixels, approximately 8 MiB for one raw RGBA buffer, not a large encoded upload. No heap/peak RAM/GC guarantee or production performance claim. Actual mobile large/noisy photos, repeated download timers, compress retry after remote processing, worker crash/bitmap cleanup and real backend navigation require further evidence. Existing functional tests remain unchanged.
 
 CI pending: expected 70 unit tests and 282 E2E (94 per engine) if both previous PR test additions are integrated; confirm actual log. Performance 30 samples. No runtime dependencies, worker algorithm, route, SEO, copy or deployment change. Revert PR to roll back; no migration. Main deploys production; owner approval required.
+
+## CI typecheck follow-up
+
+[Run 47314442392](https://github.com/ClarkLusm/image-tools/actions/runs/47314442392), job 144977744477: lint passed, TypeScript failed with TS2352 on three Window-to-ProbeWindow assertions (lines 10, 40, 198). Unit, build, E2E and performance steps did not run. Replace the casts with a test-module Window interface augmentation declaring the optional probe and explicit runtime checks for the installed probe and delayed decode gate. No any/unknown escape hatch, no weakened regression assertions, no production changes. New CI required to verify Typecheck and the full suite.
