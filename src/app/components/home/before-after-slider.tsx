@@ -101,7 +101,7 @@ export default function BeforeAfterSlider({
       <div className="absolute left-3 top-3 z-20 rounded-md bg-black/75 text-white text-xs px-2 py-1">
         {beforeLabel}
       </div>
-      <div className="absolute right-3 top-3 z-20 rounded-md bg-black/55 text-white text-xs px-2 py-1">
+      <div className="absolute right-3 top-3 z-20 rounded-md bg-black/75 text-white text-xs px-2 py-1">
         {afterLabel}
       </div>
 

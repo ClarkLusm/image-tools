@@ -83,8 +83,10 @@ test("desktop tool disclosure stays scrollable in a short viewport", async ({ pa
   await expect(panel).toBeHidden();
 });
 
-test("shared text tokens meet normal-text contrast on intended surfaces", async ({ page }) => {
+for (const scheme of ["light", "dark"] as const) test(`shared text tokens meet normal-text contrast on intended surfaces (${scheme})`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: scheme });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", scheme);
   const ratios = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement);
     const context = document.createElement("canvas").getContext("2d")!;
@@ -103,6 +105,8 @@ test("shared text tokens meet normal-text contrast on intended surfaces", async 
         ["--surface", "--background", "--muted", "--primary-soft"].map((bg) => [fg, bg])),
       ...["--success", "--warning", "--error", "--info"].map((fg) => [fg, "--surface"]),
       ["--primary-foreground", "--primary"],
+      ["--primary-foreground", "--primary-hover"],
+      ["--destructive-foreground", "--destructive"],
     ];
     return pairs.map(([fg, bg]) => {
       const a = luminance(fg), b = luminance(bg);
