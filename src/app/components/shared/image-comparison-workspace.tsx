@@ -8,6 +8,7 @@ import { ToolWorkspace } from "./tool-workspace";
 import { ToolActionBar } from "./tool-action-bar";
 import { ToolFeedback } from "./tool-feedback";
 import { ComparisonCanvas } from "./comparison-canvas";
+import { ZoomableImage } from "./preview-viewport";
 import { Button } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
@@ -60,7 +61,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
         <Uploader key={resetKey} onFileSelect={onSelect} accept={ACCEPT} maxSizeMB={maxSizeMB}
           processingLocation={processingLocation} isProcessing={busy} interactivePreview={Boolean(result)}
           previewLabel={result ? pickText(locale, { en: "Before / After", vi: "Trước / Sau", de: "Vorher / Nachher" }) : undefined}
-          previewContent={source && result ? <ComparisonCanvas key={result.url} beforeUrl={source.url} afterUrl={result.url} dimensions={source.dimensions ?? result.dimensions} /> : undefined} />
+          previewContent={source && result ? <ComparisonCanvas key={result.url} beforeUrl={source.url} afterUrl={result.url} beforeDimensions={source.dimensions ?? result.dimensions} afterDimensions={result.dimensions} /> : source?.dimensions ? <ZoomableImage url={source.url} dimensions={source.dimensions} alt={source.file.name} /> : undefined} />
         {source && !source.dimensions && !error && <ToolFeedback tone="processing">{pickText(locale, { en: "Reading image…", vi: "Đang đọc ảnh…", de: "Bild wird gelesen…" })}</ToolFeedback>}
         {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
       </ToolWorkspace>

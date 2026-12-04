@@ -10,6 +10,7 @@ import { Uploader } from "./uploader";
 import { ToolWorkspace } from "./tool-workspace";
 import { ToolActionBar } from "./tool-action-bar";
 import { ToolFeedback } from "./tool-feedback";
+import { ZoomableImage } from "./preview-viewport";
 import { Card } from "@/app/components/ui/card";
 import { Button } from "@/app/components/ui/button";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
@@ -80,7 +81,7 @@ export function ImageEditorWorkspace({ source, result, busy, error, resetKey, on
         <Uploader key={resetKey} processingLocation="local" onFileSelect={onSelect} isProcessing={busy}
           accept={accept} interactivePreview={interactive}
           previewLabel={result ? pickText(locale, { en: "Output preview", vi: "Xem trước kết quả", de: "Ausgabevorschau" }) : undefined}
-          previewContent={result ? <EditorImage url={result.url} alt={pickText(locale, { en: "Output preview", vi: "Xem trước kết quả", de: "Ausgabevorschau" })} /> : canvas} />
+          previewContent={result ? <ZoomableImage url={result.url} dimensions={result.dimensions} alt={pickText(locale, { en: "Output preview", vi: "Xem trước kết quả", de: "Ausgabevorschau" })} /> : canvas ?? (source?.dimensions ? <ZoomableImage url={source.url} dimensions={source.dimensions} alt={source.file.name} /> : undefined)} />
         {source && !source.dimensions && !error && <ToolFeedback tone="processing">{pickText(locale, { en: "Reading image…", vi: "Đang đọc ảnh…", de: "Bild wird gelesen…" })}</ToolFeedback>}
         {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
       </ToolWorkspace>
