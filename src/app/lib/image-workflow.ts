@@ -30,7 +30,7 @@ export function parsePreset(value: unknown): WorkflowStep[] | null {
   for (const raw of value) {
     if (typeof raw !== "object" || raw === null) return null;
     if (raw.kind === "resize" && validWidth(raw.width)) result.push({ kind: "resize", width: raw.width });
-    else if (raw.kind === "convert" && ["png", "jpg", "webp"].includes(raw.format) && validQuality(raw.quality)) {
+    else if (raw.kind === "convert" && (raw.format === "png" || raw.format === "jpg" || raw.format === "webp") && validQuality(raw.quality)) {
       result.push({ kind: "convert", format: raw.format, quality: raw.quality });
     } else if (raw.kind === "metadata") result.push({ kind: "metadata" });
     else return null;
@@ -72,11 +72,13 @@ export async function runWorkflow(file: File, steps: WorkflowStep[], process: Pr
     if (step.kind === "resize") {
       const next = fitWidth(size, step.width);
       current = await process("resize", input, { ...next, mimeType: "image/png" });
+      if (current.type !== "image/png") throw new Error("Unexpected resize format");
       size = next;
     } else if (step.kind === "metadata") {
       current = await process("remove-metadata", input, { mimeType: "image/png" });
+      if (current.type !== "image/png") throw new Error("Unexpected metadata format");
     } else {
-      current = await process("convert-to-" + step.format as WorkerTaskType, input, {
+      current = await process(("convert-to-" + step.format) as WorkerTaskType, input, {
         mimeType: mime[step.format], quality: step.quality / 100, fillWhite: step.format === "jpg",
       });
       // A browser encoder fallback must not masquerade as the requested format.
