@@ -37,12 +37,13 @@ test("batch manager sorts, inspects, downloads selected files and removes only s
   await expect(manager.getByText("No images match the filter.")).toBeVisible();
   await manager.getByRole("combobox", { name: "Filter status" }).selectOption("done");
   await expect(row(page, "photo2.png").getByRole("checkbox")).toBeChecked();
+  await page.getByRole("textbox", { name: "File name prefix", exact: true }).fill("site");
+  await page.getByRole("textbox", { name: "ZIP file name (without extension)", exact: true }).fill("selected.assets");
   const archive = await groupDownload(page, 2);
   const zip = await JSZip.loadAsync(archive.bytes);
-  // P4.2 may be merged independently; default archive/file names remain compatible.
-  expect(archive.name).toBe("converted-images.zip");
-  expect(Object.keys(zip.files).sort()).toEqual(["photo10.jpg", "photo2.jpg"]);
-  expect([...(await zip.file("photo2.jpg")!.async("uint8array")).slice(0, 3)]).toEqual([255, 216, 255]);
+  expect(archive.name).toBe("selected.assets.zip");
+  expect(Object.keys(zip.files).sort()).toEqual(["site_photo10.jpg", "site_photo2.jpg"]);
+  expect([...(await zip.file("site_photo2.jpg")!.async("uint8array")).slice(0, 3)]).toEqual([255, 216, 255]);
   await test.info().attach("batch-manager-mobile", { body: await page.screenshot(), contentType: "image/png" });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await manager.getByRole("button", { name: "Remove selected (2)", exact: true }).click();
@@ -70,8 +71,9 @@ test("applying quality to one selected converter output leaves other applied set
   await expect(row(page, "first.png").getByText("Ready", { exact: true })).toBeVisible();
   await expect(row(page, "first.png").getByText(/Quality 10%/)).toBeVisible();
   await expect(row(page, "second.png").getByText(/Quality 92%/)).toBeVisible();
+  await page.getByRole("textbox", { name: "File name prefix", exact: true }).fill("web");
   const output = await groupDownload(page, 1);
-  expect(output.name).toBe("first.jpg");
+  expect(output.name).toBe("web_first.jpg");
   expect([...output.bytes.subarray(0, 3)]).toEqual([255, 216, 255]);
 });
 
@@ -110,8 +112,9 @@ test("target compression processes selected pending originals, retries selected 
   expect(submissions[1]).toContain('filename="second.png"');
   expect(submissions[1]).not.toContain('filename="first.png"');
   expect(submissions).toHaveLength(2);
+  await page.getByRole("textbox", { name: "File name prefix", exact: true }).fill("target");
   const output = await groupDownload(page, 1);
-  expect(output.name).toBe("second_100kb.png");
+  expect(output.name).toBe("target_second_100kb.png");
   expect(output.bytes.equals(PNG)).toBe(true);
   await page.locator('input[type="file"]').setInputFiles(image("replacement.png"));
   await expect(group(page).getByRole("combobox", { name: "Filter status" })).toHaveValue("all");
@@ -142,8 +145,9 @@ test("regular compression selection limits group download and recompression", as
   await expect(row(page, "first.png").getByText("Done", { exact: true })).toBeVisible();
   await expect(row(page, "second.png").getByText("Done", { exact: true })).toBeVisible();
   await row(page, "second.png").getByRole("checkbox").check();
+  await page.getByRole("textbox", { name: "File name prefix", exact: true }).fill("compressed");
   const output = await groupDownload(page, 1);
-  expect(output.name).toBe("second_compressed.png");
+  expect(output.name).toBe("compressed_second_compressed.png");
   expect(output.bytes.equals(PNG)).toBe(true);
   await page.getByRole("button", { name: /Smaller File/ }).click();
   await group(page).getByRole("button", { name: "Apply quality to selected (1)", exact: true }).click();

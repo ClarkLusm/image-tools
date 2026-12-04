@@ -9,6 +9,7 @@ import { ToolActionBar } from "./tool-action-bar";
 import { ToolFeedback } from "./tool-feedback";
 import { ComparisonCanvas } from "./comparison-canvas";
 import { ZoomableImage } from "./preview-viewport";
+import { SingleExportSettings, useSingleExportName } from "./export-settings";
 import { Button } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
@@ -35,6 +36,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
   maxSizeMB?: number; progressContent?: ReactNode; downloadLabel?: string;
 }) {
   const locale = useLocale();
+  const exportName = useSingleExportName(result);
   const originalLabel = pickText(locale, { en: "Original size", vi: "Kích thước gốc", de: "Originalgröße" });
   const outputLabel = pickText(locale, { en: "Output size", vi: "Kích thước đầu ra", de: "Ausgabegröße" });
   return (
@@ -46,6 +48,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
           {result && <>
             <h2 role="status" className="text-sm font-semibold">{pickText(locale, { en: "Result ready", vi: "Kết quả đã sẵn sàng", de: "Ergebnis ist fertig" })}</h2>
             <SizeDetails label={outputLabel} dimensions={result.dimensions} bytes={result.blob.size} />
+            <SingleExportSettings filename={result.filename} blob={result.blob} dimensions={result.dimensions} draft={exportName.draft} onChange={exportName.setDraft} disabled={busy} />
             {result.note && <p className="break-words text-xs text-muted-foreground">{result.note}</p>}
             <p className="text-xs text-muted-foreground">{pickText(locale, { en: "The preview and download show the last successful export. Apply settings again to update it.", vi: "Xem trước và tải xuống dùng kết quả thành công gần nhất. Áp dụng lại thiết lập để cập nhật.", de: "Vorschau und Download zeigen den letzten erfolgreichen Export. Wende die Einstellungen erneut an, um ihn zu aktualisieren." })}</p>
           </>}
@@ -54,7 +57,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
       </Card>} actions={source ? <ToolActionBar className="sm:flex-wrap">
         <Button variant="secondary" disabled={busy} onClick={onReset}>{pickText(locale, { en: "Process Another", vi: "Xử lý ảnh khác", de: "Weiteres Bild bearbeiten" })}</Button>
         {actions}
-        {result && <Button disabled={busy} onClick={() => downloadBlob(result.blob, result.filename)}>
+        {result && <Button disabled={busy} onClick={() => downloadBlob(result.blob, exportName.filename)}>
           <Download aria-hidden="true" className="size-4" />{downloadLabel ?? pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}
         </Button>}
       </ToolActionBar> : undefined}>

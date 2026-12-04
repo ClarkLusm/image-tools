@@ -22,7 +22,7 @@ export function FileStatus({ status, label }: { status: BatchStatus; label: stri
 
 export function BatchFileRow({ name, preview, details, status, actions, progress, error, selection }: {
   name: string; preview: ReactNode; details: ReactNode; status: ReactNode;
-  actions?: ReactNode; progress?: ReactNode; error?: ReactNode;
+  actions?: ReactNode; progress?: ReactNode; error?: ReactNode; selection?: ReactNode;
 }) {
   return (
     <div data-batch-file-row="" className="min-w-0 space-y-3 border-b border-border p-3 last:border-b-0 sm:p-4">

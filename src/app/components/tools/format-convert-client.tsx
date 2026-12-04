@@ -13,6 +13,7 @@ import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
 import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } from "@/app/components/shared/batch-manager";
+import { BatchExportSettings, ExportNameDetails, useBatchExportNames } from "@/app/components/shared/export-settings";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { BatchThumbnail, batchStatusLabel } from "@/app/components/shared/batch-workspace-helpers";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
@@ -49,6 +50,7 @@ export default function FormatConvertClient({
   buttonLabel, note, autoProcessOnSelect = false,
 }: FormatConvertClientProps) {
   const locale = useLocale();
+  const exportNames = useBatchExportNames("converted-images.zip");
   const auto = autoProcessOnSelect || task === "convert-to-svg";
   const [items, setItems] = useState<ConversionItem[]>([]);
   const manager = useBatchManager(items);
@@ -128,7 +130,7 @@ export default function FormatConvertClient({
     const next = files.map((file): ConversionItem => ({
       id: ++sequenceRef.current, file, previewUrl: URL.createObjectURL(file), status: "pending",
     }));
-    if (!auto || !itemsRef.current.length) manager.reset();
+    if (!auto || !itemsRef.current.length) { manager.reset(); exportNames.reset(); }
     if (!auto) itemsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     commitItems(auto ? [...itemsRef.current, ...next] : next);
     setError(null);
@@ -148,10 +150,12 @@ export default function FormatConvertClient({
     itemsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     commitItems([]);
     manager.reset();
+    exportNames.reset();
     setError(null);
   }
 
   const filename = (file: File) => file.name.replace(/\.[^/.]+$/, "") + outputExt;
+  const exportName = (item: ConversionItem) => exportNames.filename(filename(item.file), item.blob?.type ?? "");
   const done = items.filter((item): item is ConversionItem & { blob: Blob } => item.status === "done" && Boolean(item.blob));
   const failed = items.filter((item) => item.status === "failed");
   const pending = items.filter((item) => item.status === "pending");
@@ -170,12 +174,12 @@ export default function FormatConvertClient({
   async function downloadResults(selected = done) {
     if (busy || zipBusy || !selected.length) return;
     if (selected.length === 1) {
-      downloadBlob(selected[0].blob, filename(selected[0].file));
+      downloadBlob(selected[0].blob, exportName(selected[0]));
       return;
     }
     setZipBusy(true);
     try {
-      await downloadZip(selected.map((item) => ({ blob: item.blob, filename: filename(item.file) })), "converted-images.zip");
+      await downloadZip(selected.map((item) => ({ blob: item.blob, filename: exportName(item) })), exportNames.archiveFilename);
     } catch {
       setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." }));
     } finally {
@@ -229,8 +233,9 @@ export default function FormatConvertClient({
           {done.length > 0 && <ResultSummary metrics={[
             { label: pickText(locale, { en: "Original", vi: "Gốc", de: "Original" }), value: formatBytes(done.reduce((sum, item) => sum + item.file.size, 0)) },
             { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(done.reduce((sum, item) => sum + item.blob.size, 0)) },
-            { label: pickText(locale, { en: "Format", vi: "Định dạng", de: "Format" }), value: outputExt.replace(/^\./, "").toUpperCase() },
+            { label: pickText(locale, { en: "Format", vi: "Định dạng", de: "Format" }), value: [...new Set(done.map(item => item.blob.type || "—"))].join(", ") },
           ]} />}
+          {done.length > 0 && <BatchExportSettings names={exportNames} count={done.length} disabled={busy || zipBusy} />}
           <BatchManagerPanel manager={manager} total={items.length} disabled={busy || zipBusy} actions={[
             { label: pickText(locale, { en: "Download selected", vi: "Tải ảnh đã chọn", de: "Ausgewählte herunterladen" }), count: selectedDone.length, run: () => void downloadResults(selectedDone) },
             { label: pickText(locale, { en: "Process selected", vi: "Xử lý ảnh đã chọn", de: "Ausgewählte verarbeiten" }), count: selectedPending.length, run: () => void run(selectedPending) },
@@ -242,12 +247,12 @@ export default function FormatConvertClient({
           <section aria-label={resultsLabel} className="rounded-ui-lg border border-border bg-surface">
             {manager.visible.map((item) => <BatchFileRow key={item.id} name={item.file.name} selection={<BatchRowControls entry={item} manager={manager} disabled={busy || zipBusy} />}
               preview={<BatchThumbnail url={item.previewUrl} />}
-              details={<>{formatBytes(item.file.size)}{item.blob && <> → {formatBytes(item.blob.size)}</>}
+              details={<>{formatBytes(item.file.size)}{item.blob && <> → {formatBytes(item.blob.size)}<ExportNameDetails name={exportName(item)} mime={item.blob.type} /></>}
                 {item.appliedQuality !== undefined && <> · {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })} {Math.round(item.appliedQuality * 100)}%</>}</>}
               status={<FileStatus status={item.status} label={batchStatusLabel(locale, item.status)} />}
               error={item.error}
               actions={<>
-                {item.blob && <IconButton aria-label={pickText(locale, { en: `Download ${item.file.name}`, vi: `Tải ${item.file.name}`, de: `${item.file.name} herunterladen` })} onClick={() => item.blob && downloadBlob(item.blob, filename(item.file))}><Download aria-hidden="true" className="size-4" /></IconButton>}
+                {item.blob && <IconButton aria-label={pickText(locale, { en: `Download ${item.file.name}`, vi: `Tải ${item.file.name}`, de: `${item.file.name} herunterladen` })} onClick={() => item.blob && downloadBlob(item.blob, exportName(item))}><Download aria-hidden="true" className="size-4" /></IconButton>}
                 {item.status === "failed" && <Button variant="secondary" size="compact" disabled={busy || zipBusy} onClick={() => void run([item])}>{retryLabel}</Button>}
                 <IconButton disabled={busy || zipBusy} aria-label={pickText(locale, { en: `Remove ${item.file.name}`, vi: `Xóa ${item.file.name}`, de: `${item.file.name} entfernen` })} onClick={() => remove(item.id)}><X aria-hidden="true" className="size-4" /></IconButton>
               </>} />)}

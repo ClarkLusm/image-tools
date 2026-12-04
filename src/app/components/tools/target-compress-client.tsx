@@ -13,6 +13,7 @@ import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
 import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } from "@/app/components/shared/batch-manager";
+import { BatchExportSettings, ExportNameDetails, useBatchExportNames } from "@/app/components/shared/export-settings";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { BatchThumbnail, batchStatusLabel } from "@/app/components/shared/batch-workspace-helpers";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
@@ -26,6 +27,7 @@ const ACCEPT = { "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"], "image/
 
 export default function TargetCompressClient({ targetSizeKB, targetLabel }: TargetCompressClientProps) {
   const locale = useLocale();
+  const exportNames = useBatchExportNames(`compressed-${targetSizeKB}kb.zip`);
   const targetSizeBytes = targetSizeKB * 1024;
   const [jobs, setJobs] = useState<FileJob[]>([]);
   const manager = useBatchManager(jobs);
@@ -51,6 +53,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
     if (activeRef.current || zipBusy || !files.length) return;
     jobsRef.current.forEach((job) => URL.revokeObjectURL(job.previewUrl));
     manager.reset();
+    exportNames.reset();
     commitJobs(files.map((file) => ({ id: ++sequenceRef.current, file, previewUrl: URL.createObjectURL(file), status: "pending", progress: 0 })));
     setError(null);
   }
@@ -66,6 +69,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
     jobsRef.current.forEach((job) => URL.revokeObjectURL(job.previewUrl));
     commitJobs([]);
     manager.reset();
+    exportNames.reset();
     setError(null);
   }
 
@@ -121,6 +125,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
     const ext = file.name.match(/\.[^./]+$/)?.[0] ?? ".jpg";
     return `${file.name.replace(/\.[^./]+$/, "")}_${targetSizeKB}kb${ext}`;
   };
+  const exportName = (job: FileJob) => exportNames.filename(filename(job.file), job.blob?.type ?? "");
   const done = jobs.filter((job): job is FileJob & { blob: Blob } => job.status === "done" && Boolean(job.blob));
   const failed = jobs.filter((job) => job.status === "failed");
   const pending = jobs.filter((job) => job.status === "pending");
@@ -138,12 +143,12 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
   async function downloadResults(selected = done) {
     if (busy || zipBusy || !selected.length) return;
     if (selected.length === 1) {
-      downloadBlob(selected[0].blob, filename(selected[0].file));
+      downloadBlob(selected[0].blob, exportName(selected[0]));
       return;
     }
     setZipBusy(true);
     try {
-      await downloadZip(selected.map((job) => ({ blob: job.blob, filename: filename(job.file) })), `compressed-${targetSizeKB}kb.zip`);
+      await downloadZip(selected.map((job) => ({ blob: job.blob, filename: exportName(job) })), exportNames.archiveFilename);
     } catch {
       setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." }));
     } finally {
@@ -191,6 +196,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
             { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(done.reduce((sum, job) => sum + job.blob.size, 0)) },
             { label: pickText(locale, { en: "Target reached", vi: "Đạt mục tiêu", de: "Ziel erreicht" }), value: `${met.length}/${done.length}`, positive: met.length > 0 && over === 0 },
           ]} />}
+          {done.length > 0 && <BatchExportSettings names={exportNames} count={done.length} disabled={busy || zipBusy} />}
           <BatchManagerPanel manager={manager} total={jobs.length} disabled={busy || zipBusy} actions={[
             { label: pickText(locale, { en: "Download selected", vi: "Tải ảnh đã chọn", de: "Ausgewählte herunterladen" }), count: selectedDone.length, run: () => void downloadResults(selectedDone) },
             { label: pickText(locale, { en: "Process selected", vi: "Xử lý ảnh đã chọn", de: "Ausgewählte verarbeiten" }), count: selectedPending.length, run: () => void run(selectedPending) },
@@ -200,13 +206,13 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
           <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} />
           <section aria-label={pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" })} className="rounded-ui-lg border border-border bg-surface">
             {manager.visible.map((job) => <BatchFileRow key={job.id} name={job.file.name} selection={<BatchRowControls entry={job} manager={manager} disabled={busy || zipBusy} />} preview={<BatchThumbnail url={job.previewUrl} />}
-              details={<>{formatBytes(job.file.size)}{job.blob && <> → {formatBytes(job.blob.size)}<span className={`block ${job.blob.size <= targetSizeBytes ? "text-success" : "text-warning"}`}>{job.blob.size <= targetSizeBytes
+              details={<>{formatBytes(job.file.size)}{job.blob && <> → {formatBytes(job.blob.size)}<ExportNameDetails name={exportName(job)} mime={job.blob.type} /><span className={`block ${job.blob.size <= targetSizeBytes ? "text-success" : "text-warning"}`}>{job.blob.size <= targetSizeBytes
                 ? pickText(locale, { en: "Target reached.", vi: "Đã đạt mục tiêu.", de: "Ziel erreicht." })
                 : pickText(locale, { en: `Best effort: above ${targetLabel}.`, vi: `Kết quả tối ưu: trên ${targetLabel}.`, de: `Bestmögliches Ergebnis: über ${targetLabel}.` })}</span></>}</>}
               status={<FileStatus status={job.status} label={batchStatusLabel(locale, job.status)} />}
               error={job.error} progress={job.status === "processing" ? <ProgressBar value={job.progress} label={job.file.name} /> : undefined}
               actions={<>
-                {job.blob && <IconButton aria-label={pickText(locale, { en: `Download ${job.file.name}`, vi: `Tải ${job.file.name}`, de: `${job.file.name} herunterladen` })} onClick={() => job.blob && downloadBlob(job.blob, filename(job.file))}><Download aria-hidden="true" className="size-4" /></IconButton>}
+                {job.blob && <IconButton aria-label={pickText(locale, { en: `Download ${job.file.name}`, vi: `Tải ${job.file.name}`, de: `${job.file.name} herunterladen` })} onClick={() => job.blob && downloadBlob(job.blob, exportName(job))}><Download aria-hidden="true" className="size-4" /></IconButton>}
                 {job.status === "failed" && <Button variant="secondary" size="compact" disabled={busy || zipBusy} onClick={() => void run([job])}>{retryLabel}</Button>}
                 <IconButton disabled={busy || zipBusy} aria-label={pickText(locale, { en: `Remove ${job.file.name}`, vi: `Xóa ${job.file.name}`, de: `${job.file.name} entfernen` })} onClick={() => remove(job.id)}><X aria-hidden="true" className="size-4" /></IconButton>
               </>} />)}
