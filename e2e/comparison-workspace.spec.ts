@@ -108,6 +108,13 @@ test("upscale uses the existing API, displays actual output size and preserves t
   await page.getByRole("button", { name: "Upscale 2x", exact: true }).click();
   const outputSize = page.getByText("Output size", { exact: true }).locator("..");
   await expect(outputSize).toContainText("48 × 24 px");
+  // Unequal-size split stays fitted; individual output uses its true dimensions.
+  await expect(page.getByRole("button", { name: "Actual size", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "Result", exact: true }).click();
+  await page.getByRole("button", { name: "Actual size", exact: true }).click();
+  await expect.poll(async () => Math.round((await page.getByRole("img", { name: "Result", exact: true }).boundingBox())!.width)).toBe(48);
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Actual size", exact: true })).toBeDisabled();
   expect(submitted[0]).toMatch(/name="scale"\r?\n\r?\n2/);
   expect(submitted[0]).toMatch(/name="faceEnhance"\r?\n\r?\ntrue/);
   const comparison = page.getByRole("slider", { name: "Before and after comparison", exact: true });

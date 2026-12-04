@@ -79,7 +79,7 @@ export function ImageEditorWorkspace({ source, result, busy, error, resetKey, on
         </ToolActionBar>
       ) : undefined}>
         <Uploader key={resetKey} processingLocation="local" onFileSelect={onSelect} isProcessing={busy}
-          accept={accept} interactivePreview={interactive || Boolean(source?.dimensions)}
+          accept={accept} interactivePreview={interactive}
           previewLabel={result ? pickText(locale, { en: "Output preview", vi: "Xem trước kết quả", de: "Ausgabevorschau" }) : undefined}
           previewContent={result ? <ZoomableImage url={result.url} dimensions={result.dimensions} alt={pickText(locale, { en: "Output preview", vi: "Xem trước kết quả", de: "Ausgabevorschau" })} /> : canvas ?? (source?.dimensions ? <ZoomableImage url={source.url} dimensions={source.dimensions} alt={source.file.name} /> : undefined)} />
         {source && !source.dimensions && !error && <ToolFeedback tone="processing">{pickText(locale, { en: "Reading image…", vi: "Đang đọc ảnh…", de: "Bild wird gelesen…" })}</ToolFeedback>}

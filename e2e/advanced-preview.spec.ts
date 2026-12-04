@@ -32,6 +32,15 @@ test("preview zoom, pan and expanded dialog never change resize export geometry"
   await viewport.focus();
   await viewport.press("ArrowRight");
   await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  // Mouse panning uses real pointer events; set a deterministic starting scroll.
+  await viewport.evaluate(el => { el.scrollLeft = 0; });
+  await viewport.scrollIntoViewIfNeeded();
+  const box = (await viewport.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.7, box.y + Math.min(80, box.height / 2));
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + Math.min(80, box.height / 2), { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   await controls.getByRole("button", { name: "Zoom in", exact: true }).click();
   await expect.poll(async () => Math.round((await frame.boundingBox())!.width)).toBe(1000);
   const expand = page.getByRole("button", { name: "Expand preview", exact: true });
@@ -39,11 +48,13 @@ test("preview zoom, pan and expanded dialog never change resize export geometry"
   const dialog = page.getByRole("dialog", { name: "Image preview", exact: true });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("status")).toHaveText("125%");
+  await test.info().attach("expanded-preview-mobile", { body: await dialog.screenshot(), contentType: "image/png" });
   await dialog.getByRole("button", { name: "Fit", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(expand).toBeFocused();
   await expect(fit).toHaveAttribute("aria-pressed", "true");
+  await test.info().attach("preview-fit-mobile", { body: await page.screenshot(), contentType: "image/png" });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(width).toHaveValue("800");
   await width.fill("400");

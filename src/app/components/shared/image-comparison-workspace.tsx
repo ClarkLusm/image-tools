@@ -59,7 +59,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
         </Button>}
       </ToolActionBar> : undefined}>
         <Uploader key={resetKey} onFileSelect={onSelect} accept={ACCEPT} maxSizeMB={maxSizeMB}
-          processingLocation={processingLocation} isProcessing={busy} interactivePreview={Boolean(source?.dimensions || result)}
+          processingLocation={processingLocation} isProcessing={busy} interactivePreview={Boolean(result)}
           previewLabel={result ? pickText(locale, { en: "Before / After", vi: "Trước / Sau", de: "Vorher / Nachher" }) : undefined}
           previewContent={source && result ? <ComparisonCanvas key={result.url} beforeUrl={source.url} afterUrl={result.url} beforeDimensions={source.dimensions ?? result.dimensions} afterDimensions={result.dimensions} /> : source?.dimensions ? <ZoomableImage url={source.url} dimensions={source.dimensions} alt={source.file.name} /> : undefined} />
         {source && !source.dimensions && !error && <ToolFeedback tone="processing">{pickText(locale, { en: "Reading image…", vi: "Đang đọc ảnh…", de: "Bild wird gelesen…" })}</ToolFeedback>}
