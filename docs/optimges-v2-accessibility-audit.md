@@ -34,3 +34,9 @@ Manual report must record browser/device/OS/AT version, steps, expected/actual, 
 ## Scope / rollback
 
 No API, workers, routes, SEO metadata, production workflows, algorithm or runtime dependency changes. Visible additions are only focus-only skip link, menu overflow when necessary, muted text contrast and scroll padding. All three locales included. Revert this PR to roll back; no migration. Main merges trigger production deployment; owner approval required.
+
+## Integrated browser matrix follow-up (PR #15)
+
+After #13 and #14 merged, [CI run 47278020371](https://github.com/ClarkLusm/image-tools/actions/runs/47278020371) confirmed 61 unit tests and 227/228 E2E passed (Chromium 76/76, Firefox 75/76, WebKit 76/76). The only failure was the short-viewport desktop disclosure case on Firefox, including retry: the first link did not receive focus after one Tab. The previous test assumed all engines move directly from the trigger to the first link. A plausible explanation is Gecko's native extra tab stop for scrollable overflow containers (https://bugzilla.mozilla.org/show_bug.cgi?id=1069739); the timeout alone does not prove that the panel received focus.
+
+The revised test records the first actual focus stop, permits exactly one additional Tab only when the actual scroll panel has focus and is scrollable, then asserts every link in DOM order, full visibility of the last link, backward traversal and Escape focus restoration. Focus outside the panel or skipped links still fails. No engine-specific skip, forced focus on links, timeout increase or product behavior change. New CI is required to verify the hypothesis and the full matrix. The diagnostic attachment contains only focus booleans and tag name. Manual screen-reader and device gates remain open.

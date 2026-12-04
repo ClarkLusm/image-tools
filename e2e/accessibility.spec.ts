@@ -39,14 +39,45 @@ test("desktop tool disclosure stays scrollable in a short viewport", async ({ pa
     const bounds = element.getBoundingClientRect();
     return bounds.bottom <= window.innerHeight && element.scrollHeight > element.clientHeight;
   })).toBe(true);
-  const lastLink = panel.getByRole("link").last();
-  // Traverse the menu with the keyboard rather than scrolling it by script.
   const links = await panel.getByRole("link").all();
-  for (const link of links) {
+  expect(links.length).toBeGreaterThan(0);
+  await expect(optimize).toBeFocused();
+  // Gecko can put the scroll container itself in the native Tab order.
+  // Accept only that single extra stop, not arbitrary focus elsewhere.
+  // https://bugzilla.mozilla.org/show_bug.cgi?id=1069739
+  await page.keyboard.press("Tab");
+  const firstStop = await panel.evaluate((element) => {
+    const active = document.activeElement;
+    return {
+      panelFocused: active === element,
+      insidePanel: element.contains(active),
+      tag: active?.tagName ?? null,
+      scrollable: element.scrollHeight > element.clientHeight,
+    };
+  });
+  await test.info().attach("dropdown-first-tab", {
+    body: JSON.stringify(firstStop, null, 2),
+    contentType: "application/json",
+  });
+  expect(firstStop.insidePanel).toBe(true);
+  if (firstStop.panelFocused) {
+    expect(firstStop.scrollable).toBe(true);
+    await page.keyboard.press("Tab");
+  }
+  await expect(links[0]).toBeFocused();
+  // Every remaining link must be reached by one real Tab in DOM order.
+  for (const link of links.slice(1)) {
     await page.keyboard.press("Tab");
     await expect(link).toBeFocused();
   }
-  await expect(lastLink).toBeInViewport({ ratio: 1 });
+  await expect(links[links.length - 1]).toBeInViewport({ ratio: 1 });
+  // Verify backward traversal as well as Escape focus restoration.
+  if (links.length > 1) {
+    await page.keyboard.press("Shift+Tab");
+    await expect(links[links.length - 2]).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(links[links.length - 1]).toBeFocused();
+  }
   await page.keyboard.press("Escape");
   await expect(optimize).toBeFocused();
   await expect(panel).toBeHidden();
