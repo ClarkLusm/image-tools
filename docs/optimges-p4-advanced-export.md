@@ -1,0 +1,14 @@
+# P4.2 — Advanced Export (naming and output details)
+
+Date: 2026-12-04. Base `b9d0f02588531c55671be1c5e1c7bcfd98bc7485` (#22 merged; CI 47342384743 succeeded). Owner prioritized P4 ahead of P3.
+
+## Scope
+Shared single-image name editor (resize, crop, social resize, metadata, background removal, upscale); live sanitized filename, actual MIME/size/dimensions, reset. Name draft belongs to the successful result URL: failed reprocessing retains it, new result resets to default. Batch prefix and ZIP name on generic/nested conversions, target compression and regular compression. Same filename builder used for individual and ZIP downloads; existing case-insensitive uniqueZipItems prevents duplicate ZIP entries. Prefix retained on append/retry, reset on clear/replacement/new empty batch. Names are local transient state only. No new Blob URLs, API payloads, worker changes or re-encoding. Actual recognized Blob MIME determines extension; preserve JPEG alias, dotted stems and safe existing names; unknown MIME keeps existing extension and is not independently validated. Names sanitized for path separators/control chars/reserved names and bounded UTF-8 length. ZIP suffixes may differ from individual download names. Not a forensic MIME detector or filesystem compatibility guarantee.
+
+## Scope limits
+This increment delivers naming, metadata display and batch archive naming. Export format selection/re-encoding across tools remains deferred to a separate follow-up: existing converter routes continue to select requested formats, and actual output format can differ on browsers with encoder fallback. Do not pretend an extension change converts pixels. No custom per-file batch override, numbering templates, or batch inspector; P4.3 can add those. No ZIP stream/memory changes or remote artifact changes. Existing download buttons and default names remain compatible except unsafe names and known MIME mismatches.
+
+## Verification
+Unit coverage for names, MIME mapping, unsafe characters, Unicode length and ZIP collisions. Browser tests cover local resize/custom name/actual bytes/reset, local converter prefix + ZIP name/collision and reset, VI/DE labels, and extend existing mocked backend cases to verify names without API changes. CI screenshots of synthetic data; manual visual/keyboard/mobile review still required. New CI pending; full suite not run locally. P3 and P0/P1 gates remain open. Revert PR to roll back; no migration. Main auto-deploys, owner approval required.
+
+Expected CI: 87 unit tests (82 + 5), 306 E2E (294 + 12), 30 performance samples. Existing target/regular compression mocked tests now check renamed downloads and unchanged submission count; existing mocked upscale test checks name retention after failure and reset after success. These are deterministic API mocks, not live backend evidence.

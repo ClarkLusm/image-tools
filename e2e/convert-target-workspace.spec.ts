@@ -72,11 +72,17 @@ test("target workspace reports above-target outputs and retries only the failed 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download Image", exact: true }).click();
   expect((await download).suggestedFilename()).toBe("first_100kb.png");
+  await page.getByRole("textbox", { name: "File name prefix", exact: true }).fill("web");
+  const renamed = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Image", exact: true }).click();
+  expect((await renamed).suggestedFilename()).toBe("web_first_100kb.png");
+  expect(submitted).toHaveLength(1);
   await page.getByRole("button", { name: "Retry (1)", exact: true }).click();
   await expect(page.getByRole("button", { name: "Download All (ZIP)", exact: true })).toBeEnabled();
   await expect(region.getByText("Target reached.", { exact: true })).toBeVisible();
   await expect(region.getByText("second.png", { exact: true })).toHaveCount(1);
   expect(submitted[1]).toContain('filename="second.png"');
   expect(submitted[1]).not.toContain('filename="first.png"');
+  await expect(page.getByRole("textbox", { name: "File name prefix", exact: true })).toHaveValue("web");
   await expect(page.getByRole("progressbar", { name: "Batch Progress" })).toHaveAttribute("aria-valuenow", "100");
 });
