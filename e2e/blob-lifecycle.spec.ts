@@ -1,6 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
-type Probe = { live: Map<string, number>; created: number; revoked: number; documentId: string; decodeStarted: boolean; decodeFinished: boolean; releaseDecode?: () => void };
+type Probe = {
+  live: Map<string, { bytes: number; mime: string }>;
+  workerUrls: Set<string>;
+  workerCount: number;
+  created: number;
+  revoked: number;
+  documentId: string;
+  decodeStarted: boolean;
+  decodeFinished: boolean;
+  releaseDecode?: () => void;
+};
 // The probe exists only after Playwright installs the test instrumentation.
 declare global {
   interface Window {
@@ -11,13 +21,13 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXM
 
 async function install(page: Page, delayDecode = false) {
   await page.addInitScript(({ delayDecode }) => {
-    const probe: Probe = { live: new Map(), created: 0, revoked: 0, documentId: Math.random().toString(36), decodeStarted: false, decodeFinished: false };
+    const probe: Probe = { live: new Map(), workerUrls: new Set(), workerCount: 0, created: 0, revoked: 0, documentId: Math.random().toString(36), decodeStarted: false, decodeFinished: false };
     window.__qaBlobProbe = probe;
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
     URL.createObjectURL = value => {
       const url = create(value);
-      probe.live.set(url, value instanceof Blob ? value.size : 0);
+      probe.live.set(url, { bytes: value instanceof Blob ? value.size : 0, mime: value instanceof Blob ? value.type : "non-blob" });
       probe.created++;
       return url;
     };
@@ -25,6 +35,18 @@ async function install(page: Page, delayDecode = false) {
       if (probe.live.delete(url)) probe.revoked++;
       revoke(url);
     };
+    // The compiled worker loader may create a document-owned blob URL for its
+    // script. Classify only the exact URL passed to a real Worker constructor.
+    // Preserve the native constructor, options, prototype and return value.
+    window.Worker = new Proxy(window.Worker, {
+      construct(target, args, newTarget) {
+        const worker = Reflect.construct(target, args, newTarget);
+        probe.workerCount++;
+        const url = String(args[0]);
+        if (url.startsWith("blob:") && probe.live.has(url)) probe.workerUrls.add(url);
+        return worker;
+      },
+    });
     if (delayDecode) {
       const decode = window.createImageBitmap.bind(window);
       window.createImageBitmap = (async (source: ImageBitmapSource, ...args: unknown[]) => {
@@ -44,14 +66,34 @@ async function snapshot(page: Page) {
   return page.evaluate(() => {
     const p = window.__qaBlobProbe;
     if (!p) throw new Error("Blob lifecycle probe not installed");
-    return { live: [...p.live.keys()], bytes: [...p.live.values()].reduce((sum, size) => sum + size, 0), created: p.created, revoked: p.revoked, documentId: p.documentId, decodeStarted: p.decodeStarted, decodeFinished: p.decodeFinished };
+    const entries = [...p.live.entries()];
+    const imageEntries = entries.filter(([url]) => !p.workerUrls.has(url));
+    const workerEntries = entries.filter(([url]) => p.workerUrls.has(url));
+    return {
+      live: imageEntries.map(([url]) => url),
+      allLive: entries.map(([url]) => url),
+      bytes: imageEntries.reduce((sum, [, value]) => sum + value.bytes, 0),
+      workerLiveCount: workerEntries.length,
+      workerUrlCount: p.workerUrls.size,
+      workerCount: p.workerCount,
+      liveKinds: entries.map(([url, value]) => ({
+        owner: p.workerUrls.has(url) ? "worker-bootstrap" : "unclassified-or-image",
+        mime: value.mime, bytes: value.bytes,
+      })),
+      created: p.created, revoked: p.revoked, documentId: p.documentId,
+      decodeStarted: p.decodeStarted, decodeFinished: p.decodeFinished,
+    };
   });
 }
 async function count(page: Page, expected: number) {
-  await expect.poll(async () => (await snapshot(page)).live.length).toBe(expected);
+  await expect.poll(async () => (await snapshot(page)).live.length, { message: "Image and unclassified live object URLs" }).toBe(expected);
+  const stats = await snapshot(page);
+  expect(stats.workerCount, "Expected at most one shared Worker per document").toBeLessThanOrEqual(1);
+  expect(stats.workerUrlCount, "Expected at most one Worker bootstrap URL per document").toBeLessThanOrEqual(1);
+  expect(stats.created - stats.revoked).toBe(stats.allLive.length);
 }
 async function gone(page: Page, urls: string[]) {
-  await expect.poll(async () => (await snapshot(page)).live.filter(url => urls.includes(url))).toEqual([]);
+  await expect.poll(async () => (await snapshot(page)).allLive.filter(url => urls.includes(url))).toEqual([]);
 }
 async function upload(page: Page, names: string[], bytes = PNG) {
   await page.locator('input[type="file"]').setInputFiles(names.map(name => ({ name, mimeType: "image/png", buffer: bytes })));
@@ -66,8 +108,25 @@ async function leave(page: Page) {
 }
 async function report(page: Page, label: string) {
   const stats = await snapshot(page);
-  await test.info().attach(label, { body: JSON.stringify({ created: stats.created, revoked: stats.revoked, bytes: stats.bytes, liveCount: stats.live.length, decodeStarted: stats.decodeStarted, decodeFinished: stats.decodeFinished }, null, 2), contentType: "application/json" });
+  await test.info().attach(label, {
+    body: JSON.stringify({
+      created: stats.created, revoked: stats.revoked, bytes: stats.bytes,
+      liveCount: stats.live.length, totalLiveCount: stats.allLive.length,
+      workerLiveCount: stats.workerLiveCount, workerUrlCount: stats.workerUrlCount,
+      workerCount: stats.workerCount, liveKinds: stats.liveKinds,
+      decodeStarted: stats.decodeStarted, decodeFinished: stats.decodeFinished,
+    }, null, 2),
+    contentType: "application/json",
+  });
 }
+
+// Keep evidence on failure too, without masking the original failure or
+// recording actual blob URLs, filenames, image contents, or stack traces.
+test.afterEach(async ({ page }, info) => {
+  if (info.status !== info.expectedStatus && !page.isClosed()) {
+    await report(page, "blob-lifecycle-failure").catch(() => {});
+  }
+});
 
 test("editor releases replaced, edited and reset image URLs over repeated large-pixel cycles", async ({ page }) => {
   await install(page);
