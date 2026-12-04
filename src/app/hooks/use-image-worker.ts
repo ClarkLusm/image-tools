@@ -6,7 +6,7 @@
  *   const blob = await processImage("png-to-jpg", file, { quality: 0.92 });
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { imageWorkerClient } from "@/lib/image-worker-client";
 import type { WorkerTaskType, WorkerRequest } from "@/workers/image.worker";
 
@@ -23,6 +23,11 @@ export interface UseImageWorkerReturn {
 
 export function useImageWorker(): UseImageWorkerReturn {
   const [isProcessing, setIsProcessing] = useState(false);
+  const requests = useRef(new Set<AbortController>());
+  useEffect(() => {
+    const owned = requests.current;
+    return () => { for (const request of owned) request.abort(); owned.clear(); };
+  }, []);
   const [error, setError] = useState<string | null>(null);
 
   const clearError = useCallback(() => setError(null), []);
@@ -33,18 +38,21 @@ export function useImageWorker(): UseImageWorkerReturn {
       file: File,
       options: WorkerRequest["options"] = {}
     ): Promise<Blob | null> => {
+      const controller = new AbortController();
+      requests.current.add(controller);
       setIsProcessing(true);
       setError(null);
 
       try {
-        const blob = await imageWorkerClient.process(type, file, options);
+        const blob = await imageWorkerClient.process(type, file, options, controller.signal);
         return blob;
       } catch (err) {
         const message = err instanceof Error ? err.message : "Processing failed";
-        setError(message);
+        if (!controller.signal.aborted) setError(message);
         return null;
       } finally {
-        setIsProcessing(false);
+        requests.current.delete(controller);
+        if (!controller.signal.aborted) setIsProcessing(requests.current.size > 0);
       }
     },
     []

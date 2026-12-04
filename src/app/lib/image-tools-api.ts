@@ -1,3 +1,5 @@
+import { processingQueue } from "@/lib/processing-queue";
+
 type ImageToolsJobArtifact = {
   fileName?: string;
   downloadUrl?: string;
@@ -298,7 +300,7 @@ async function waitForImageToolsJobByPolling(
   }
 }
 
-export async function waitForImageToolsJobCompletion(
+async function waitForJobTransport(
   jobId: string,
   options: WaitForJobOptions = {},
 ) {
@@ -372,6 +374,27 @@ export async function waitForImageToolsJobCompletion(
       waitForImageToolsJobByPolling(jobId, options).then(resolve).catch(reject);
     };
   });
+}
+
+export async function waitForImageToolsJobCompletion(jobId: string, options: WaitForJobOptions = {}) {
+  // Observe the existing SSE/polling path without extra requests or API changes.
+  const monitor = processingQueue.observeServer();
+  let terminal: "failed" | "cancelled" | undefined;
+  try {
+    const job = await waitForJobTransport(jobId, {
+      ...options,
+      onUpdate: current => {
+        if (current.status === "failed" || current.status === "cancelled") terminal = current.status;
+        monitor.update(current.progress, current.status === "queued");
+        options.onUpdate?.(current);
+      },
+    });
+    monitor.finish(options.signal?.aborted ? "monitor-ended" : "completed");
+    return job;
+  } catch (error) {
+    monitor.finish(options.signal?.aborted ? "monitor-ended" : terminal ?? "monitor-ended");
+    throw error;
+  }
 }
 
 export async function downloadImageToolsArtifact(pathOrUrl: string) {

@@ -4,6 +4,7 @@
  */
 import type { WorkerRequest, WorkerResponse, WorkerTaskType } from "@/workers/image.worker";
 import { debugLog } from "@/lib/debug";
+import { processingQueue } from "@/lib/processing-queue";
 
 type PendingTask = {
   resolve: (blob: Blob) => void;
@@ -104,4 +105,11 @@ export class ImageWorkerClient {
   }
 }
 
-export const imageWorkerClient = new ImageWorkerClient();
+// Keep the transport class independently testable; all production callers use
+// the queued facade. No additional worker instance per task.
+const transport = new ImageWorkerClient();
+export const imageWorkerClient = {
+  process(type: WorkerTaskType, file: File, options: WorkerRequest["options"] = {}, signal?: AbortSignal) {
+    return processingQueue.enqueue(type, () => transport.process(type, file, options), signal);
+  },
+};

@@ -5,6 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { BrandLogo } from "./brand-logo";
 import { DesktopLanguageMenu } from "./language-switcher";
 import { NavbarMobile } from "./navbar-mobile";
+import { ProcessingQueueButton } from "./processing-queue-button";
 import { NavToolGroup } from "./nav-tool-group";
 import { toolCategories, type ToolCategory } from "./tool-catalog";
 import { useI18n } from "@/app/lib/i18n";
@@ -44,6 +45,7 @@ function NavbarContent({ pathname }: { pathname: string }) {
           className={cn("ui-control flex items-center rounded-ui-md px-3 text-sm font-medium hover:bg-muted", pathname.startsWith("/blog") ? "bg-primary-soft text-primary" : "text-body")}>{t("navItems.blog.name")}</Link>
       </nav>
       <div className="flex shrink-0 items-center gap-2">
+        <ProcessingQueueButton />
         <DesktopLanguageMenu />
         <NavbarMobile pathname={pathname} />
       </div>

@@ -95,7 +95,7 @@ export default function ImageWorkflowClient() {
         if (controller.signal.aborted) break;
         update(entry.id, { status: "running" });
         try {
-          const result = await runWorkflow(entry.file, plan, (type, file, options) => imageWorkerClient.process(type, file, options),
+          const result = await runWorkflow(entry.file, plan, (type, file, options) => imageWorkerClient.process(type, file, options, controller.signal),
             readBitmapSize, controller.signal, completed => {
               if (active.current === controller && !controller.signal.aborted) update(entry.id, { completed });
             });
