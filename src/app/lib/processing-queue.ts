@@ -44,7 +44,7 @@ export class ProcessingQueue {
   enqueue<T>(operation: string, run: () => Promise<T>, signal?: AbortSignal): Promise<T> {
     if (signal?.aborted) return Promise.reject(abortError());
     if (this.waiting.length >= MAX_WAITING) return Promise.reject(new Error("Processing queue is full"));
-    const id = this.add("local", operation, "queued");
+    const id = ++this.nextId;
     return new Promise<T>((resolve, reject) => {
       let stopped = false;
       const cleanup = () => signal?.removeEventListener("abort", cancel);
@@ -76,6 +76,7 @@ export class ProcessingQueue {
         }
       } };
       this.waiting.push(task);
+      this.publish([...this.entries, { id, kind: "local", operation, status: "queued", progress: null }]);
       signal?.addEventListener("abort", cancel, { once: true });
       if (signal?.aborted) cancel();
       this.pump();

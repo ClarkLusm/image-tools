@@ -41,9 +41,8 @@ export function ProcessingQueueButton() {
   useEffect(() => {
     if (open && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [open]);
-  if (!entries.length && !open) return null;
   return <>
-    <IconButton ref={trigger} aria-label={title} className="relative" onClick={() => setOpen(true)}>
+    <IconButton ref={trigger} aria-label={title} aria-haspopup="dialog" className="relative" onClick={() => setOpen(true)}>
       <ListTodo aria-hidden="true" className="size-5" />
       {active > 0 && <span aria-hidden="true" className="absolute right-0 top-0 rounded-full bg-primary px-1 text-[10px] text-primary-foreground">{active}</span>}
     </IconButton>

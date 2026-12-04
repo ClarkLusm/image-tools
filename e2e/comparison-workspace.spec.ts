@@ -145,5 +145,13 @@ test("upscale uses the existing API, displays actual output size and preserves t
   await history.getByRole("button", { name: "Redo", exact: true }).click();
   await expect(outputSize).toContainText("128 × 64 px");
   expect((await downloadImage(page, "Download Image")).bytes.equals(retriedArtifact)).toBe(true);
+  await page.getByRole("button", { name: "Processing queue", exact: true }).click();
+  const queue = page.getByRole("dialog", { name: "Processing queue", exact: true });
+  await expect(queue.getByRole("listitem")).toHaveCount(3);
+  await expect(queue.getByText("Completed", { exact: true })).toHaveCount(2);
+  await expect(queue.getByText("Failed", { exact: true })).toHaveCount(1);
+  await expect(queue.getByRole("button", { name: /Cancel local task/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(queue).toHaveCount(0);
   expect(submitted).toHaveLength(3);
 });

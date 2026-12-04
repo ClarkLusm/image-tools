@@ -35,7 +35,7 @@ function NavbarContent({ pathname }: { pathname: string }) {
   return <header className="sticky top-0 z-50 w-full border-b border-border bg-surface">
     <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:px-6 xl:h-16 xl:px-8">
       <Link href="/" aria-label={SITE_NAME} className="min-w-0 shrink-0 rounded-ui-md">
-        <BrandLogo iconClassName="h-8 xl:h-9" textClassName="[&>span:first-child]:text-[1.25rem] xl:[&>span:first-child]:text-[1.5rem]" />
+        <BrandLogo iconClassName="h-8 max-[400px]:h-6 xl:h-9" textClassName="[&>span:first-child]:text-[1.25rem] max-[400px]:[&>span:first-child]:text-base xl:[&>span:first-child]:text-[1.5rem]" />
       </Link>
       <nav ref={navRef} aria-label={navLabel} className="hidden items-center gap-1 xl:flex">
         {toolCategories.map((category) => <NavToolGroup key={category} category={category} pathname={pathname}
