@@ -24,6 +24,7 @@ export function useBatchManager<T extends ManagedImage>(entries: readonly T[]) {
   const visible = batchView(entries, filter, sort, locale);
   const selected = selectedEntries(entries, ids);
   const selectedIds = new Set(selected.map(entry => entry.id));
+  const visibleIds = new Set(visible.map(entry => entry.id));
   const inspected = entries.find(entry => entry.id === inspectedId);
   function forget(id: BatchId) {
     setIds(current => { const next = new Set(current); next.delete(id); return next; });
@@ -32,7 +33,7 @@ export function useBatchManager<T extends ManagedImage>(entries: readonly T[]) {
   return {
     filter, setFilter, sort, setSort, visible, selected, selectedIds, inspected,
     allVisibleSelected: visible.length > 0 && visible.every(entry => selectedIds.has(entry.id)),
-    hiddenCount: selected.filter(entry => !visible.some(item => item.id === entry.id)).length,
+    hiddenCount: selected.filter(entry => !visibleIds.has(entry.id)).length,
     toggle: (id: BatchId) => setIds(current => {
       const next = new Set(selectedEntries(entries, current).map(entry => entry.id));
       if (next.has(id)) next.delete(id); else next.add(id);
