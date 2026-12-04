@@ -86,6 +86,17 @@ export default function CompressImageClient() {
   const [quality, setQuality] = useState(82);
   const activeRequestRef = useRef<AbortController | null>(null);
   const jobsRef = useRef<FileJob[]>([]);
+  // Own URLs as soon as they are allocated, including asynchronous validation
+  // and previews not yet committed to React state.
+  const ownedUrlsRef = useRef(new Set<string>());
+  const createPreviewUrl = (file: File) => {
+    const url = URL.createObjectURL(file);
+    ownedUrlsRef.current.add(url);
+    return url;
+  };
+  const releasePreviewUrl = (url: string) => {
+    if (ownedUrlsRef.current.delete(url)) URL.revokeObjectURL(url);
+  };
 
   useEffect(() => {
     jobsRef.current = jobs;
@@ -94,7 +105,7 @@ export default function CompressImageClient() {
   const revokePreviewUrls = (items: FileJob[]) => {
     items.forEach((item) => {
       if (item.previewSource === "local") {
-        URL.revokeObjectURL(item.previewUrl);
+        releasePreviewUrl(item.previewUrl);
       }
     });
   };
@@ -165,7 +176,7 @@ export default function CompressImageClient() {
           vi: "Định dạng không được hỗ trợ. Vui lòng dùng JPG, JPEG, PNG, WebP hoặc AVIF.",
           de: "Nicht unterstütztes Format. Bitte verwende JPG, JPEG, PNG, WebP oder AVIF.",
         }),
-        previewUrl: URL.createObjectURL(file),
+        previewUrl: createPreviewUrl(file),
         previewSource: "local" as const,
       };
     }
@@ -178,12 +189,12 @@ export default function CompressImageClient() {
           vi: "Mỗi tệp phải nhỏ hơn hoặc bằng 10MB.",
           de: "Jede Datei darf höchstens 10 MB groß sein.",
         }),
-        previewUrl: URL.createObjectURL(file),
+        previewUrl: createPreviewUrl(file),
         previewSource: "local" as const,
       };
     }
 
-    const previewUrl = URL.createObjectURL(file);
+    const previewUrl = createPreviewUrl(file);
     const canDecode = await canDecodeImageFile(file, previewUrl);
 
     if (canDecode) {
@@ -194,7 +205,7 @@ export default function CompressImageClient() {
       };
     }
 
-    URL.revokeObjectURL(previewUrl);
+    releasePreviewUrl(previewUrl);
 
     return {
       isValid: false,
@@ -209,9 +220,13 @@ export default function CompressImageClient() {
   };
 
   useEffect(() => {
+    const ownedUrls = ownedUrlsRef.current;
     return () => {
       activeRequestRef.current?.abort();
-      revokePreviewUrls(jobsRef.current);
+      activeRequestRef.current = null;
+      ownedUrls.forEach((url) => URL.revokeObjectURL(url));
+      ownedUrls.clear();
+      jobsRef.current = [];
     };
   }, []);
 
@@ -242,7 +257,7 @@ export default function CompressImageClient() {
     activeRequestRef.current = abortController;
 
     const initialJobs: FileJob[] = filesToCompress.map((file) =>
-      ({ ...createPendingJob(file, URL.createObjectURL(file), "local"), appliedQuality: requestedQuality, retryable: true }),
+      ({ ...createPendingJob(file, createPreviewUrl(file), "local"), appliedQuality: requestedQuality, retryable: true }),
     );
     const initialJobIds = initialJobs.map((job) => job.id);
     const initialJobIdSet = new Set(initialJobIds);
@@ -283,9 +298,11 @@ export default function CompressImageClient() {
         const remoteJobId = await createDeepCompressionJob(chunkFiles, {
           quality: requestedQuality,
         });
+        if (abortController.signal.aborted) return;
         const completedJob = await waitForImageToolsJobCompletion(remoteJobId, {
           signal: abortController.signal,
           onUpdate: (job) => {
+            if (abortController.signal.aborted) return;
             setJobs((prev) =>
               prev.map((item) =>
                 chunkJobIdSet.has(item.id)
@@ -443,6 +460,7 @@ export default function CompressImageClient() {
   };
 
   const startCompressionForFiles = async (files: File[], append = false) => {
+    if (activeRequestRef.current) return;
     setError(null);
     setIsPending(true);
 
@@ -460,9 +478,13 @@ export default function CompressImageClient() {
       return;
     }
 
+    // Validation is part of the active operation, even before any API request.
+    const validation = new AbortController();
+    activeRequestRef.current = validation;
     const validatedFiles = await Promise.all(
       files.map((file) => validateFileForCompression(file)),
     );
+    if (validation.signal.aborted || activeRequestRef.current !== validation) return;
     const validFiles: File[] = [];
     const invalidJobs: FileJob[] = [];
 
@@ -475,7 +497,7 @@ export default function CompressImageClient() {
 
       if (validatedFile.isValid) {
         if (validatedFile.previewSource === "local") {
-          URL.revokeObjectURL(validatedFile.previewUrl);
+          releasePreviewUrl(validatedFile.previewUrl);
         }
         validFiles.push(file);
         return;
@@ -501,10 +523,13 @@ export default function CompressImageClient() {
           setJobs(invalidJobs);
         }
       }
+      activeRequestRef.current = null;
       setIsPending(false);
       return;
     }
 
+    // Transfer ownership from validation to the existing processing controller.
+    activeRequestRef.current = null;
     await handleProcess(validFiles, { append, leadingJobs: invalidJobs });
   };
 
@@ -541,7 +566,7 @@ export default function CompressImageClient() {
     }
 
     if (jobToRemove.previewSource === "local") {
-      URL.revokeObjectURL(jobToRemove.previewUrl);
+      releasePreviewUrl(jobToRemove.previewUrl);
     }
 
     setJobs((prev) => prev.filter((job) => job.id !== jobId));
@@ -627,7 +652,7 @@ export default function CompressImageClient() {
   const retryableJobs = jobs.filter((job) => job.status === "failed" && job.retryable);
   const changedJobs = jobs.filter((job) => job.status === "done" && job.appliedQuality !== quality);
   const retryJobs = (items: FileJob[]) => {
-    if (isPending || !items.length) return;
+    if (isPending || activeRequestRef.current || !items.length) return;
     // Each new request retains the existing 50 MB per-upload limit.
     // Users can retry one file at a time if the accumulated batch is larger.
     if (items.reduce((sum, job) => sum + job.file.size, 0) > COMPRESS_MAX_TOTAL_SIZE_BYTES) {
