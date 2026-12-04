@@ -160,6 +160,15 @@ test("editor releases replaced, edited and reset image URLs over repeated large-
     await page.getByRole("button", { name: "Edit again", exact: true }).click();
     await gone(page, [result]);
     await count(page, 2);
+    const history = page.getByRole("region", { name: "Edit history", exact: true });
+    await history.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(preview).toBeVisible();
+    await count(page, 3);
+    const restoredUrl = (await preview.getAttribute("src"))!;
+    expect(restoredUrl).not.toBe(result);
+    await history.getByRole("button", { name: "Redo", exact: true }).click();
+    await gone(page, [restoredUrl]);
+    await count(page, 2);
     await page.getByRole("button", { name: "Resize Image", exact: true }).click();
     await expect(preview).toBeVisible();
     await count(page, 3);
