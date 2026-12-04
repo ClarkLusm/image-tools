@@ -36,8 +36,9 @@ pnpm test:e2e --project=webkit
 | Gate | Result |
 | --- | --- |
 | Baseline Chromium | 69/69 passed, prior PR CI |
-| New lint/typecheck/i18n/unit/build | Pending PR CI |
-| New Chromium/Firefox/WebKit | Pending PR CI; no pass claimed |
+| Initial matrix lint/typecheck/i18n/unit/build | Passed, run 47265807616 (58 unit tests) |
+| Initial Chromium / Firefox / WebKit | 70/70, 69/70, 70/70; 209/210 total |
+| Clipboard fixture correction | Pending new PR CI |
 | Real iOS Safari / Android Chrome | Not run |
 | Production, real backend | P0 remains open |
 
@@ -46,3 +47,11 @@ WebKit on Linux is not actual Safari. Narrow desktop viewports are not real mobi
 Manual real-device checklist: native file picker, actual paste, OS drag/drop where supported, touch crop/slider, actual downloaded file, keyboard/focus and navigation on iOS Safari and Android Chrome. Record device/OS/browser versions, steps, expected/actual, evidence and severity. Test production only with authorized synthetic files and no load testing.
 
 No runtime dependencies, routes, SEO/i18n text, API/worker contracts or UI changes. Rollback: revert this QA PR if needed; no migration. Do not merge without owner approval; main pushes deploy production.
+
+## Initial matrix failure and correction
+
+[CI run 47265807616](https://github.com/ClarkLusm/image-tools/actions/runs/47265807616), job 144816008201: 209 passed, 1 failed. Firefox synthetic paste failed to show the preview of clipboard.png on both attempts; Chromium and WebKit passed. No other failures. Reproduce the original case at commit e980c53224c9d74e11b1a3d859d721e60e6f78f9 with `pnpm test:e2e --project=firefox e2e/uploader.spec.ts -g "pastes an image"` against the local build.
+
+Likely cause: synthetic ClipboardEvent constructor handling differs in Gecko (https://bugzilla.mozilla.org/show_bug.cgi?id=2027025). The original timeout alone does not establish the cause or a native clipboard product defect. The test now records constructor-provided files, supplies a test-only own clipboardData property only if the fixture was not preserved, and attaches diagnostic JSON to the test report. It asserts that the intended fixture is available, the real bubbling React paste handler prevents default, the preview and resize workflow work, and the downloaded PNG signature/dimensions are valid. No browser skip, timeout increase, application change or file-picker substitution. Real native clipboard and event targeting on Firefox, iOS and Android remain manual gates; see also https://bugzilla.mozilla.org/show_bug.cgi?id=2074987. New CI results must be inspected before declaring the matrix green.
+
+Focused rerun: `pnpm test:e2e --project=firefox e2e/uploader.spec.ts -g "pastes a synthetic image"`.

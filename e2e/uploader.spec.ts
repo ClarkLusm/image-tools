@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVR4nGP4z8DQgA8zjAwFAJKHX8FJV0QtAAAAAElFTkSuQmCC";
@@ -34,17 +35,42 @@ test("native picker opens from the select button and keeps the previous preview 
   await expect(page.getByRole("alert").filter({ hasText: "Unsupported format" })).toHaveCount(0);
 });
 
-test("pastes an image into the focused uploader on mobile and downloads the resized result", async ({ page }) => {
+test("pastes a synthetic image into the focused uploader at a mobile viewport and downloads the resized result", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/resize-image");
   const select = page.getByRole("button", { name: "Select image", exact: true });
   await expect(select).toBeVisible();
   await select.focus();
-  await select.evaluate((element, png) => {
+  await expect(select).toBeFocused();
+  const paste = await select.evaluate((element, png) => {
     const data = new DataTransfer();
-    data.items.add(new File([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))], "clipboard.png", { type: "image/png" }));
-    element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }));
+    const file = new File([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))], "clipboard.png", { type: "image/png" });
+    data.items.add(file);
+    const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data });
+    const constructorFiles = Array.from(event.clipboardData?.files ?? [], (entry) => ({
+      name: entry.name, type: entry.type, size: entry.size,
+    }));
+    // Gecko can discard constructor-supplied clipboard data in synthetic events
+    // (Mozilla bug 2027025). Supply the fixture explicitly only when necessary.
+    // This is a test-only shim, not a substitute for native OS clipboard testing.
+    const supplied = constructorFiles[0];
+    const needsShim = constructorFiles.length !== 1 || supplied.name !== file.name
+      || supplied.type !== file.type || supplied.size !== file.size;
+    if (needsShim) {
+      Object.defineProperty(event, "clipboardData", { value: data });
+    }
+    const dispatchedFiles = Array.from(event.clipboardData?.files ?? [], (entry) => ({
+      name: entry.name, type: entry.type, size: entry.size,
+    }));
+    element.dispatchEvent(event);
+    return { constructorFiles, needsShim, dispatchedFiles, handled: event.defaultPrevented };
   }, PNG);
+  await test.info().attach("synthetic-clipboard-diagnostics", {
+    body: JSON.stringify(paste, null, 2),
+    contentType: "application/json",
+  });
+  expect(paste.dispatchedFiles).toEqual([{ name: "clipboard.png", type: "image/png", size: Buffer.from(PNG, "base64").length }]);
+  expect(paste.handled).toBe(true);
   await expect(page.getByRole("img", { name: "clipboard.png", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Resize Image", exact: true })).toBeEnabled();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -53,7 +79,11 @@ test("pastes an image into the focused uploader on mobile and downloads the resi
   await expect(download).toBeVisible();
   const promise = page.waitForEvent("download");
   await download.click();
-  expect((await promise).suggestedFilename()).toBe("clipboard_8x8.png");
+  const result = await promise;
+  expect(result.suggestedFilename()).toBe("clipboard_8x8.png");
+  const bytes = await readFile((await result.path())!);
+  expect(bytes.subarray(0, 8).equals(Buffer.from(PNG, "base64").subarray(0, 8))).toBe(true);
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([8, 8]);
 });
 
 test("upload CTA and processing disclosure are localized", async ({ page }) => {
