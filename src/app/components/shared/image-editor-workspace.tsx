@@ -11,6 +11,7 @@ import { ToolWorkspace } from "./tool-workspace";
 import { ToolActionBar } from "./tool-action-bar";
 import { ToolFeedback } from "./tool-feedback";
 import { ZoomableImage } from "./preview-viewport";
+import { EditorHistoryPanel, type HistoryControls } from "./editor-history-panel";
 import { SingleExportSettings, useSingleExportName } from "./export-settings";
 import { Card } from "@/app/components/ui/card";
 import { Button } from "@/app/components/ui/button";
@@ -49,13 +50,13 @@ export function EditorDimensions({ label, size }: { label: string; size: ImageDi
 }
 
 export function ImageEditorWorkspace({ source, result, busy, error, resetKey, onSelect, onEdit, onReset,
-  settings, canvas, actions, accept, interactive = false, downloadLabel, editLabel, resetLabel,
+  settings, canvas, actions, accept, interactive = false, downloadLabel, editLabel, resetLabel, history, goToHistory, restoreOriginal,
 }: {
   source: EditorSource | null; result: EditorResult | null; busy: boolean; error: string | null;
   resetKey: number; onSelect: (file: File) => void; onEdit: () => void; onReset: () => void;
   settings?: ReactNode; canvas?: ReactNode; actions?: ReactNode; accept?: Record<string, string[]>;
   interactive?: boolean; downloadLabel?: string; editLabel?: string; resetLabel?: string;
-}) {
+} & HistoryControls) {
   const locale = useLocale();
   const exportName = useSingleExportName(result);
   const originalLabel = pickText(locale, { en: "Original size", vi: "Kích thước gốc", de: "Originalgröße" });
@@ -87,6 +88,7 @@ export function ImageEditorWorkspace({ source, result, busy, error, resetKey, on
           previewContent={result ? <ZoomableImage url={result.url} dimensions={result.dimensions} alt={pickText(locale, { en: "Output preview", vi: "Xem trước kết quả", de: "Ausgabevorschau" })} /> : canvas ?? (source?.dimensions ? <ZoomableImage url={source.url} dimensions={source.dimensions} alt={source.file.name} /> : undefined)} />
         {source && !source.dimensions && !error && <ToolFeedback tone="processing">{pickText(locale, { en: "Reading image…", vi: "Đang đọc ảnh…", de: "Bild wird gelesen…" })}</ToolFeedback>}
         {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
+        {source?.dimensions && <EditorHistoryPanel history={history} goToHistory={goToHistory} restoreOriginal={restoreOriginal} busy={busy} />}
       </ToolWorkspace>
     </div>
   );

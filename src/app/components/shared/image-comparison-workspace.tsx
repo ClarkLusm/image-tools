@@ -9,6 +9,7 @@ import { ToolActionBar } from "./tool-action-bar";
 import { ToolFeedback } from "./tool-feedback";
 import { ComparisonCanvas } from "./comparison-canvas";
 import { ZoomableImage } from "./preview-viewport";
+import { EditorHistoryPanel, type HistoryControls } from "./editor-history-panel";
 import { SingleExportSettings, useSingleExportName } from "./export-settings";
 import { Button } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
@@ -28,13 +29,13 @@ function SizeDetails({ label, dimensions, bytes }: { label: string; dimensions: 
 }
 
 export function ImageComparisonWorkspace({ source, result, busy, error, resetKey, onSelect, onReset,
-  settings, actions, processingLocation, maxSizeMB = 20, progressContent, downloadLabel,
+  settings, actions, processingLocation, maxSizeMB = 20, progressContent, downloadLabel, history, goToHistory, restoreOriginal,
 }: {
   source: EditorSource | null; result: EditorResult | null; busy: boolean; error: string | null;
   resetKey: number; onSelect: (file: File) => void; onReset: () => void;
   settings: ReactNode; actions: ReactNode; processingLocation: "local" | "server";
   maxSizeMB?: number; progressContent?: ReactNode; downloadLabel?: string;
-}) {
+} & HistoryControls) {
   const locale = useLocale();
   const exportName = useSingleExportName(result);
   const originalLabel = pickText(locale, { en: "Original size", vi: "Kích thước gốc", de: "Originalgröße" });
@@ -50,7 +51,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
             <SizeDetails label={outputLabel} dimensions={result.dimensions} bytes={result.blob.size} />
             <SingleExportSettings filename={result.filename} blob={result.blob} dimensions={result.dimensions} draft={exportName.draft} onChange={exportName.setDraft} disabled={busy} />
             {result.note && <p className="break-words text-xs text-muted-foreground">{result.note}</p>}
-            <p className="text-xs text-muted-foreground">{pickText(locale, { en: "The preview and download show the last successful export. Apply settings again to update it.", vi: "Xem trước và tải xuống dùng kết quả thành công gần nhất. Áp dụng lại thiết lập để cập nhật.", de: "Vorschau und Download zeigen den letzten erfolgreichen Export. Wende die Einstellungen erneut an, um ihn zu aktualisieren." })}</p>
+            <p className="text-xs text-muted-foreground">{pickText(locale, { en: "The preview and download show the selected successful export. Apply settings again to process the original.", vi: "Xem trước và tải xuống dùng kết quả thành công đã chọn. Áp dụng lại thiết lập để xử lý ảnh gốc.", de: "Vorschau und Download zeigen den ausgewählten erfolgreichen Export. Wende die Einstellungen erneut auf das Original an." })}</p>
           </>}
         </div>}
         {busy && progressContent}
@@ -67,6 +68,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
           previewContent={source && result ? <ComparisonCanvas key={result.url} beforeUrl={source.url} afterUrl={result.url} beforeDimensions={source.dimensions ?? result.dimensions} afterDimensions={result.dimensions} /> : source?.dimensions ? <ZoomableImage url={source.url} dimensions={source.dimensions} alt={source.file.name} /> : undefined} />
         {source && !source.dimensions && !error && <ToolFeedback tone="processing">{pickText(locale, { en: "Reading image…", vi: "Đang đọc ảnh…", de: "Bild wird gelesen…" })}</ToolFeedback>}
         {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
+        {source?.dimensions && <EditorHistoryPanel history={history} goToHistory={goToHistory} restoreOriginal={restoreOriginal} busy={busy} />}
       </ToolWorkspace>
     </div>
   );
