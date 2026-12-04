@@ -7,6 +7,7 @@ const staticRoutes = [
   "",
   "/compress-image",
   "/resize-image",
+  "/image-workflow",
   "/upscale-image",
   "/remove-metadata",
   "/remove-background",
