@@ -11,6 +11,7 @@ import { ToolWorkspace } from "./tool-workspace";
 import { ToolActionBar } from "./tool-action-bar";
 import { ToolFeedback } from "./tool-feedback";
 import { ZoomableImage } from "./preview-viewport";
+import { SingleExportSettings, useSingleExportName } from "./export-settings";
 import { Card } from "@/app/components/ui/card";
 import { Button } from "@/app/components/ui/button";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
@@ -56,6 +57,7 @@ export function ImageEditorWorkspace({ source, result, busy, error, resetKey, on
   interactive?: boolean; downloadLabel?: string; editLabel?: string; resetLabel?: string;
 }) {
   const locale = useLocale();
+  const exportName = useSingleExportName(result);
   const originalLabel = pickText(locale, { en: "Original size", vi: "Kích thước gốc", de: "Originalgröße" });
   return (
     <div data-tool-active-image={source ? "true" : undefined}>
@@ -66,6 +68,7 @@ export function ImageEditorWorkspace({ source, result, busy, error, resetKey, on
             <h2 className="text-base font-semibold" role="status">{pickText(locale, { en: "Image ready", vi: "Ảnh đã sẵn sàng", de: "Bild ist fertig" })}</h2>
             <EditorDimensions label={pickText(locale, { en: "Output size", vi: "Kích thước đầu ra", de: "Ausgabegröße" })} size={result.dimensions} />
             <p className="break-words text-sm text-body">{formatBytes(result.blob.size)} · {result.blob.type}</p>
+            <SingleExportSettings filename={result.filename} blob={result.blob} dimensions={result.dimensions} draft={exportName.draft} onChange={exportName.setDraft} disabled={busy} />
             {result.note && <ToolFeedback tone="info">{result.note}</ToolFeedback>}
           </> : settings}
         </Card>
@@ -74,7 +77,7 @@ export function ImageEditorWorkspace({ source, result, busy, error, resetKey, on
           {result ? <>
             <Button variant="secondary" onClick={onEdit}>{editLabel ?? pickText(locale, { en: "Edit again", vi: "Chỉnh sửa lại", de: "Erneut bearbeiten" })}</Button>
             <Button variant="secondary" onClick={onReset}>{resetLabel ?? pickText(locale, { en: "Select another image", vi: "Chọn ảnh khác", de: "Weiteres Bild auswählen" })}</Button>
-            <Button onClick={() => downloadBlob(result.blob, result.filename)}><Download aria-hidden="true" className="size-4" />{downloadLabel ?? pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}</Button>
+            <Button onClick={() => downloadBlob(result.blob, exportName.filename)}><Download aria-hidden="true" className="size-4" />{downloadLabel ?? pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}</Button>
           </> : actions}
         </ToolActionBar>
       ) : undefined}>

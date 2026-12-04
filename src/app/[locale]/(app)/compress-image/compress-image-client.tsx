@@ -20,6 +20,7 @@ import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
 import { BatchFileRow, FileStatus } from "@/app/components/shared/batch-file-row";
+import { BatchExportSettings, ExportNameDetails, useBatchExportNames } from "@/app/components/shared/export-settings";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { Download, RefreshCcw, Settings, X } from "lucide-react";
 import { pickText } from "@/lib/localized-text";
@@ -78,6 +79,7 @@ type CompressionProfile = (typeof COMPRESSION_PROFILES)[number]["id"];
 
 export default function CompressImageClient() {
   const locale = useLocale();
+  const exportNames = useBatchExportNames("compressed-images.zip");
   const [jobs, setJobs] = useState<FileJob[]>([]);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -534,10 +536,9 @@ export default function CompressImageClient() {
   };
 
   const buildFilename = (job: FileJob) => {
-    const parts = job.file.name.split(".");
-    const ext = parts.pop();
-    const base = parts.join(".");
-    return `${base}_compressed.${ext}`;
+    const ext = job.file.name.match(/\.[^./]+$/)?.[0] ?? ".jpg";
+    const base = job.file.name.replace(/\.[^./]+$/, "");
+    return exportNames.filename(`${base}_compressed${ext}`, job.blob?.type ?? "");
   };
 
   const handleDownload = (job: FileJob) => {
@@ -580,7 +581,7 @@ export default function CompressImageClient() {
         filename: buildFilename(job),
       }));
     if (items.length <= 1) return;
-    await downloadZip(items, "compressed-images.zip");
+    await downloadZip(items, exportNames.archiveFilename);
   };
 
   const aggregateStats = useMemo(() => {
@@ -645,6 +646,7 @@ export default function CompressImageClient() {
 
   const handleUploaderSelection = (files: File[]) => {
     if (files.length === 0 || isPending) return;
+    if (!jobsRef.current.length) exportNames.reset();
     void startCompressionForFiles(files, jobsRef.current.length > 0);
   };
 
@@ -743,6 +745,7 @@ export default function CompressImageClient() {
             { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(aggregateStats.compressedBytes) },
             { label: aggregateStats.savedBytes >= 0 ? pickText(locale, { en: "Saved", vi: "Tiết kiệm", de: "Gespart" }) : pickText(locale, { en: "Size increase", vi: "Dung lượng tăng", de: "Größenzunahme" }), value: aggregateStats.savedBytes >= 0 ? totalSavingsLabel : `+${Math.abs(aggregateStats.savingsPercent).toFixed(1)}%`, positive: aggregateStats.savedBytes > 0 },
           ]} />}
+          {completedCount > 0 && <BatchExportSettings names={exportNames} count={completedCount} disabled={isPending} />}
           <section aria-label={pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" })} className="min-w-0 rounded-ui-lg border border-border bg-surface">
             {jobs.map((job) => (
               <BatchFileRow key={job.id} name={job.file.name}
@@ -750,7 +753,7 @@ export default function CompressImageClient() {
                   // eslint-disable-next-line @next/next/no-img-element -- Local blob URL.
                   <img src={job.previewUrl} alt="" className="size-full object-cover" onError={(event) => { if (!event.currentTarget.src.endsWith(NO_IMAGE_PREVIEW_URL)) event.currentTarget.src = NO_IMAGE_PREVIEW_URL; }} />
                 }
-                details={<>{formatBytes(job.file.size)}{job.blob && <> → {formatBytes(job.blob.size)}</>}
+                details={<>{formatBytes(job.file.size)}{job.blob && <> → {formatBytes(job.blob.size)}<ExportNameDetails name={buildFilename(job)} mime={job.blob.type} /></>}
                   {job.appliedQuality !== undefined && <> · {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })} {job.appliedQuality}%</>}
                 </>}
                 status={<FileStatus status={job.status} label={job.status === "done" ? pickText(locale, { en: "Done", vi: "Hoàn tất", de: "Fertig" }) : job.status === "failed" ? pickText(locale, { en: "Failed", vi: "Thất bại", de: "Fehlgeschlagen" }) : job.status === "processing" ? pickText(locale, { en: "Compressing", vi: "Đang nén", de: "Wird komprimiert" }) : pickText(locale, { en: "Waiting", vi: "Đang chờ", de: "Wartet" })} />}
