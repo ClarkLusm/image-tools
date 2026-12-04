@@ -118,11 +118,50 @@ for (const source of [
     const action = page.getByRole("button", { name: "Remove All Metadata", exact: true });
     await expect(action).toBeEnabled();
     await action.click();
-    await expect(page.getByRole("img", { name: "Output preview", exact: true })).toBeVisible();
-    const pending = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download cleaned image", exact: true }).click();
-    const download = await pending;
+    const preview = page.getByRole("img", { name: "Output preview", exact: true });
+    await expect(preview).toBeVisible();
+    const previewData = await preview.evaluate(async (image: HTMLImageElement) => {
+      const response = await fetch(image.currentSrc || image.src);
+      const blob = await response.blob();
+      return { mime: blob.type, bytes: Array.from(new Uint8Array(await blob.arrayBuffer())) };
+    });
+    expect(previewData.bytes.length).toBeGreaterThan(0);
+    // Observe the application's native anchor click without altering it.
+    await page.evaluate(() => {
+      document.addEventListener("click", event => {
+        if (event.target instanceof HTMLAnchorElement && event.target.download) {
+          document.documentElement.dataset.qaDownloadAnchor = JSON.stringify({
+            blobUrl: event.target.href.startsWith("blob:"),
+            filename: event.target.download,
+            trusted: event.isTrusted,
+          });
+        }
+      }, true);
+    });
+    const button = page.getByRole("button", { name: "Download cleaned image", exact: true });
+    await expect(button).toBeEnabled();
+    const diagnostics = async () => ({
+      source: source.mime,
+      previewMime: previewData.mime,
+      previewBytes: previewData.bytes.length,
+      anchor: await page.evaluate(() => document.documentElement.dataset.qaDownloadAnchor ?? null),
+    });
+    const download = await (async () => {
+      try {
+        const [result] = await Promise.all([
+          page.waitForEvent("download", { timeout: 12_000 }),
+          button.click(),
+        ]);
+        return result;
+      } finally {
+        await test.info().attach("metadata-download-diagnostics", {
+          body: JSON.stringify(await diagnostics(), null, 2),
+          contentType: "application/json",
+        });
+      }
+    })();
     const output = await readFile((await download.path())!);
+    expect(output.equals(Buffer.from(previewData.bytes))).toBe(true);
     // Some engines can decode WebP but cannot encode it via OffscreenCanvas.
     // The existing product contract names the actual output MIME, allowing PNG.
     const isPng = output.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));

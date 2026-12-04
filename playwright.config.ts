@@ -24,7 +24,20 @@ export default defineConfig({
   // Run the same suite on every engine; failures remain visible in CI.
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        // CI verifies saved files, not the browser's optional internal WebP viewer.
+        // Keep the native download event and on-disk byte checks; no mocked downloads.
+        launchOptions: {
+          firefoxUserPrefs: {
+            "browser.download.viewableInternally.enabledTypes": "xml,svg,avif,jxl",
+            "browser.helperApps.neverAsk.saveToDisk": "image/webp",
+          },
+        },
+      },
+    },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: process.env.E2E_BASE_URL
