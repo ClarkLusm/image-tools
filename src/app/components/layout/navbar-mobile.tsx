@@ -56,6 +56,7 @@ export function NavbarMobile({ pathname }: { pathname: string }) {
           onClose={() => setGroup(null)} onNavigate={() => close()} />)}
         <Link href="/blog" aria-current={pathname === "/blog" ? "page" : undefined} onClick={() => close()}
           className="ui-control flex items-center rounded-ui-md px-3 text-sm font-medium text-body hover:bg-muted">{t("navItems.blog.name")}</Link>
+        <Link href="/workspace" aria-current={pathname === "/workspace" ? "page" : undefined} onClick={() => close()} className="ui-control flex items-center rounded-ui-md px-3 text-sm font-medium text-body hover:bg-muted">{pickText(languageCode, { en: "Workspace", vi: "Cá nhân", de: "Arbeitsbereich" })}</Link>
         <MobileLanguageMenu onChange={() => close()} />
       </nav>
     </div>

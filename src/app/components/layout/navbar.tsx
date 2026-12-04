@@ -43,6 +43,7 @@ function NavbarContent({ pathname }: { pathname: string }) {
           onClose={() => setOpen((current) => current === category ? null : current)} onNavigate={() => setOpen(null)} />)}
         <Link href="/blog" aria-current={pathname === "/blog" ? "page" : undefined} onClick={() => setOpen(null)}
           className={cn("ui-control flex items-center rounded-ui-md px-3 text-sm font-medium hover:bg-muted", pathname.startsWith("/blog") ? "bg-primary-soft text-primary" : "text-body")}>{t("navItems.blog.name")}</Link>
+        <Link href="/workspace" aria-current={pathname === "/workspace" ? "page" : undefined} className={cn("ui-control flex items-center rounded-ui-md px-3 text-sm font-medium hover:bg-muted", pathname === "/workspace" ? "bg-primary-soft text-primary" : "text-body")}>{pickText(languageCode, { en: "Workspace", vi: "Cá nhân", de: "Arbeitsbereich" })}</Link>
       </nav>
       <div className="flex shrink-0 items-center gap-2">
         <ProcessingQueueButton />

@@ -1,0 +1,135 @@
+import { parsePreset, PRESET_KEY, type WorkflowStep } from "./image-workflow";
+
+export const WORKSPACE_KEY = "optimges.workspace.v1";
+export const TOOL_LABELS = {
+  "/resize-image": { en: "Resize Image", vi: "Đổi kích thước ảnh", de: "Bildgröße ändern" },
+  "/crop-image": { en: "Crop Image", vi: "Cắt ảnh", de: "Bild zuschneiden" },
+  "/compress-image": { en: "Compress Image", vi: "Nén ảnh", de: "Bild komprimieren" },
+  "/compress-image-to/50kb": { en: "Compress to 50 KB", vi: "Nén xuống 50 KB", de: "Auf 50 KB komprimieren" },
+  "/compress-image-to/100kb": { en: "Compress to 100 KB", vi: "Nén xuống 100 KB", de: "Auf 100 KB komprimieren" },
+  "/compress-image-to/200kb": { en: "Compress to 200 KB", vi: "Nén xuống 200 KB", de: "Auf 200 KB komprimieren" },
+  "/compress-image-to/500kb": { en: "Compress to 500 KB", vi: "Nén xuống 500 KB", de: "Auf 500 KB komprimieren" },
+  "/convert-to-jpg": { en: "Convert to JPG", vi: "Chuyển sang JPG", de: "In JPG konvertieren" },
+  "/convert-to-png": { en: "Convert to PNG", vi: "Chuyển sang PNG", de: "In PNG konvertieren" },
+  "/convert-to-webp": { en: "Convert to WebP", vi: "Chuyển sang WebP", de: "In WebP konvertieren" },
+  "/convert-to-svg": { en: "Convert to SVG", vi: "Chuyển sang SVG", de: "In SVG konvertieren" },
+  "/remove-metadata": { en: "Remove Metadata", vi: "Xóa metadata", de: "Metadaten entfernen" },
+  "/remove-background": { en: "Remove Background", vi: "Xóa nền", de: "Hintergrund entfernen" },
+  "/upscale-image": { en: "Upscale Image", vi: "Nâng cấp ảnh", de: "Bild hochskalieren" },
+  "/resize-instagram": { en: "Instagram Resize", vi: "Resize Instagram", de: "Instagram-Bildgröße" },
+  "/resize-facebook": { en: "Facebook Resize", vi: "Resize Facebook", de: "Facebook-Bildgröße" },
+  "/resize-youtube": { en: "YouTube Resize", vi: "Resize YouTube", de: "YouTube-Bildgröße" },
+  "/resize-tiktok": { en: "TikTok Resize", vi: "Resize TikTok", de: "TikTok-Bildgröße" },
+  "/image-workflow": { en: "Image Workflow", vi: "Quy trình xử lý ảnh", de: "Bild-Workflow" },
+} as const;
+export type ToolPath = keyof typeof TOOL_LABELS;
+export function toolPath(path: unknown): ToolPath | null {
+  if (typeof path !== "string") return null;
+  if (Object.prototype.hasOwnProperty.call(TOOL_LABELS, path)) return path as ToolPath;
+  // Only explicitly supported nested routes; no arbitrary URL or query storage.
+  const conversion = /^\/(convert-to-(?:jpg|png|webp))\/(?:jpg|png|webp|svg)$/.exec(path);
+  if (conversion) return ("/" + conversion[1]) as ToolPath;
+  if (/^\/compress-image\/for\/(?:gmail|email|whatsapp|discord|website)$/.test(path)) return "/compress-image";
+  return null;
+}
+const OPERATIONS = ["resize", "crop", "remove-metadata", "remove-background", "png-to-jpg", "convert-to-jpg", "convert-to-png", "convert-to-webp", "server-job", "local-operation"] as const;
+export type Operation = typeof OPERATIONS[number];
+export type Outcome = "completed" | "failed" | "cancelled" | "monitor-ended";
+type HistoryRecord = { kind: "local" | "server"; operation: Operation; status: Outcome; at: number };
+export type Workspace = { tracking: boolean; favorites: ToolPath[]; recent: ToolPath[]; history: HistoryRecord[] };
+const EMPTY: Workspace = { tracking: false, favorites: [], recent: [], history: [] };
+const MAX_HISTORY = 30;
+const MAX_RECENT = 12;
+const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+const eventName = "optimges-workspace-change";
+export const PRESET_SLOTS = [PRESET_KEY, "optimges.workflow.slot2.v1", "optimges.workflow.slot3.v1"] as const;
+export type PresetSlot = typeof PRESET_SLOTS[number];
+
+function paths(value: unknown, limit: number): ToolPath[] {
+  return Array.isArray(value) ? [...new Set(value.map(toolPath).filter((p): p is ToolPath => p !== null))].slice(0, limit) : [];
+}
+function outcome(value: unknown): value is Outcome {
+  return value === "completed" || value === "failed" || value === "cancelled" || value === "monitor-ended";
+}
+export function normalizeWorkspace(value: unknown, now = Date.now()): Workspace {
+  if (!value || typeof value !== "object") return EMPTY;
+  const raw = value as Record<string, unknown>;
+  const tracking = raw.tracking === true;
+  const history: HistoryRecord[] = [];
+  if (tracking && Array.isArray(raw.history)) {
+    for (const item of raw.history.slice(0, MAX_HISTORY)) {
+      if (!item || typeof item !== "object" || !outcome(item.status) ||
+          (item.kind !== "local" && item.kind !== "server") ||
+          typeof item.at !== "number" || !Number.isFinite(item.at) || item.at < now - MAX_AGE || item.at > now ||
+          !OPERATIONS.includes(item.operation)) continue;
+      if (item.kind === "server" && item.operation !== "server-job") continue;
+      if (item.kind === "local" && item.operation === "server-job") continue;
+      history.push({ kind: item.kind, operation: item.operation, status: item.status, at: item.at });
+    }
+  }
+  return { tracking, favorites: paths(raw.favorites, Object.keys(TOOL_LABELS).length), recent: tracking ? paths(raw.recent, MAX_RECENT) : [], history };
+}
+let cached = EMPTY;
+let rawCache: string | null | undefined;
+export function readWorkspace(): Workspace {
+  if (typeof window === "undefined") return EMPTY;
+  try {
+    const raw = localStorage.getItem(WORKSPACE_KEY);
+    if (raw !== rawCache) {
+      rawCache = raw;
+      try { cached = normalizeWorkspace(raw ? JSON.parse(raw) : null); } catch { cached = EMPTY; }
+    }
+  } catch { /* In-memory fallback only. */ }
+  return cached;
+}
+export const serverWorkspace = () => EMPTY;
+function write(next: Workspace) {
+  cached = normalizeWorkspace(next);
+  const raw = JSON.stringify(cached);
+  try { localStorage.setItem(WORKSPACE_KEY, raw); rawCache = raw; } catch { /* Session only. */ }
+  window.dispatchEvent(new Event(eventName));
+}
+export function subscribeWorkspace(listener: () => void) {
+  const sync = (event: StorageEvent) => { if (event.key === WORKSPACE_KEY || event.key === null) listener(); };
+  window.addEventListener(eventName, listener);
+  window.addEventListener("storage", sync);
+  return () => { window.removeEventListener(eventName, listener); window.removeEventListener("storage", sync); };
+}
+export function toggleFavorite(path: ToolPath) {
+  const current = readWorkspace();
+  write({ ...current, favorites: current.favorites.includes(path) ? current.favorites.filter(p => p !== path) : [path, ...current.favorites] });
+}
+export function setTracking(tracking: boolean) {
+  const current = readWorkspace();
+  write({ ...current, tracking, recent: tracking ? current.recent : [], history: tracking ? current.history : [] });
+}
+export function visitTool(path: ToolPath) {
+  const current = readWorkspace();
+  if (current.tracking && current.recent[0] !== path) write({ ...current, recent: [path, ...current.recent.filter(p => p !== path)] });
+}
+export function recordOutcome(entry: { kind: "local" | "server"; operation: string; status: string }) {
+  if (typeof window === "undefined") return;
+  const current = readWorkspace();
+  if (!current.tracking || !outcome(entry.status)) return;
+  const operation: Operation = entry.kind === "server" ? "server-job" : OPERATIONS.includes(entry.operation as Operation) && entry.operation !== "server-job" ? entry.operation as Operation : "local-operation";
+  write({ ...current, history: [{ kind: entry.kind, operation, status: entry.status, at: Date.now() }, ...current.history] });
+}
+export function clearActivity() {
+  write({ ...readWorkspace(), recent: [], history: [] });
+}
+export function clearFavorites() { write({ ...readWorkspace(), favorites: [] }); }
+
+export function readPresetSlot(slot: PresetSlot): WorkflowStep[] | null {
+  if (!PRESET_SLOTS.includes(slot)) return null;
+  try { const raw = localStorage.getItem(slot); return raw ? parsePreset(JSON.parse(raw)) : null; } catch { return null; }
+}
+export function savePresetSlot(slot: PresetSlot, plan: WorkflowStep[]) {
+  if (!PRESET_SLOTS.includes(slot)) throw new Error("Invalid slot");
+  const valid = parsePreset(plan);
+  if (!valid) throw new Error("Invalid preset");
+  localStorage.setItem(slot, JSON.stringify(valid));
+}
+export function deletePresetSlot(slot: PresetSlot) {
+  if (!PRESET_SLOTS.includes(slot)) throw new Error("Invalid slot");
+  localStorage.removeItem(slot);
+}

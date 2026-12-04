@@ -1,3 +1,5 @@
+import { recordOutcome } from "./personal-workspace";
+
 // Tab-local queue: snapshots contain only operation labels, status and progress.
 export type QueueStatus = "queued" | "running" | "stopping" | "completed" | "failed" | "cancelled" | "monitor-ended";
 export type QueueEntry = {
@@ -17,6 +19,7 @@ export class ProcessingQueue {
   private waiting: Task[] = [];
   private current: Task | null = null;
   private nextId = 0;
+  constructor(private readonly onTerminal?: (entry: QueueEntry) => void) {}
 
   getSnapshot = () => this.entries;
   getServerSnapshot = () => EMPTY;
@@ -37,7 +40,11 @@ export class ProcessingQueue {
     return id;
   }
   private update(id: number, changes: Partial<Pick<QueueEntry, "status" | "progress">>) {
+    const previous = this.entries.find(entry => entry.id === id);
     this.publish(this.entries.map(entry => entry.id === id ? { ...entry, ...changes } : entry));
+    if (previous && active(previous.status) && changes.status && !active(changes.status)) {
+      try { this.onTerminal?.({ ...previous, ...changes }); } catch { /* Optional activity must not affect processing. */ }
+    }
   }
   clearFinished = () => this.publish(this.entries.filter(entry => active(entry.status)));
 
@@ -114,4 +121,4 @@ export class ProcessingQueue {
   }
 }
 
-export const processingQueue = new ProcessingQueue();
+export const processingQueue = new ProcessingQueue(recordOutcome);
