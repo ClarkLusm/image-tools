@@ -20,6 +20,7 @@ import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
 import { BatchFileRow, FileStatus } from "@/app/components/shared/batch-file-row";
+import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } from "@/app/components/shared/batch-manager";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { Download, RefreshCcw, Settings, X } from "lucide-react";
 import { pickText } from "@/lib/localized-text";
@@ -79,7 +80,9 @@ type CompressionProfile = (typeof COMPRESSION_PROFILES)[number]["id"];
 export default function CompressImageClient() {
   const locale = useLocale();
   const [jobs, setJobs] = useState<FileJob[]>([]);
+  const manager = useBatchManager(jobs);
   const [isPending, setIsPending] = useState(false);
+  const [zipBusy, setZipBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [compressionProfile, setCompressionProfile] =
     useState<CompressionProfile | "custom">("balanced");
@@ -558,7 +561,7 @@ export default function CompressImageClient() {
   };
 
   const handleRemoveJob = (jobId: string) => {
-    if (isPending) return;
+    if (isPending || zipBusy) return;
     const jobToRemove = jobsRef.current.find((job) => job.id === jobId);
 
     if (!jobToRemove) {
@@ -570,10 +573,11 @@ export default function CompressImageClient() {
     }
 
     setJobs((prev) => prev.filter((job) => job.id !== jobId));
+    manager.forget(jobId);
   };
 
-  const handleDownloadAll = async () => {
-    const items = jobs
+  const handleDownloadAll = async (selected = jobs) => {
+    const items = selected
       .filter((job) => job.blob)
       .map((job) => ({
         blob: job.blob as Blob,
@@ -581,6 +585,15 @@ export default function CompressImageClient() {
       }));
     if (items.length <= 1) return;
     await downloadZip(items, "compressed-images.zip");
+  };
+
+  const downloadGroup = async (selected: FileJob[]) => {
+    if (isPending || zipBusy || !selected.length) return;
+    if (selected.length === 1) { handleDownload(selected[0]); return; }
+    setZipBusy(true);
+    try { await handleDownloadAll(selected); }
+    catch { setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." })); }
+    finally { setZipBusy(false); }
   };
 
   const aggregateStats = useMemo(() => {
@@ -644,7 +657,8 @@ export default function CompressImageClient() {
   )}%`;
 
   const handleUploaderSelection = (files: File[]) => {
-    if (files.length === 0 || isPending) return;
+    if (files.length === 0 || isPending || zipBusy) return;
+    if (!jobsRef.current.length) manager.reset();
     void startCompressionForFiles(files, jobsRef.current.length > 0);
   };
 
@@ -652,7 +666,7 @@ export default function CompressImageClient() {
   const retryableJobs = jobs.filter((job) => job.status === "failed" && job.retryable);
   const changedJobs = jobs.filter((job) => job.status === "done" && job.appliedQuality !== quality);
   const retryJobs = (items: FileJob[]) => {
-    if (isPending || activeRequestRef.current || !items.length) return;
+    if (isPending || zipBusy || activeRequestRef.current || !items.length) return;
     // Each new request retains the existing 50 MB per-upload limit.
     // Users can retry one file at a time if the accumulated batch is larger.
     if (items.reduce((sum, job) => sum + job.file.size, 0) > COMPRESS_MAX_TOTAL_SIZE_BYTES) {
@@ -665,6 +679,9 @@ export default function CompressImageClient() {
     }
     void handleProcess(items.map((job) => job.file), { replaceIds: items.map((job) => job.id), quality });
   };
+  const selectedDone = completedJobs.filter(entry => manager.selectedIds.has(entry.id));
+  const selectedRetry = retryableJobs.filter(entry => manager.selectedIds.has(entry.id));
+  const selectedChanged = changedJobs.filter(entry => manager.selectedIds.has(entry.id));
   const progressLabel = pickText(locale, { en: "Batch Progress", vi: "Tiến trình hàng loạt", de: "Fortschritt des Stapels" });
   const retryLabel = pickText(locale, { en: "Retry", vi: "Thử lại", de: "Erneut versuchen" });
   const recompressLabel = pickText(locale, { en: "Recompress", vi: "Nén lại", de: "Erneut komprimieren" });
@@ -714,10 +731,7 @@ export default function CompressImageClient() {
     <ToolWorkspace className="space-y-4" settings={settings}
       actions={completedCount > 0 ? (
         <ToolActionBar>
-          <Button className="w-full sm:w-auto" disabled={!isBatchComplete} onClick={() => {
-            if (completedCount === 1) handleDownload(completedJobs[0]);
-            else void handleDownloadAll().catch(() => setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." })));
-          }}>
+          <Button className="w-full sm:w-auto" disabled={!isBatchComplete || zipBusy} loading={zipBusy} onClick={() => void downloadGroup(completedJobs)}>
             <Download aria-hidden="true" className="size-5" />
             {completedCount > 1 ? pickText(locale, { en: "Download All (ZIP)", vi: "Tải tất cả (ZIP)", de: "Alle herunterladen (ZIP)" }) : pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}
           </Button>
@@ -725,7 +739,7 @@ export default function CompressImageClient() {
       ) : undefined}>
       <div data-tool-active-image={jobs.length > 0 ? "true" : undefined} className="space-y-4">
         <Uploader processingLocation="server" onFileSelect={(file) => handleUploaderSelection([file])}
-          onFilesSelect={handleUploaderSelection} accept={COMPRESS_ACCEPT} isProcessing={isPending}
+          onFilesSelect={handleUploaderSelection} accept={COMPRESS_ACCEPT} isProcessing={isPending || zipBusy}
           maxFiles={0} maxSizeMB={10} maxTotal={50} showSelectedPreview={false} />
         {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
         {jobs.length > 0 && <>
@@ -743,9 +757,16 @@ export default function CompressImageClient() {
             { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(aggregateStats.compressedBytes) },
             { label: aggregateStats.savedBytes >= 0 ? pickText(locale, { en: "Saved", vi: "Tiết kiệm", de: "Gespart" }) : pickText(locale, { en: "Size increase", vi: "Dung lượng tăng", de: "Größenzunahme" }), value: aggregateStats.savedBytes >= 0 ? totalSavingsLabel : `+${Math.abs(aggregateStats.savingsPercent).toFixed(1)}%`, positive: aggregateStats.savedBytes > 0 },
           ]} />}
+          <BatchManagerPanel manager={manager} total={jobs.length} disabled={isPending || zipBusy} actions={[
+            { label: pickText(locale, { en: "Download selected", vi: "Tải ảnh đã chọn", de: "Ausgewählte herunterladen" }), count: selectedDone.length, run: () => void downloadGroup(selectedDone) },
+            { label: pickText(locale, { en: "Retry selected", vi: "Thử lại ảnh đã chọn", de: "Ausgewählte erneut versuchen" }), count: selectedRetry.length, run: () => retryJobs(selectedRetry) },
+            { label: pickText(locale, { en: "Apply quality to selected", vi: "Áp dụng chất lượng cho ảnh đã chọn", de: "Qualität auf Auswahl anwenden" }), count: selectedChanged.length, run: () => retryJobs(selectedChanged) },
+            { label: pickText(locale, { en: "Remove selected", vi: "Xóa ảnh đã chọn", de: "Ausgewählte entfernen" }), count: manager.selected.length, run: () => { manager.selected.forEach(entry => handleRemoveJob(entry.id)); manager.clearSelection(); } },
+          ]} />
+          <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} />
           <section aria-label={pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" })} className="min-w-0 rounded-ui-lg border border-border bg-surface">
-            {jobs.map((job) => (
-              <BatchFileRow key={job.id} name={job.file.name}
+            {manager.visible.map((job) => (
+              <BatchFileRow key={job.id} name={job.file.name} selection={<BatchRowControls entry={job} manager={manager} disabled={isPending || zipBusy} />}
                 preview={
                   // eslint-disable-next-line @next/next/no-img-element -- Local blob URL.
                   <img src={job.previewUrl} alt="" className="size-full object-cover" onError={(event) => { if (!event.currentTarget.src.endsWith(NO_IMAGE_PREVIEW_URL)) event.currentTarget.src = NO_IMAGE_PREVIEW_URL; }} />
@@ -760,7 +781,7 @@ export default function CompressImageClient() {
                   {job.blob && <IconButton aria-label={pickText(locale, { en: `Download ${job.file.name}`, vi: `Tải ${job.file.name}`, de: `${job.file.name} herunterladen` })} onClick={() => handleDownload(job)}><Download aria-hidden="true" className="size-4" /></IconButton>}
                   {!isPending && (job.status === "failed" && job.retryable || job.status === "done" && job.appliedQuality !== quality) &&
                     <Button variant="secondary" size="compact" onClick={() => retryJobs([job])}>{job.status === "failed" ? retryLabel : recompressLabel}</Button>}
-                  <IconButton disabled={isPending} aria-label={pickText(locale, { en: `Remove ${job.file.name}`, vi: `Xóa ${job.file.name}`, de: `${job.file.name} entfernen` })} onClick={() => handleRemoveJob(job.id)}><X aria-hidden="true" className="size-4" /></IconButton>
+                  <IconButton disabled={isPending || zipBusy} aria-label={pickText(locale, { en: `Remove ${job.file.name}`, vi: `Xóa ${job.file.name}`, de: `${job.file.name} entfernen` })} onClick={() => handleRemoveJob(job.id)}><X aria-hidden="true" className="size-4" /></IconButton>
                 </>} />
             ))}
           </section>

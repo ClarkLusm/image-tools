@@ -12,6 +12,7 @@ import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
+import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } from "@/app/components/shared/batch-manager";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { BatchThumbnail, batchStatusLabel } from "@/app/components/shared/batch-workspace-helpers";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
@@ -27,6 +28,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
   const locale = useLocale();
   const targetSizeBytes = targetSizeKB * 1024;
   const [jobs, setJobs] = useState<FileJob[]>([]);
+  const manager = useBatchManager(jobs);
   const [busy, setBusy] = useState(false);
   const [zipBusy, setZipBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +50,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
   function selectFiles(files: File[]) {
     if (activeRef.current || zipBusy || !files.length) return;
     jobsRef.current.forEach((job) => URL.revokeObjectURL(job.previewUrl));
+    manager.reset();
     commitJobs(files.map((file) => ({ id: ++sequenceRef.current, file, previewUrl: URL.createObjectURL(file), status: "pending", progress: 0 })));
     setError(null);
   }
@@ -56,11 +59,13 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
     const job = jobsRef.current.find((entry) => entry.id === id);
     if (job) URL.revokeObjectURL(job.previewUrl);
     commitJobs(jobsRef.current.filter((entry) => entry.id !== id));
+    manager.forget(id);
   }
   function clear() {
     if (activeRef.current || zipBusy) return;
     jobsRef.current.forEach((job) => URL.revokeObjectURL(job.previewUrl));
     commitJobs([]);
+    manager.reset();
     setError(null);
   }
 
@@ -119,6 +124,9 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
   const done = jobs.filter((job): job is FileJob & { blob: Blob } => job.status === "done" && Boolean(job.blob));
   const failed = jobs.filter((job) => job.status === "failed");
   const pending = jobs.filter((job) => job.status === "pending");
+  const selectedDone = done.filter(entry => manager.selectedIds.has(entry.id));
+  const selectedPending = pending.filter(entry => manager.selectedIds.has(entry.id));
+  const selectedFailed = failed.filter(entry => manager.selectedIds.has(entry.id));
   const met = done.filter((job) => job.blob.size <= targetSizeBytes);
   const over = done.length - met.length;
   const alreadyUnder = jobs.filter((job) => job.file.size <= targetSizeBytes).length;
@@ -127,15 +135,15 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
   const retryLabel = pickText(locale, { en: "Retry", vi: "Thử lại", de: "Erneut versuchen" });
   const progressLabel = pickText(locale, { en: "Batch Progress", vi: "Tiến trình hàng loạt", de: "Fortschritt des Stapels" });
 
-  async function downloadResults() {
-    if (busy || zipBusy || !done.length) return;
-    if (done.length === 1) {
-      downloadBlob(done[0].blob, filename(done[0].file));
+  async function downloadResults(selected = done) {
+    if (busy || zipBusy || !selected.length) return;
+    if (selected.length === 1) {
+      downloadBlob(selected[0].blob, filename(selected[0].file));
       return;
     }
     setZipBusy(true);
     try {
-      await downloadZip(done.map((job) => ({ blob: job.blob, filename: filename(job.file) })), `compressed-${targetSizeKB}kb.zip`);
+      await downloadZip(selected.map((job) => ({ blob: job.blob, filename: filename(job.file) })), `compressed-${targetSizeKB}kb.zip`);
     } catch {
       setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." }));
     } finally {
@@ -183,8 +191,15 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
             { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(done.reduce((sum, job) => sum + job.blob.size, 0)) },
             { label: pickText(locale, { en: "Target reached", vi: "Đạt mục tiêu", de: "Ziel erreicht" }), value: `${met.length}/${done.length}`, positive: met.length > 0 && over === 0 },
           ]} />}
+          <BatchManagerPanel manager={manager} total={jobs.length} disabled={busy || zipBusy} actions={[
+            { label: pickText(locale, { en: "Download selected", vi: "Tải ảnh đã chọn", de: "Ausgewählte herunterladen" }), count: selectedDone.length, run: () => void downloadResults(selectedDone) },
+            { label: pickText(locale, { en: "Process selected", vi: "Xử lý ảnh đã chọn", de: "Ausgewählte verarbeiten" }), count: selectedPending.length, run: () => void run(selectedPending) },
+            { label: pickText(locale, { en: "Retry selected", vi: "Thử lại ảnh đã chọn", de: "Ausgewählte erneut versuchen" }), count: selectedFailed.length, run: () => void run(selectedFailed) },
+            { label: pickText(locale, { en: "Remove selected", vi: "Xóa ảnh đã chọn", de: "Ausgewählte entfernen" }), count: manager.selected.length, run: () => { manager.selected.forEach(entry => remove(entry.id)); manager.clearSelection(); } },
+          ]} />
+          <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} />
           <section aria-label={pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" })} className="rounded-ui-lg border border-border bg-surface">
-            {jobs.map((job) => <BatchFileRow key={job.id} name={job.file.name} preview={<BatchThumbnail url={job.previewUrl} />}
+            {manager.visible.map((job) => <BatchFileRow key={job.id} name={job.file.name} selection={<BatchRowControls entry={job} manager={manager} disabled={busy || zipBusy} />} preview={<BatchThumbnail url={job.previewUrl} />}
               details={<>{formatBytes(job.file.size)}{job.blob && <> → {formatBytes(job.blob.size)}<span className={`block ${job.blob.size <= targetSizeBytes ? "text-success" : "text-warning"}`}>{job.blob.size <= targetSizeBytes
                 ? pickText(locale, { en: "Target reached.", vi: "Đã đạt mục tiêu.", de: "Ziel erreicht." })
                 : pickText(locale, { en: `Best effort: above ${targetLabel}.`, vi: `Kết quả tối ưu: trên ${targetLabel}.`, de: `Bestmögliches Ergebnis: über ${targetLabel}.` })}</span></>}</>}
