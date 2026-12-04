@@ -32,14 +32,6 @@ const staticRoutes = [
   "/about",
   "/privacy",
   "/terms",
-  "/compress-image/for/email-attachments",
-  "/compress-image/for/gmail",
-  "/compress-image/for/whatsapp",
-  "/compress-image/for/telegram",
-  "/compress-image/for/shopify-product",
-  "/compress-image/for/etsy-listing",
-  "/compress-image/for/wordpress",
-  "/compress-image/for/linkedin-banner",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
