@@ -29,6 +29,13 @@ function siteOrigin(baseURL: string | undefined) {
   return new URL(process.env.NEXT_PUBLIC_SITE_URL || baseURL || "http://localhost:3100").origin;
 }
 
+// Next may serialize an absolute root metadata URL without its slash.
+// Accept only this equivalent spelling; preserve exact paths, queries, hashes,
+// origins and duplicate counts for all other URLs.
+function normalizeRootUrl(value: string | null, origin: string) {
+  return value === origin ? origin + "/" : value;
+}
+
 async function readHtml(page: Page, html: string) {
   return page.evaluate(source => {
     const doc = new DOMParser().parseFromString(source, "text/html");
@@ -61,24 +68,25 @@ for (const locale of locales) {
       const route = localized(locale.prefix, path);
       await test.step(route, async () => {
         const response = await request.get(route, { maxRedirects: 0, headers });
-        expect(response.status(), route).toBe(200);
+        expect.soft(response.status(), route + " HTTP").toBe(200);
+        if (response.status() !== 200) return;
         const data = await readHtml(page, await response.text());
-        expect(data.canonical, route).toEqual([origin + route]);
-        expect(data.alternates.sort(), route).toEqual([
+        expect.soft(data.canonical.map(value => normalizeRootUrl(value, origin)), route + " canonical").toEqual([origin + route]);
+        expect.soft(data.alternates.map(([language, href]) => [language, normalizeRootUrl(href, origin)]).sort(), route + " hreflang").toEqual([
           ...locales.map(item => [item.code, origin + localized(item.prefix, path)]),
           ["x-default", origin + localized("", path)],
         ].sort());
-        expect(data.titles, route).toHaveLength(1);
-        expect(data.titles[0], route).not.toBe("");
-        expect(data.description, route).toHaveLength(1);
-        expect(data.description[0].trim(), route).not.toBe("");
-        expect(data.robots.join(",").toLowerCase(), route).not.toContain("noindex");
-        expect(data.graph.url, route).toEqual([origin + route]);
-        expect(data.graph.locale, route).toEqual([locale.graph]);
+        expect.soft(data.titles, route + " title count").toHaveLength(1);
+        expect.soft(data.titles[0]?.trim() ?? "", route + " title").not.toBe("");
+        expect.soft(data.description, route + " description count").toHaveLength(1);
+        expect.soft(data.description[0]?.trim() ?? "", route + " description").not.toBe("");
+        expect.soft(data.robots.join(",").toLowerCase(), route + " robots").not.toContain("noindex");
+        expect.soft(data.graph.url.map(value => normalizeRootUrl(value, origin)), route + " og:url").toEqual([origin + route]);
+        expect.soft(data.graph.locale, route + " og:locale").toEqual([locale.graph]);
         for (const values of [data.graph.title, data.graph.description, data.graph.image, data.twitter.title, data.twitter.description, data.twitter.image]) {
-          expect(values.some(value => value.trim().length > 0), route).toBe(true);
+          expect.soft(values.some(value => value.trim().length > 0), route + " social metadata").toBe(true);
         }
-        expect(data.twitter.card, route).toContain("summary_large_image");
+        expect.soft(data.twitter.card, route + " twitter:card").toContain("summary_large_image");
         // Track duplicate titles as audit evidence without silently changing page copy.
         const prior = titles.get(data.titles[0]);
         if (prior) test.info().annotations.push({ type: "seo-duplicate-title", description: prior + " and " + route });
@@ -91,7 +99,7 @@ for (const locale of locales) {
             return known.has(normalized) ? [] : [normalized];
           } catch { return []; }
         });
-        expect([...new Set(unknown)], "Unknown internal links on " + route).toEqual([]);
+        expect.soft([...new Set(unknown)], "Unknown internal links on " + route).toEqual([]);
       });
     }
 
