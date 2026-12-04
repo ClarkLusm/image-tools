@@ -6,7 +6,7 @@ import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
-const ORIGIN = "http://127.0.0.1:3100";
+const ORIGIN = "http://localhost:3100";
 const ROUTES = ["/", "/compress-image", "/resize-image", "/crop-image", "/upscale-image"];
 const SAMPLES = 3;
 const PROFILES = [
@@ -46,7 +46,7 @@ async function assertPortFree() {
   const server = createServer();
   await new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(3100, "127.0.0.1", () => server.close(error => error ? reject(error) : resolve()));
+    server.listen(3100, "localhost", () => server.close(error => error ? reject(error) : resolve()));
   });
 }
 
@@ -57,6 +57,42 @@ export function failureKind(error) {
   if (["EADDRINUSE", "ENOENT", "EACCES", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET"].includes(code)) return code;
   if (error?.name === "TimeoutError" || error?.name === "AbortError") return "timeout";
   return "unexpected-error";
+}
+
+// Match the origin used by the successful E2E suite and build-time site URL.
+// Never follow an external redirect or count a redirect as successful readiness.
+export async function probeLocalPage(path, fetcher = fetch) {
+  const expected = new URL(path, ORIGIN);
+  if (expected.origin !== ORIGIN) throw new Error("Non-local probe refused.");
+  let current = expected;
+  const visited = new Set([current.href]);
+  const result = { lastHttp: null, redirects: 0, redirectIssue: null, ready: false };
+  for (;;) {
+    const response = await fetcher(current.href, {
+      headers: { "accept-language": "en-US,en;q=0.9" },
+      signal: AbortSignal.timeout(5000), redirect: "manual",
+    });
+    result.lastHttp = response.status;
+    const location = response.headers.get("location");
+    await response.body?.cancel().catch(() => {});
+    if (![301, 302, 303, 307, 308].includes(response.status)) {
+      result.ready = response.status === 200 && current.pathname === expected.pathname && !current.search;
+      if (response.status === 200 && !result.ready) result.redirectIssue = "unexpected-final-path";
+      return result;
+    }
+    result.redirects++;
+    if (!location) { result.redirectIssue = "missing-location"; return result; }
+    let target;
+    try { target = new URL(location, current); }
+    catch { result.redirectIssue = "invalid-location"; return result; }
+    if (target.origin !== ORIGIN || target.username || target.password) {
+      result.redirectIssue = "outside-local-origin"; return result;
+    }
+    if (visited.has(target.href)) { result.redirectIssue = "redirect-loop"; return result; }
+    if (result.redirects > 4) { result.redirectIssue = "redirect-limit"; return result; }
+    visited.add(target.href);
+    current = target;
+  }
 }
 
 async function startServer(startup) {
@@ -74,7 +110,7 @@ async function startServer(startup) {
   console.log("[perf:lab] Starting standalone build on loopback port 3100");
   const server = spawn(process.execPath, [".next/standalone/server.js"], {
     env: {
-      ...process.env, NODE_ENV: "production", HOSTNAME: "127.0.0.1", PORT: "3100",
+      ...process.env, NODE_ENV: "production", HOSTNAME: "localhost", PORT: "3100",
       NEXT_PUBLIC_SITE_URL: "http://localhost:3100",
       NEXT_PUBLIC_IMAGE_TOOLS_API_URL: "http://localhost:3000/v1",
     },
@@ -100,21 +136,17 @@ async function startServer(startup) {
       }
       startup.attempts++;
       try {
-        // HTTP response status is sufficient; do not consume or log HTML.
-        const response = await fetch(ORIGIN + "/", {
-          headers: { "accept-language": "en-US,en;q=0.9" },
-          signal: AbortSignal.timeout(5000), redirect: "manual",
-        });
-        startup.lastHttp = response.status;
+        Object.assign(startup, await probeLocalPage("/"));
         delete startup.lastProbeError;
-        // A failed body cancellation must not turn an HTTP 200 into a startup failure.
-        await response.body?.cancel().catch(() => {});
-        if (response.status === 200) {
+        if (startup.ready) {
           startup.stage = "ready";
           console.log("[perf:lab] Standalone ready: HTTP 200");
           return server;
         }
       } catch (error) { startup.lastProbeError = failureKind(error); }
+      if (startup.redirectIssue) {
+        throw new Error("Local readiness redirect rejected.");
+      }
       if (startup.attempts === 1 || startup.attempts % 10 === 0) {
         console.log("[perf:lab] Readiness", JSON.stringify(startup));
       }
@@ -260,7 +292,9 @@ async function sample(browser, profile, route, index) {
     result.stage = "navigation";
     const response = await page.goto(ORIGIN + route, { waitUntil: "load", timeout: 45000 });
     result.http = response?.status() ?? null;
-    if (result.http !== 200) throw new Error("Unexpected page response.");
+    const finalUrl = new URL(page.url());
+    result.expectedRoute = finalUrl.origin === ORIGIN && finalUrl.pathname === route && !finalUrl.search;
+    if (result.http !== 200 || !result.expectedRoute) throw new Error("Unexpected page response or final route.");
     result.stage = "heading-visible";
     await page.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" });
     await delay(1500);
@@ -296,6 +330,14 @@ async function run() {
   let server, browser;
   try {
     server = await startServer(report.startup);
+    report.stage = "route-preflight";
+    report.preflight = [];
+    for (const route of ROUTES) {
+      const probe = await probeLocalPage(route);
+      report.preflight.push({ route, ...probe });
+      console.log("[perf:lab] Preflight", route, JSON.stringify(probe));
+      if (!probe.ready) throw new Error("Local route preflight failed.");
+    }
     report.stage = "browser-launch";
     browser = await chromium.launch();
     report.browserVersion = browser.version();
