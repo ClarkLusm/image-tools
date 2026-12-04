@@ -53,14 +53,14 @@ async function upload(page: Page, names: string[], bytes = PNG) {
 async function leave(page: Page) {
   const before = (await snapshot(page)).documentId;
   // Next Link client navigation, not a page reload (which would destroy the probe).
-  await page.locator("footer").getByRole("link", { name: "About", exact: true }).click();
+  await page.locator('footer a[href="/about"]').click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator("h1")).toBeVisible();
   expect((await snapshot(page)).documentId).toBe(before);
 }
 async function report(page: Page, label: string) {
-  const { live, documentId: _documentId, ...stats } = await snapshot(page);
-  await test.info().attach(label, { body: JSON.stringify({ ...stats, liveCount: live.length }, null, 2), contentType: "application/json" });
+  const stats = await snapshot(page);
+  await test.info().attach(label, { body: JSON.stringify({ created: stats.created, revoked: stats.revoked, bytes: stats.bytes, liveCount: stats.live.length, decodeStarted: stats.decodeStarted, decodeFinished: stats.decodeFinished }, null, 2), contentType: "application/json" });
 }
 
 test("editor releases replaced, edited and reset image URLs over repeated large-pixel cycles", async ({ page }) => {
