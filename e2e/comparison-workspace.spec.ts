@@ -136,5 +136,14 @@ test("upscale uses the existing API, displays actual output size and preserves t
   const latest = await downloadImage(page, "Download Image");
   expect(latest.filename).toBe("subject_upscaled_4x.png");
   expect(latest.bytes.equals(retriedArtifact)).toBe(true);
+  const history = page.getByRole("region", { name: "Edit history", exact: true });
+  // Only successful outputs enter history; navigating must not submit a new job.
+  await expect(history.getByRole("listitem")).toHaveCount(3);
+  await history.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(outputSize).toContainText("48 × 24 px");
+  expect((await downloadImage(page, "Download Image")).bytes.equals(artifact)).toBe(true);
+  await history.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(outputSize).toContainText("128 × 64 px");
+  expect((await downloadImage(page, "Download Image")).bytes.equals(retriedArtifact)).toBe(true);
   expect(submitted).toHaveLength(3);
 });

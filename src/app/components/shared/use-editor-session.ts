@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { loadImage } from "@/lib/image-utils";
 import type { ImageDimensions } from "./editor-geometry";
+import { appendHistory, initialHistory, navigateHistory, type EditorHistoryState } from "./editor-history-state";
 
 export type EditorSource = { file: File; url: string; dimensions: ImageDimensions | null };
 export type EditorExport = { blob: Blob; dimensions: ImageDimensions; filename: string; note?: string };
@@ -14,6 +15,8 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  const [history, setHistory] = useState(initialHistory);
+  const historyRef = useRef<EditorHistoryState>(history);
   const sourceRef = useRef<EditorSource | null>(null);
   const resultRef = useRef<EditorResult | null>(null);
   const activeRef = useRef<AbortController | null>(null);
@@ -25,19 +28,43 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
     if (resultRef.current) URL.revokeObjectURL(resultRef.current.url);
     sourceRef.current = null;
     resultRef.current = null;
+    historyRef.current = initialHistory();
   }, []);
+
+  function display(output: EditorExport | null) {
+    const next = output ? { ...output, url: URL.createObjectURL(output.blob) } : null;
+    if (resultRef.current) URL.revokeObjectURL(resultRef.current.url);
+    resultRef.current = next;
+    setResult(next);
+  }
+
+  function commitHistory(next: EditorHistoryState) {
+    if (next === historyRef.current) return;
+    display(next.entries[next.cursor].output);
+    historyRef.current = next;
+    setHistory(next);
+  }
+
+  function clearHistory() {
+    commitHistory(initialHistory());
+    setError(null);
+  }
 
   function edit() {
     if (activeRef.current) return;
-    if (resultRef.current) URL.revokeObjectURL(resultRef.current.url);
-    resultRef.current = null;
-    setResult(null);
+    commitHistory(appendHistory(historyRef.current, null));
+    setError(null);
+  }
+
+  function goTo(index: number) {
+    if (activeRef.current || !sourceRef.current?.dimensions) return;
+    commitHistory(navigateHistory(historyRef.current, index));
     setError(null);
   }
 
   function select(file: File) {
     if (activeRef.current) return false;
-    edit();
+    clearHistory();
     if (sourceRef.current) URL.revokeObjectURL(sourceRef.current.url);
     const next: EditorSource = { file, url: URL.createObjectURL(file), dimensions: null };
     sourceRef.current = next;
@@ -55,7 +82,7 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
 
   function reset() {
     if (activeRef.current) return;
-    edit();
+    clearHistory();
     if (sourceRef.current) URL.revokeObjectURL(sourceRef.current.url);
     sourceRef.current = null;
     setSource(null);
@@ -73,10 +100,7 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
       const output = await process(current.file, current.dimensions, token.signal);
       if (activeRef.current !== token) return;
       if (!output) throw new Error(processingMessage);
-      const next = { ...output, url: URL.createObjectURL(output.blob) };
-      if (resultRef.current) URL.revokeObjectURL(resultRef.current.url);
-      resultRef.current = next;
-      setResult(next);
+      commitHistory(appendHistory(historyRef.current, output));
     } catch (failure) {
       if (activeRef.current === token) setError(failure instanceof Error ? failure.message : processingMessage);
     } finally {
@@ -87,5 +111,5 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
     }
   }
 
-  return { source, result, busy, error, resetKey, select, edit, reset, run };
+  return { source, result, busy, error, resetKey, select, edit, reset, run, history, goToHistory: goTo, restoreOriginal: edit };
 }
