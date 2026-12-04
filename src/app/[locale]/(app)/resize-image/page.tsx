@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/navigation";
+import { pickText } from "@/lib/localized-text";
 import { ToolLayout } from "@/app/components/layout/tool-layout";
 import ResizeImageClient from "./resize-image-client";
 import BreadcrumbsJsonLd from "@/app/components/seo/breadcrumbs-jsonld";
@@ -106,6 +107,7 @@ export default async function Page({
         />
 
         <ResizeImageClient />
+        <Link href="/image-workflow" className="inline-flex rounded-ui-md border border-control-border px-4 py-2 text-sm font-semibold text-primary hover:bg-muted">{pickText(locale, { en: "Open Image Workflow", vi: "Mở quy trình xử lý ảnh", de: "Bild-Workflow öffnen" })}</Link>
 
         <ToolNextActions
           title={nextActions.title}

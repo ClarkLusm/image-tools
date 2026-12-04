@@ -8,7 +8,7 @@ const locales = [
 
 // Independent expected public inventory, not imported from the sitemap.
 const staticRoutes = [
-  "/", "/compress-image", "/resize-image", "/upscale-image", "/remove-metadata",
+  "/", "/compress-image", "/resize-image", "/image-workflow", "/upscale-image", "/remove-metadata",
   "/remove-background", "/crop-image", "/convert-to-jpg", "/convert-to-jpg/png",
   "/convert-to-jpg/webp", "/convert-to-jpg/svg", "/convert-to-webp",
   "/convert-to-webp/jpg", "/convert-to-webp/png", "/convert-to-webp/svg",
@@ -117,7 +117,7 @@ for (const locale of locales) {
   test("rendered JSON-LD aligns with localized canonical paths: " + locale.code, async ({ page, baseURL }) => {
     test.setTimeout(90_000);
     const origin = siteOrigin(baseURL);
-    for (const path of ["/", "/resize-image", "/convert-to-jpg/png", "/compress-image-to/100kb", "/compress-image/for/gmail", "/blog"]) {
+    for (const path of ["/", "/resize-image", "/image-workflow", "/convert-to-jpg/png", "/compress-image-to/100kb", "/compress-image/for/gmail", "/blog"]) {
       const route = localized(locale.prefix, path);
       await test.step(route, async () => {
         await page.goto(route);
@@ -165,8 +165,8 @@ test("sitemap and robots expose exactly the canonical route inventory", async ({
     if (doc.querySelector("parsererror")) throw new Error("Invalid sitemap XML");
     return [...doc.getElementsByTagName("loc")].map(node => node.textContent?.trim());
   }, await response.text());
-  expect(urls).toHaveLength(135);
-  expect(new Set(urls).size).toBe(135);
+  expect(urls).toHaveLength(138);
+  expect(new Set(urls).size).toBe(138);
   expect(urls.sort()).toEqual(indexable.map(path => origin + path).sort());
   const robots = await request.get("/robots.txt", { maxRedirects: 0 });
   expect(robots.status()).toBe(200);
