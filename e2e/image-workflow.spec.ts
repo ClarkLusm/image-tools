@@ -63,8 +63,12 @@ test("local workflow reorders steps, processes a batch and exports actual JPEG Z
 
 test("local workflow isolates a corrupt image and saves only validated settings across reload", async ({ page }) => {
   await page.goto("/image-workflow");
-  await page.getByRole("spinbutton", { name: "Maximum width (px)", exact: true }).fill("32");
+  const width = page.getByRole("spinbutton", { name: "Maximum width (px)", exact: true });
+  await expect(width).toBeEnabled();
+  await width.fill("32");
+  await expect(width).toHaveValue("32");
   await page.getByRole("combobox", { name: "Output format", exact: true }).selectOption("png");
+  await expect(width).toHaveValue("32");
   await page.getByRole("button", { name: "Save preset", exact: true }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("optimges.workflow.v1")!))).toEqual([{ kind: "resize", width: 32 }, { kind: "convert", format: "png", quality: 85 }]);
   await page.reload();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
 import { ArrowDown, ArrowUp, Download, X } from "lucide-react";
 import { Uploader } from "@/app/components/shared/uploader";
@@ -20,7 +20,14 @@ import { defaultSteps, MAX_STEPS, MAX_RESULTS_BYTES, parsePreset, readBitmapSize
 const ACCEPT = { "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"], "image/webp": [".webp"] };
 type Entry = { id: number; file: File; status: "waiting" | "running" | "ready" | "failed" | "stopped"; completed: number; result?: WorkflowResult };
 
+// The server-rendered form has no event handlers until hydration. Keep its
+// controls disabled until the client can commit changes to React state.
+const subscribeHydration = () => () => undefined;
+const clientReady = () => true;
+const serverReady = () => false;
+
 export default function ImageWorkflowClient() {
+  const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
   const locale = useLocale();
   const tr = (en: string, vi: string, de: string) => pickText(locale, { en, vi, de });
   const [presetSlot, setPresetSlot] = useState<PresetSlot>(PRESET_SLOTS[0]);
@@ -33,7 +40,7 @@ export default function ImageWorkflowClient() {
   const active = useRef<AbortController | null>(null);
   const seq = useRef(0);
   const names = useBatchExportNames("workflow-images.zip");
-  const locked = busy || zipBusy;
+  const locked = !hydrated || busy || zipBusy;
   const valid = parsePreset(steps) !== null;
   const ready = entries.filter((entry): entry is Entry & { result: WorkflowResult } => entry.status === "ready" && !!entry.result);
   const hasRun = entries.some(entry => entry.status !== "waiting");
