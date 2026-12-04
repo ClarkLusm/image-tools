@@ -45,6 +45,11 @@ test("compression workspace preserves applied quality, handles partial success a
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download Image", exact: true }).click();
   expect((await download).suggestedFilename()).toBe("first_compressed.png");
+  await page.getByRole("textbox", { name: "File name prefix", exact: true }).fill("site");
+  const renamed = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download Image", exact: true }).click();
+  expect((await renamed).suggestedFilename()).toBe("site_first_compressed.png");
+  expect(submitted).toHaveLength(1);
 
   await page.getByRole("button", { name: "Retry (1)", exact: true }).click();
   await expect(page.getByRole("button", { name: "Download All (ZIP)", exact: true })).toBeEnabled();
@@ -57,6 +62,7 @@ test("compression workspace preserves applied quality, handles partial success a
   await expect(results.getByText(/Quality 68%/)).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Download All (ZIP)", exact: true })).toBeEnabled();
   expect(submitted[2]).toMatch(/name="quality"\r?\n\r?\n68/);
+  await expect(page.getByRole("textbox", { name: "File name prefix", exact: true })).toHaveValue("site");
   await expect(results.getByText("first.png", { exact: true })).toHaveCount(1);
   await expect(results.getByText("second.png", { exact: true })).toHaveCount(1);
 });

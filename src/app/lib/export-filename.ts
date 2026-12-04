@@ -31,7 +31,8 @@ export function safeExportStem(value: string) {
 
 export function exportFilename(defaultName: string, customStem = "", mime = "", prefix = "") {
   const { stem, extension } = splitExportName(defaultName);
-  const known = EXTENSIONS[mime.toLowerCase().split(";")[0].trim()];
+  const key = mime.toLowerCase().split(";")[0].trim();
+  const known = Object.prototype.hasOwnProperty.call(EXTENSIONS, key) ? EXTENSIONS[key] : undefined;
   const ext = known === "jpg" && /^(jpg|jpeg)$/i.test(extension) ? extension : known || extension;
   const selected = customStem.trim() ? customStem : stem;
   const name = safeExportStem(prefix.trim() ? safeExportStem(prefix) + "_" + selected : selected);

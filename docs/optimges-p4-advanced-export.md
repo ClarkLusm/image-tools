@@ -10,3 +10,5 @@ This increment delivers naming, metadata display and batch archive naming. Expor
 
 ## Verification
 Unit coverage for names, MIME mapping, unsafe characters, Unicode length and ZIP collisions. Browser tests cover local resize/custom name/actual bytes/reset, local converter prefix + ZIP name/collision and reset, VI/DE labels, and extend existing mocked backend cases to verify names without API changes. CI screenshots of synthetic data; manual visual/keyboard/mobile review still required. New CI pending; full suite not run locally. P3 and P0/P1 gates remain open. Revert PR to roll back; no migration. Main auto-deploys, owner approval required.
+
+Expected CI: 87 unit tests (82 + 5), 306 E2E (294 + 12), 30 performance samples. Existing target/regular compression mocked tests now check renamed downloads and unchanged submission count; existing mocked upscale test checks name retention after failure and reset after success. These are deterministic API mocks, not live backend evidence.
