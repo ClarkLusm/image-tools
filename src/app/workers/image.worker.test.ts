@@ -7,15 +7,17 @@ afterEach(() => {
 });
 
 async function setup() {
-  let handler: ((event: { data: WorkerRequest }) => Promise<void>) | undefined;
+  type Handler = (event: { data: WorkerRequest }) => Promise<void>;
+  const listeners: { message?: Handler } = {};
   const postMessage = vi.fn();
   vi.stubGlobal("self", {
-    addEventListener: (name: string, callback: typeof handler) => {
-      if (name === "message") handler = callback;
+    addEventListener: (name: string, callback: Handler) => {
+      if (name === "message") listeners.message = callback;
     },
     postMessage,
   });
   await import("./image.worker");
+  const handler = listeners.message;
   if (!handler) throw new Error("Worker message listener missing");
   return { handler, postMessage };
 }

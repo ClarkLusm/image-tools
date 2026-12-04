@@ -21,12 +21,12 @@ class FakeWorker extends EventTarget {
 const file = () => new File(["synthetic"], "synthetic.png", { type: "image/png" });
 const bitmap = () => ({ width: 8, height: 8, close: vi.fn() });
 let client: ImageWorkerClient;
-let decode: ReturnType<typeof vi.fn<() => Promise<ImageBitmap>>>;
+let decode = vi.fn<() => Promise<ImageBitmap>>();
 
 beforeEach(() => {
   FakeWorker.instances = [];
   vi.stubGlobal("Worker", FakeWorker);
-  decode = vi.fn(async () => bitmap());
+  decode = vi.fn<() => Promise<ImageBitmap>>(async () => bitmap());
   vi.stubGlobal("createImageBitmap", decode);
   client = new ImageWorkerClient();
 });
