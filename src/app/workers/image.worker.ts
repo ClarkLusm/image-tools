@@ -77,7 +77,6 @@ async function handlePngToJpg(
 ): Promise<Blob> {
   const canvas = drawBitmapToCanvas(bitmap, bitmap.width, bitmap.height, true);
   const blob = await canvas.convertToBlob({ type: "image/jpeg", quality });
-  bitmap.close();
   return blob;
 }
 
@@ -123,7 +122,6 @@ async function handleResize(
     type: mimeType,
     quality: 0.95,
   });
-  bitmap.close();
   return blob;
 }
 
@@ -135,7 +133,6 @@ async function handleRemoveMetadata(
   // convertToBlob only encodes raw pixel data, not the original file headers.
   const canvas = drawBitmapToCanvas(bitmap, bitmap.width, bitmap.height);
   const blob = await canvas.convertToBlob({ type: mimeType, quality: 1.0 });
-  bitmap.close();
   return blob;
 }
 
@@ -297,7 +294,6 @@ async function handleRemoveBackground(
 
   ctx.putImageData(imageData, 0, 0);
   const blob = await canvas.convertToBlob({ type: "image/png" });
-  bitmap.close();
   return blob;
 }
 
@@ -309,7 +305,6 @@ async function handleConvert(
 ): Promise<Blob> {
   const canvas = drawBitmapToCanvas(bitmap, bitmap.width, bitmap.height, fillWhite);
   const blob = await canvas.convertToBlob({ type: mimeType, quality });
-  bitmap.close();
   return blob;
 }
 
@@ -350,7 +345,6 @@ async function handleCrop(
   );
 
   const blob = await canvas.convertToBlob({ type: mimeType, quality });
-  bitmap.close();
   return blob;
 }
 
@@ -441,5 +435,8 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
       error: err instanceof Error ? err.message : String(err),
     };
     self.postMessage(response);
+  } finally {
+    // The receiving worker owns the transferred bitmap, even on encoder errors.
+    bitmap.close();
   }
 });
