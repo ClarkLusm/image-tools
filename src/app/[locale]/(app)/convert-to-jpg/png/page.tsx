@@ -36,6 +36,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/convert-to-jpg/png"
       title="PNG to JPG"
       description="Convert transparent PNGs to JPG with a white background and customizable quality."
       steps={[
@@ -52,7 +53,7 @@ export default async function Page({
         { name: "Convert to PNG", path: "/convert-to-png" }
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-convert-to-jpg-png"
         items={[
           { name: "Home", url: `${siteUrl}/` },

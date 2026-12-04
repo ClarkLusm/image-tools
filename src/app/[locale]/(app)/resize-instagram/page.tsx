@@ -88,6 +88,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/resize-instagram"
       title={
         pickText(locale, {
           en: "Resize Instagram Images Online",
@@ -225,7 +226,7 @@ export default async function Page({
         }), path: "/upscale-image" }
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-resize-instagram"
         items={[
           { name: "Home", url: `${siteUrl}/` },

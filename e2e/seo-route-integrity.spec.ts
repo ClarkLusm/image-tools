@@ -1,0 +1,169 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const locales = [
+  { code: "en", prefix: "", graph: "en_US" },
+  { code: "vi", prefix: "/vi", graph: "vi_VN" },
+  { code: "de", prefix: "/de", graph: "de_DE" },
+] as const;
+
+// Independent expected public inventory, not imported from the sitemap.
+const staticRoutes = [
+  "/", "/compress-image", "/resize-image", "/upscale-image", "/remove-metadata",
+  "/remove-background", "/crop-image", "/convert-to-jpg", "/convert-to-jpg/png",
+  "/convert-to-jpg/webp", "/convert-to-jpg/svg", "/convert-to-webp",
+  "/convert-to-webp/jpg", "/convert-to-webp/png", "/convert-to-webp/svg",
+  "/convert-to-png", "/convert-to-png/jpg", "/convert-to-png/webp",
+  "/convert-to-png/svg", "/convert-to-svg", "/resize-instagram", "/resize-tiktok",
+  "/resize-youtube", "/resize-facebook", "/blog", "/about", "/privacy", "/terms",
+];
+const routes = [
+  ...staticRoutes,
+  ...["10kb", "20kb", "50kb", "100kb", "200kb", "300kb", "500kb", "1mb", "2mb"].map(size => "/compress-image-to/" + size),
+  ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
+];
+const localized = (prefix: string, path: string) => path === "/" ? prefix || "/" : prefix + path;
+const indexable = locales.flatMap(({ prefix }) => routes.map(path => localized(prefix, path)));
+const known = new Set([...indexable, ...locales.flatMap(({ prefix }) => [prefix + "/png-to-jpg", prefix + "/coming-soon"])]);
+
+function siteOrigin(baseURL: string | undefined) {
+  return new URL(process.env.NEXT_PUBLIC_SITE_URL || baseURL || "http://localhost:3100").origin;
+}
+
+async function readHtml(page: Page, html: string) {
+  return page.evaluate(source => {
+    const doc = new DOMParser().parseFromString(source, "text/html");
+    const attributes = (selector: string, attr: string) => [...doc.querySelectorAll(selector)].map(node => node.getAttribute(attr) || "");
+    const meta = (name: string) => attributes('meta[name="' + name + '"]', "content");
+    const graph = (property: string) => attributes('meta[property="' + property + '"]', "content");
+    return {
+      titles: [...doc.querySelectorAll("title")].map(node => node.textContent?.trim() || ""),
+      description: meta("description"),
+      canonical: attributes('link[rel="canonical"]', "href"),
+      alternates: [...doc.querySelectorAll('link[rel="alternate"][hreflang]')].map(node => [node.getAttribute("hreflang"), node.getAttribute("href")]),
+      robots: meta("robots"),
+      graph: {
+        title: graph("og:title"), description: graph("og:description"), url: graph("og:url"),
+        locale: graph("og:locale"), image: graph("og:image"),
+      },
+      twitter: { card: meta("twitter:card"), title: meta("twitter:title"), description: meta("twitter:description"), image: meta("twitter:image") },
+      links: attributes("a[href]", "href"),
+    };
+  }, html);
+}
+
+for (const locale of locales) {
+  test("HTTP metadata and internal route integrity: " + locale.code, async ({ request, page, baseURL }) => {
+    test.setTimeout(180_000);
+    const origin = siteOrigin(baseURL);
+    const headers = { "accept-language": "en-US,en;q=0.9" };
+    const titles = new Map<string, string>();
+    for (const path of routes) {
+      const route = localized(locale.prefix, path);
+      await test.step(route, async () => {
+        const response = await request.get(route, { maxRedirects: 0, headers });
+        expect(response.status(), route).toBe(200);
+        const data = await readHtml(page, await response.text());
+        expect(data.canonical, route).toEqual([origin + route]);
+        expect(data.alternates.sort(), route).toEqual([
+          ...locales.map(item => [item.code, origin + localized(item.prefix, path)]),
+          ["x-default", origin + localized("", path)],
+        ].sort());
+        expect(data.titles, route).toHaveLength(1);
+        expect(data.titles[0], route).not.toBe("");
+        expect(data.description, route).toHaveLength(1);
+        expect(data.description[0].trim(), route).not.toBe("");
+        expect(data.robots.join(",").toLowerCase(), route).not.toContain("noindex");
+        expect(data.graph.url, route).toEqual([origin + route]);
+        expect(data.graph.locale, route).toEqual([locale.graph]);
+        for (const values of [data.graph.title, data.graph.description, data.graph.image, data.twitter.title, data.twitter.description, data.twitter.image]) {
+          expect(values.some(value => value.trim().length > 0), route).toBe(true);
+        }
+        expect(data.twitter.card, route).toContain("summary_large_image");
+        // Track duplicate titles as audit evidence without silently changing page copy.
+        const prior = titles.get(data.titles[0]);
+        if (prior) test.info().annotations.push({ type: "seo-duplicate-title", description: prior + " and " + route });
+        titles.set(data.titles[0], route);
+        const unknown = data.links.flatMap(href => {
+          try {
+            const url = new URL(href, origin + route);
+            if (url.origin !== origin) return [];
+            const normalized = url.pathname.replace(/\/$/, "") || "/";
+            return known.has(normalized) ? [] : [normalized];
+          } catch { return []; }
+        });
+        expect([...new Set(unknown)], "Unknown internal links on " + route).toEqual([]);
+      });
+    }
+
+    const alias = locale.prefix + "/png-to-jpg";
+    const response = await request.get(alias, { maxRedirects: 0, headers });
+    expect(response.status(), alias).toBe(307);
+    expect(new URL(response.headers().location, origin).href).toBe(origin + locale.prefix + "/convert-to-jpg/png");
+    const placeholder = await request.get(locale.prefix + "/coming-soon", { maxRedirects: 0, headers });
+    expect(placeholder.status()).toBe(200);
+    const meta = await readHtml(page, await placeholder.text());
+    expect(meta.robots.join(",").toLowerCase()).toContain("noindex");
+    expect(meta.robots.join(",").toLowerCase()).toContain("nofollow");
+  });
+
+  test("rendered JSON-LD aligns with localized canonical paths: " + locale.code, async ({ page, baseURL }) => {
+    test.setTimeout(90_000);
+    const origin = siteOrigin(baseURL);
+    for (const path of ["/", "/resize-image", "/convert-to-jpg/png", "/compress-image-to/100kb", "/compress-image/for/gmail", "/blog"]) {
+      const route = localized(locale.prefix, path);
+      await test.step(route, async () => {
+        await page.goto(route);
+        const scripts = page.locator('script[type="application/ld+json"]');
+        const required = path === "/" ? ["BreadcrumbList", "ItemList", "FAQPage"]
+          : path === "/blog" ? ["BreadcrumbList"] : ["BreadcrumbList", "SoftwareApplication", "HowTo", "FAQPage"];
+        await expect.poll(async () => {
+          const raw = await scripts.allTextContents();
+          return raw.map(value => {
+            try { return JSON.parse(value)["@type"]; } catch { return "invalid"; }
+          });
+        }).toEqual(expect.arrayContaining(required));
+        const schemas = (await scripts.allTextContents()).map(value => JSON.parse(value));
+        const breadcrumb = schemas.find(value => value["@type"] === "BreadcrumbList");
+        expect(breadcrumb.itemListElement[0].item).toBe(origin + localized(locale.prefix, "/"));
+        expect(breadcrumb.itemListElement.at(-1).item).toBe(origin + route);
+        if (path === "/") {
+          const catalog = schemas.find(value => value["@type"] === "ItemList");
+          expect(catalog.itemListElement).toHaveLength(18);
+          const urls = catalog.itemListElement.map((item: { url: string }) => item.url);
+          expect(new Set(urls).size).toBe(18);
+          for (const url of urls) {
+            const parsed = new URL(url);
+            expect(parsed.origin).toBe(origin);
+            expect(indexable).toContain(parsed.pathname);
+            expect(parsed.pathname.startsWith(locale.prefix + "/")).toBe(true);
+          }
+        } else if (path !== "/blog") {
+          const application = schemas.find(value => value["@type"] === "SoftwareApplication");
+          const howTo = schemas.find(value => value["@type"] === "HowTo");
+          expect(application).toMatchObject({ inLanguage: locale.code, url: origin + route, mainEntityOfPage: origin + route });
+          expect(howTo).toMatchObject({ inLanguage: locale.code, url: origin + route });
+        }
+      });
+    }
+  });
+}
+
+test("sitemap and robots expose exactly the canonical route inventory", async ({ request, page, baseURL }) => {
+  const origin = siteOrigin(baseURL);
+  const response = await request.get("/sitemap.xml", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  const urls = await page.evaluate(xml => {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("Invalid sitemap XML");
+    return [...doc.getElementsByTagName("loc")].map(node => node.textContent?.trim());
+  }, await response.text());
+  expect(urls).toHaveLength(135);
+  expect(new Set(urls).size).toBe(135);
+  expect(urls.sort()).toEqual(indexable.map(path => origin + path).sort());
+  const robots = await request.get("/robots.txt", { maxRedirects: 0 });
+  expect(robots.status()).toBe(200);
+  const text = await robots.text();
+  expect(text).toContain("User-Agent: *");
+  expect(text).toContain("Allow: /");
+  expect(text).toContain("Sitemap: " + origin + "/sitemap.xml");
+});
