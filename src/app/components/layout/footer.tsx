@@ -3,15 +3,16 @@
 import { Link } from "@/i18n/navigation";
 import { SITE_NAME } from "@/lib/site";
 import { BrandLogo } from "./brand-logo";
+import { ThemeSelector } from "./theme-selector";
 import { useI18n } from "@/app/lib/i18n";
 
 export function Footer() {
   const { t } = useI18n();
 
   return (
-    <footer className="bg-white border-t border-border/50 py-12 mt-auto">
+    <footer className="bg-surface border-t border-border/50 py-12 mt-auto">
       <div className="container mx-auto px-4">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="flex flex-col md:flex-row md:flex-wrap justify-between items-center gap-6">
           <Link href="/" aria-label={SITE_NAME} className="opacity-90">
             <BrandLogo
               iconClassName="h-10"
@@ -43,6 +44,7 @@ export function Footer() {
               {t("footer.blog")}
             </Link>
           </div>
+          <ThemeSelector />
         </div>
       </div>
     </footer>

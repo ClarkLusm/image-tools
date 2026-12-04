@@ -98,10 +98,10 @@ export default function BeforeAfterSlider({
         ) : null}
       </div>
 
-      <div className="absolute left-3 top-3 z-20 rounded-md bg-black/55 text-white text-xs px-2 py-1">
+      <div className="absolute left-3 top-3 z-20 rounded-md bg-black/75 text-white text-xs px-2 py-1">
         {beforeLabel}
       </div>
-      <div className="absolute right-3 top-3 z-20 rounded-md bg-black/55 text-white text-xs px-2 py-1">
+      <div className="absolute right-3 top-3 z-20 rounded-md bg-black/75 text-white text-xs px-2 py-1">
         {afterLabel}
       </div>
 
@@ -146,7 +146,7 @@ export default function BeforeAfterSlider({
             setPosition(100);
           }
         }}
-        className="absolute top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white text-primary shadow-md border border-border flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-ew-resize"
+        className="absolute top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-surface text-primary shadow-md border border-border flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-ew-resize"
         style={{ left: `${position}%` }}
       >
         <ArrowLeftRight className="w-4 h-4" />

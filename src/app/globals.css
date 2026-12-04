@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   /* V2 semantic tokens. Legacy HSL channels below remain for existing consumers. */
   --background: #f8fafc;
   --foreground: #0f172a;
@@ -53,6 +54,97 @@
   --ui-primary-height: 3rem;
   --ui-container: 80rem;
   --ui-sidebar: 22rem;
+}
+
+/* Explicit preference wins over OS; without JS the system preference still works. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f172a;
+  --foreground: #f1f5f9;
+  --surface: #182338;
+  --body-text: #d3dfed;
+  --primary: #7dd3fc;
+  --primary-hover: #bae6fd;
+  --primary-soft: #213b50;
+  --brand-accent: #22d3ee;
+  --success: #86efac;
+  --warning: #fcd34d;
+  --info: #93c5fd;
+  --error: #fca5a5;
+  --disabled: #64748b;
+  --control-border: #94a3b8;
+  --card: 220 40% 16%;
+  --card-foreground: 210 40% 96%;
+  --card-border: 215 25% 28%;
+  --popover: 220 40% 16%;
+  --popover-foreground: 210 40% 96%;
+  --popover-border: 215 25% 28%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 207 42% 22%;
+  --secondary-foreground: 210 40% 96%;
+  --secondary-solid: 190 85% 48%;
+  --muted: 217 30% 21%;
+  --muted-foreground: 215 26% 76%;
+  --accent: 217 30% 21%;
+  --accent-foreground: 210 40% 96%;
+  --destructive: 0 74% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 215 25% 28%;
+  --input: 215 20% 65%;
+  --ring: 199 90% 74%;
+  --primary-border: var(--primary-hover);
+  --secondary-border: #476278;
+  --muted-border: #475569;
+  --accent-border: #475569;
+  --destructive-border: var(--error);
+  --ui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+  --ui-shadow-popover: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]), :root[data-theme="system"] {
+    color-scheme: dark;
+    --background: #0f172a;
+    --foreground: #f1f5f9;
+    --surface: #182338;
+    --body-text: #d3dfed;
+    --primary: #7dd3fc;
+    --primary-hover: #bae6fd;
+    --primary-soft: #213b50;
+    --brand-accent: #22d3ee;
+    --success: #86efac;
+    --warning: #fcd34d;
+    --info: #93c5fd;
+    --error: #fca5a5;
+    --disabled: #64748b;
+    --control-border: #94a3b8;
+    --card: 220 40% 16%;
+    --card-foreground: 210 40% 96%;
+    --card-border: 215 25% 28%;
+    --popover: 220 40% 16%;
+    --popover-foreground: 210 40% 96%;
+    --popover-border: 215 25% 28%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 207 42% 22%;
+    --secondary-foreground: 210 40% 96%;
+    --secondary-solid: 190 85% 48%;
+    --muted: 217 30% 21%;
+    --muted-foreground: 215 26% 76%;
+    --accent: 217 30% 21%;
+    --accent-foreground: 210 40% 96%;
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 25% 28%;
+    --input: 215 20% 65%;
+    --ring: 199 90% 74%;
+    --primary-border: var(--primary-hover);
+    --secondary-border: #476278;
+    --muted-border: #475569;
+    --accent-border: #475569;
+    --destructive-border: var(--error);
+    --ui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+    --ui-shadow-popover: 0 8px 24px rgb(0 0 0 / 0.4);
+  }
 }
 
 @theme inline {

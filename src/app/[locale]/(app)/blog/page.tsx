@@ -81,7 +81,7 @@ export default async function BlogPage({
       />
 
       <div className="container mx-auto px-4 max-w-5xl">
-        <section className="rounded-[2rem] border border-border bg-white px-6 py-10 md:px-10 md:py-14 shadow-xl shadow-black/[0.04]">
+        <section className="rounded-[2rem] border border-border bg-surface px-6 py-10 md:px-10 md:py-14 shadow-xl shadow-black/[0.04]">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
               <BookOpen className="h-4 w-4" />

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("homepage adopts V2 CTA tokens and supports keyboard focus", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   const primary = page.getByRole("link", { name: "Start with Compress", exact: true });
   await expect(primary).toBeVisible();

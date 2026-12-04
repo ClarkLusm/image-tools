@@ -27,7 +27,7 @@ export function BrandLogo({
       />
       <span
         className={cn(
-          "flex items-end gap-0.5 leading-none text-slate-800",
+          "flex items-end gap-0.5 leading-none text-foreground",
           textClassName,
         )}
       >
