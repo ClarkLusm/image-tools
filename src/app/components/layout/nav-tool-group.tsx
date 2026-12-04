@@ -33,7 +33,7 @@ export function NavToolGroup({ category, open, onToggle, onClose, onNavigate, pa
       {categoryLabel(languageCode, category)}
       <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
     </button>
-    <div id={id} hidden={!open} className={cn(mobile ? "mt-1 space-y-1 pl-2" : "absolute top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-ui-lg border border-border bg-surface p-2 shadow-lg", !mobile && (category === "enhance" || category === "social" ? "right-0" : "left-0"))}>
+    <div id={id} hidden={!open} className={cn(mobile ? "mt-1 space-y-1 pl-2" : "absolute top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-ui-lg border border-border bg-surface p-2 shadow-lg", !mobile && (category === "enhance" || category === "social" ? "right-0" : "left-0"))}>
       {items.map((item) => {
         const { name } = localizeNavItem(item, t);
         const Icon = item.icon;

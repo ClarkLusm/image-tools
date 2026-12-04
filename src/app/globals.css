@@ -27,7 +27,7 @@
   --secondary-foreground: 222.2 47.4% 11.2%;
   --secondary-solid: 190 100% 42.4%;
   --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
+  --muted-foreground: 215.4 16.3% 40%;
   --accent: 210 40% 96.1%;
   --accent-foreground: 222.2 47.4% 11.2%;
   --destructive: 0 72.2% 50.6%;
@@ -97,6 +97,11 @@
   --shadow-ui-sm: var(--ui-shadow-sm);
   --shadow-ui-popover: var(--ui-shadow-popover);
   --container-ui: var(--ui-container);
+}
+
+/* Reserve room for the sticky navigation during keyboard/anchor scrolling. */
+html {
+  scroll-padding-top: 4.5rem;
 }
 
 body {

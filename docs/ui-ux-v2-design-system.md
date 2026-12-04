@@ -9,11 +9,11 @@ Modern Minimal Utility SaaS. Preserve the brand, existing routes, translations, 
 | Primary / hover / soft | #006386 / #004e69 / #e6f4f8 |
 | Brand accent (decorative) | #00b5d8 |
 | Background / surface | #f8fafc / #ffffff |
-| Heading / body / muted | #0f172a / #334155 / #64748b |
+| Heading / body / muted | #0f172a / #334155 / hsl(215.4 16.3% 40%) |
 | Decorative border / control border | #e2e8f0 / #64748b |
 | Success / warning / error / info text | #047857 / #92400e / #b91c1c / #1d4ed8 |
 
-Use darker semantic text than the initial palette for readable status labels. Never rely only on color. Inter, default Tailwind spacing scale (4, 8, 12, 16, 24, 32, 48, 64px), UI radii 6/8/12/16px, controls 44px minimum, primary 48px, 160ms transitions. Use `max-w-ui` for new 1280px containers. Legacy token names and heading utility remain compatible; headings now use solid foreground. The existing Tailwind radius/spacing scales are deliberately not overridden.
+P1 accessibility hardening darkens muted text to maintain 4.5:1 contrast on muted and primary-soft surfaces; control border and brand colors remain unchanged. Use darker semantic text than the initial palette for readable status labels. Never rely only on color. Inter, default Tailwind spacing scale (4, 8, 12, 16, 24, 32, 48, 64px), UI radii 6/8/12/16px, controls 44px minimum, primary 48px, 160ms transitions. Use `max-w-ui` for new 1280px containers. Legacy token names and heading utility remain compatible; headings now use solid foreground. The existing Tailwind radius/spacing scales are deliberately not overridden.
 
 ## Primitives
 
