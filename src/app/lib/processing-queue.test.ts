@@ -101,6 +101,20 @@ describe("tab processing queue", () => {
     expect(queue.getSnapshot().every(e => e.status === "completed")).toBe(true);
   });
 
+  it("notifies terminal observers once and isolates optional storage errors", async () => {
+    const observer = vi.fn(() => { throw new Error("storage denied"); });
+    const queue = new ProcessingQueue(observer);
+    await expect(queue.enqueue("resize", async () => 42)).resolves.toBe(42);
+    const remote = queue.observeServer();
+    remote.update(20, false);
+    remote.finish("monitor-ended");
+    remote.finish("completed");
+    queue.clearFinished();
+    expect(observer.mock.calls).toHaveLength(2);
+    expect(observer).toHaveBeenNthCalledWith(1, expect.objectContaining({ operation: "resize", status: "completed" }));
+    expect(observer).toHaveBeenNthCalledWith(2, expect.objectContaining({ operation: "server-job", status: "monitor-ended" }));
+  });
+
   it("observes server progress without retaining identifiers or cancelling server jobs", () => {
     const queue = new ProcessingQueue();
     const listener = vi.fn();

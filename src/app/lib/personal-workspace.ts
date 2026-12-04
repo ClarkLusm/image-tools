@@ -5,6 +5,11 @@ export const TOOL_LABELS = {
   "/resize-image": { en: "Resize Image", vi: "Đổi kích thước ảnh", de: "Bildgröße ändern" },
   "/crop-image": { en: "Crop Image", vi: "Cắt ảnh", de: "Bild zuschneiden" },
   "/compress-image": { en: "Compress Image", vi: "Nén ảnh", de: "Bild komprimieren" },
+  "/compress-image-to/10kb": { en: "Compress to 10 KB", vi: "Nén xuống 10 KB", de: "Auf 10 KB komprimieren" },
+  "/compress-image-to/20kb": { en: "Compress to 20 KB", vi: "Nén xuống 20 KB", de: "Auf 20 KB komprimieren" },
+  "/compress-image-to/300kb": { en: "Compress to 300 KB", vi: "Nén xuống 300 KB", de: "Auf 300 KB komprimieren" },
+  "/compress-image-to/1mb": { en: "Compress to 1 MB", vi: "Nén xuống 1 MB", de: "Auf 1 MB komprimieren" },
+  "/compress-image-to/2mb": { en: "Compress to 2 MB", vi: "Nén xuống 2 MB", de: "Auf 2 MB komprimieren" },
   "/compress-image-to/50kb": { en: "Compress to 50 KB", vi: "Nén xuống 50 KB", de: "Auf 50 KB komprimieren" },
   "/compress-image-to/100kb": { en: "Compress to 100 KB", vi: "Nén xuống 100 KB", de: "Auf 100 KB komprimieren" },
   "/compress-image-to/200kb": { en: "Compress to 200 KB", vi: "Nén xuống 200 KB", de: "Auf 200 KB komprimieren" },
@@ -29,7 +34,7 @@ export function toolPath(path: unknown): ToolPath | null {
   // Only explicitly supported nested routes; no arbitrary URL or query storage.
   const conversion = /^\/(convert-to-(?:jpg|png|webp))\/(?:jpg|png|webp|svg)$/.exec(path);
   if (conversion) return ("/" + conversion[1]) as ToolPath;
-  if (/^\/compress-image\/for\/(?:gmail|email|whatsapp|discord|website)$/.test(path)) return "/compress-image";
+  if (/^\/compress-image\/for\/(?:email-attachments|gmail|whatsapp|telegram|shopify-product|etsy-listing|wordpress|linkedin-banner)$/.test(path)) return "/compress-image";
   return null;
 }
 const OPERATIONS = ["resize", "crop", "remove-metadata", "remove-background", "png-to-jpg", "convert-to-jpg", "convert-to-png", "convert-to-webp", "server-job", "local-operation"] as const;
@@ -80,6 +85,8 @@ export function readWorkspace(): Workspace {
       try { cached = normalizeWorkspace(raw ? JSON.parse(raw) : null); } catch { cached = EMPTY; }
     }
   } catch { /* In-memory fallback only. */ }
+  const now = Date.now();
+  if (cached.history.some(entry => entry.at < now - MAX_AGE || entry.at > now)) cached = normalizeWorkspace(cached, now);
   return cached;
 }
 export const serverWorkspace = () => EMPTY;
@@ -96,6 +103,7 @@ export function subscribeWorkspace(listener: () => void) {
   return () => { window.removeEventListener(eventName, listener); window.removeEventListener("storage", sync); };
 }
 export function toggleFavorite(path: ToolPath) {
+  if (!toolPath(path)) return;
   const current = readWorkspace();
   write({ ...current, favorites: current.favorites.includes(path) ? current.favorites.filter(p => p !== path) : [path, ...current.favorites] });
 }
@@ -104,6 +112,7 @@ export function setTracking(tracking: boolean) {
   write({ ...current, tracking, recent: tracking ? current.recent : [], history: tracking ? current.history : [] });
 }
 export function visitTool(path: ToolPath) {
+  if (!toolPath(path)) return;
   const current = readWorkspace();
   if (current.tracking && current.recent[0] !== path) write({ ...current, recent: [path, ...current.recent.filter(p => p !== path)] });
 }
