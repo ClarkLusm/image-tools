@@ -23,7 +23,7 @@ const routes = [
 ];
 const localized = (prefix: string, path: string) => path === "/" ? prefix || "/" : prefix + path;
 const indexable = locales.flatMap(({ prefix }) => routes.map(path => localized(prefix, path)));
-const known = new Set([...indexable, ...locales.flatMap(({ prefix }) => [prefix + "/png-to-jpg", prefix + "/coming-soon"])]);
+const known = new Set([...indexable, ...locales.flatMap(({ prefix }) => [prefix + "/png-to-jpg", prefix + "/coming-soon", prefix + "/workspace"])]);
 
 function siteOrigin(baseURL: string | undefined) {
   return new URL(process.env.NEXT_PUBLIC_SITE_URL || baseURL || "http://localhost:3100").origin;
@@ -112,6 +112,11 @@ for (const locale of locales) {
     const meta = await readHtml(page, await placeholder.text());
     expect(meta.robots.join(",").toLowerCase()).toContain("noindex");
     expect(meta.robots.join(",").toLowerCase()).toContain("nofollow");
+    const workspace = await request.get(locale.prefix + "/workspace", { maxRedirects: 0, headers });
+    expect(workspace.status()).toBe(200);
+    const privateMeta = await readHtml(page, await workspace.text());
+    expect(privateMeta.robots.join(",").toLowerCase()).toContain("noindex");
+    expect(privateMeta.canonical).toEqual([origin + locale.prefix + "/workspace"]);
   });
 
   test("rendered JSON-LD aligns with localized canonical paths: " + locale.code, async ({ page, baseURL }) => {

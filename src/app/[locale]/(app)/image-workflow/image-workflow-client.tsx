@@ -14,7 +14,8 @@ import { imageWorkerClient } from "@/lib/image-worker-client";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
 import { downloadZip } from "@/lib/zip-utils";
 import { pickText } from "@/lib/localized-text";
-import { defaultSteps, MAX_STEPS, MAX_RESULTS_BYTES, PRESET_KEY, parsePreset, readBitmapSize, runWorkflow, type Format, type WorkflowResult, type WorkflowStep } from "@/lib/image-workflow";
+import { PRESET_SLOTS, readPresetSlot, savePresetSlot, type PresetSlot } from "@/lib/personal-workspace";
+import { defaultSteps, MAX_STEPS, MAX_RESULTS_BYTES, parsePreset, readBitmapSize, runWorkflow, type Format, type WorkflowResult, type WorkflowStep } from "@/lib/image-workflow";
 
 const ACCEPT = { "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"], "image/webp": [".webp"] };
 type Entry = { id: number; file: File; status: "waiting" | "running" | "ready" | "failed" | "stopped"; completed: number; result?: WorkflowResult };
@@ -29,6 +30,7 @@ export default function ImageWorkflowClient() {
   const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
   const locale = useLocale();
   const tr = (en: string, vi: string, de: string) => pickText(locale, { en, vi, de });
+  const [presetSlot, setPresetSlot] = useState<PresetSlot>(PRESET_SLOTS[0]);
   const [steps, setSteps] = useState<WorkflowStep[]>(defaultSteps);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [busy, setBusy] = useState(false);
@@ -74,15 +76,14 @@ export default function ImageWorkflowClient() {
   function savePreset() {
     if (!valid) return;
     try {
-      localStorage.setItem(PRESET_KEY, JSON.stringify(steps));
+      savePresetSlot(presetSlot, steps);
       setNotice(tr("Preset saved on this device.", "Đã lưu cấu hình trên thiết bị này.", "Voreinstellung auf diesem Gerät gespeichert."));
       setError("");
     } catch { setError(tr("Could not save the preset.", "Không thể lưu cấu hình.", "Voreinstellung konnte nicht gespeichert werden.")); }
   }
   function loadPreset() {
     try {
-      const raw = localStorage.getItem(PRESET_KEY);
-      const plan = raw ? parsePreset(JSON.parse(raw)) : null;
+      const plan = readPresetSlot(presetSlot);
       if (!plan) throw new Error("Invalid preset");
       changePlan(plan);
       setNotice(tr("Saved preset loaded.", "Đã tải cấu hình đã lưu.", "Gespeicherte Voreinstellung geladen."));
@@ -178,6 +179,11 @@ export default function ImageWorkflowClient() {
         </div>}
       </fieldset>)}
       {!valid && <ToolFeedback tone="error">{tr("Use width 1–4096 and quality 10–100.", "Dùng chiều rộng 1–4096 và chất lượng 10–100.", "Breite 1–4096 und Qualität 10–100 verwenden.")}</ToolFeedback>}
+      <label className="block max-w-xs space-y-1 text-sm font-medium">{tr("Preset slot", "Ô lưu preset", "Voreinstellungsplatz")}
+        <Select disabled={locked} value={presetSlot} onChange={event => setPresetSlot(event.target.value as PresetSlot)}>
+          {PRESET_SLOTS.map((slot, index) => <option key={slot} value={slot}>{tr("Preset", "Preset", "Voreinstellung")} {index + 1}</option>)}
+        </Select>
+      </label>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" disabled={locked || steps.length >= MAX_STEPS} onClick={() => changePlan([...steps, { kind: "metadata" }])}>{tr("Add step", "Thêm bước", "Schritt hinzufügen")}</Button>
         <Button variant="secondary" disabled={locked || !valid} onClick={savePreset}>{tr("Save preset", "Lưu cấu hình", "Voreinstellung speichern")}</Button>

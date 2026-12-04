@@ -4,6 +4,7 @@ import {hasLocale, NextIntlClientProvider} from "next-intl";
 import {getMessages, setRequestLocale} from "next-intl/server";
 import {notFound} from "next/navigation";
 import {routing} from "@/i18n/routing";
+import { WorkspaceTracker } from "@/app/components/shared/workspace-tracker";
 import {Navbar} from "@/app/components/layout/navbar";
 import {Footer} from "@/app/components/layout/footer";
 import { HtmlLangSync } from "@/app/components/layout/html-lang-sync";
@@ -67,6 +68,7 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider locale={locale} messages={{common: messages.common}}>
       <HtmlLangSync locale={locale} />
+      <WorkspaceTracker />
       <div className="flex min-h-screen flex-col">
         <a href="#page-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-[60] focus:rounded-ui-md focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary focus:shadow-ui-popover">
           {pickText(locale, { en: "Skip to main content", vi: "Chuyển đến nội dung chính", de: "Zum Hauptinhalt springen" })}

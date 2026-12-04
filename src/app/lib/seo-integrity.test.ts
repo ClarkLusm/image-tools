@@ -15,6 +15,7 @@ describe("SEO route contracts", () => {
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/image-workflow"))).toHaveLength(1);
       expect(urls).not.toContain(buildLocaleUrl(locale, "/png-to-jpg"));
       expect(urls).not.toContain(buildLocaleUrl(locale, "/coming-soon"));
+      expect(urls).not.toContain(buildLocaleUrl(locale, "/workspace"));
     }
     expect(robots().sitemap).toBe(base + "/sitemap.xml");
   });
