@@ -6,6 +6,7 @@ import { Button } from "@/app/components/ui/button";
 import { Slider } from "@/app/components/ui/slider";
 import { pickText } from "@/lib/localized-text";
 import type { ImageDimensions } from "./editor-geometry";
+import { PreviewViewport } from "./preview-viewport";
 
 const checkerboard = {
   backgroundColor: "#fff",
@@ -15,8 +16,8 @@ const checkerboard = {
 
 type Mode = "before" | "split" | "after";
 
-export function ComparisonCanvas({ beforeUrl, afterUrl, dimensions }: {
-  beforeUrl: string; afterUrl: string; dimensions: ImageDimensions;
+export function ComparisonCanvas({ beforeUrl, afterUrl, beforeDimensions, afterDimensions }: {
+  beforeUrl: string; afterUrl: string; beforeDimensions: ImageDimensions; afterDimensions: ImageDimensions;
 }) {
   const locale = useLocale();
   const rangeId = useId();
@@ -29,6 +30,8 @@ export function ComparisonCanvas({ beforeUrl, afterUrl, dimensions }: {
   const modes: { key: Mode; label: string }[] = [
     { key: "before", label: beforeLabel }, { key: "split", label: compareLabel }, { key: "after", label: afterLabel },
   ];
+  const dimensions = mode === "after" ? afterDimensions : beforeDimensions;
+  const differentDimensions = beforeDimensions.width !== afterDimensions.width || beforeDimensions.height !== afterDimensions.height;
   return (
     <div className="w-full min-w-0 space-y-3">
       <div role="group" aria-label={pickText(locale, { en: "Preview mode", vi: "Chế độ xem trước", de: "Vorschaumodus" })} className="grid grid-cols-3 gap-1 rounded-ui-md bg-surface p-1">
@@ -37,20 +40,19 @@ export function ComparisonCanvas({ beforeUrl, afterUrl, dimensions }: {
             aria-pressed={mode === key} onClick={() => setMode(key)}>{label}</Button>
         ))}
       </div>
-      <div className="relative mx-auto max-h-[min(55dvh,520px)] w-full overflow-hidden rounded-ui-md border border-border"
-        style={{ aspectRatio: dimensions.width / dimensions.height, ...checkerboard }}>
+      <PreviewViewport key={mode} dimensions={dimensions} fitOnly={mode === "split" && differentDimensions}>
         {mode !== "before" && (
           // eslint-disable-next-line @next/next/no-img-element -- Local blob preview.
-          <img src={afterUrl} alt={afterLabel} className="absolute inset-0 h-full w-full object-contain" />
+          <img src={afterUrl} alt={afterLabel} draggable={false} className="absolute inset-0 h-full w-full object-contain" />
         )}
         {mode !== "after" && <div className="absolute inset-0" style={{ ...checkerboard, clipPath: mode === "split" ? `inset(0 ${100 - position}% 0 0)` : undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- Local blob preview. */}
-          <img src={beforeUrl} alt={beforeLabel} className="absolute inset-0 h-full w-full object-contain" />
+          <img src={beforeUrl} alt={beforeLabel} draggable={false} className="absolute inset-0 h-full w-full object-contain" />
         </div>}
         {mode === "split" && <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-white shadow-[0_0_0_1px_#006386]" style={{ left: `calc(${position}% - 1px)` }} />}
         {mode !== "after" && <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-2 py-1 text-xs text-white">{beforeLabel}</span>}
         {mode !== "before" && <span aria-hidden="true" className="pointer-events-none absolute right-2 top-2 rounded bg-black/70 px-2 py-1 text-xs text-white">{afterLabel}</span>}
-      </div>
+      </PreviewViewport>
       {mode === "split" && (
         <div className="rounded-ui-md bg-surface px-3 pt-2">
           <label htmlFor={rangeId} className="block text-sm font-medium">{rangeLabel}</label>
