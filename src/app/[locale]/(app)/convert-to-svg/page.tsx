@@ -33,23 +33,23 @@ type VisualCard = {
 const cardVisuals: VisualCard[] = [
   {
     icon: VectorSquare,
-    iconClassName: "bg-sky-50 text-sky-700 ring-1 ring-sky-100",
-    panelClassName: "bg-gradient-to-br from-sky-50/70 via-white to-white",
+    iconClassName: "bg-primary/10 text-primary ring-1 ring-primary/20",
+    panelClassName: "bg-gradient-to-br from-primary/10 via-surface to-surface",
   },
   {
     icon: AppWindow,
-    iconClassName: "bg-violet-50 text-violet-700 ring-1 ring-violet-100",
-    panelClassName: "bg-gradient-to-br from-violet-50/70 via-white to-white",
+    iconClassName: "bg-info/10 text-info ring-1 ring-info/20",
+    panelClassName: "bg-gradient-to-br from-info/10 via-surface to-surface",
   },
   {
     icon: Signature,
-    iconClassName: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100",
-    panelClassName: "bg-gradient-to-br from-emerald-50/70 via-white to-white",
+    iconClassName: "bg-success/10 text-success ring-1 ring-success/20",
+    panelClassName: "bg-gradient-to-br from-success/10 via-surface to-surface",
   },
   {
     icon: Camera,
-    iconClassName: "bg-amber-50 text-amber-700 ring-1 ring-amber-100",
-    panelClassName: "bg-gradient-to-br from-amber-50/70 via-white to-white",
+    iconClassName: "bg-warning/10 text-warning ring-1 ring-warning/20",
+    panelClassName: "bg-gradient-to-br from-warning/10 via-surface to-surface",
   },
 ];
 
@@ -125,7 +125,7 @@ export default async function Page({
           items={nextActions.items}
         />
 
-        <section className="overflow-hidden rounded-xl border border-primary/10 bg-gradient-to-r from-primary/[0.08] via-white to-white shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
+        <section className="overflow-hidden rounded-xl border border-primary/10 bg-gradient-to-r from-primary/[0.08] via-surface to-surface shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
           <div className="grid gap-0 lg:grid-cols-12 lg:items-center">
             <div className="p-6 md:p-8 lg:col-span-5">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
@@ -140,7 +140,7 @@ export default async function Page({
               </p>
             </div>
 
-            <div className="relative min-h-[280px] border-t border-primary/10 bg-white lg:col-span-7 lg:min-h-[360px] lg:border-t-0 lg:border-l">
+            <div className="relative min-h-[280px] border-t border-primary/10 bg-surface lg:col-span-7 lg:min-h-[360px] lg:border-t-0 lg:border-l">
               <Image
                 src="/images/hero-raster-to-svg.webp"
                 alt={content.imageAlts.hero}
@@ -179,10 +179,10 @@ export default async function Page({
         </section>
 
         <section className="grid gap-8">
-          <article className="overflow-hidden rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50/70 via-white to-white shadow-[0_16px_40px_rgba(15,23,42,0.04)]">
+          <article className="overflow-hidden rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 via-surface to-surface shadow-[0_16px_40px_rgba(15,23,42,0.04)]">
             <div className="grid gap-0 lg:grid-cols-12 lg:items-stretch">
               <div className="p-6 md:p-8 lg:col-span-6">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
                   <Wand2 className="h-5 w-5" />
                 </div>
                 <h2 className="text-2xl font-display font-bold text-foreground">
@@ -198,7 +198,7 @@ export default async function Page({
                 ))}
               </div>
 
-              <div className="relative min-h-[260px] border-t border-sky-100 bg-white lg:col-span-6 lg:min-h-[100%] lg:border-t-0 lg:border-l">
+              <div className="relative min-h-[260px] border-t border-primary/20 bg-surface lg:col-span-6 lg:min-h-[100%] lg:border-t-0 lg:border-l">
                 <Image
                   src="/images/svg-use-cases.webp"
                   alt={content.imageAlts.useCases}
@@ -210,9 +210,9 @@ export default async function Page({
             </div>
           </article>
 
-          <article className="overflow-hidden rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50/70 via-white to-white shadow-[0_16px_40px_rgba(15,23,42,0.04)]">
+          <article className="overflow-hidden rounded-xl border border-success/20 bg-gradient-to-br from-success/10 via-surface to-surface shadow-[0_16px_40px_rgba(15,23,42,0.04)]">
             <div className="grid gap-0 lg:grid-cols-12 lg:items-stretch">
-              <div className="relative order-2 min-h-[260px] border-t border-emerald-100 bg-white lg:order-1 lg:col-span-6 lg:min-h-[100%] lg:border-t-0 lg:border-r">
+              <div className="relative order-2 min-h-[260px] border-t border-success/20 bg-surface lg:order-1 lg:col-span-6 lg:min-h-[100%] lg:border-t-0 lg:border-r">
                 <Image
                   src="/images/raster-vs-vector-zoom.webp"
                   alt={content.imageAlts.comparison}
@@ -223,7 +223,7 @@ export default async function Page({
               </div>
 
               <div className="order-1 p-6 md:p-8 lg:order-2 lg:col-span-6">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-success/10 text-success ring-1 ring-success/20">
                   <ScanSearch className="h-5 w-5" />
                 </div>
                 <h2 className="text-2xl font-display font-bold text-foreground">
@@ -242,7 +242,7 @@ export default async function Page({
           </article>
         </section>
 
-        <section className="rounded-xl border border-primary/10 bg-gradient-to-r from-primary/[0.08] via-white to-white p-6 shadow-[0_24px_70px_rgba(15,23,42,0.08)] md:p-8">
+        <section className="rounded-xl border border-primary/10 bg-gradient-to-r from-primary/[0.08] via-surface to-surface p-6 shadow-[0_24px_70px_rgba(15,23,42,0.08)] md:p-8">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
               <h2 className="text-2xl font-display font-bold text-foreground">
@@ -256,7 +256,7 @@ export default async function Page({
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:justify-end">
               <Link
                 href={content.ctas.primaryHref}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-[0_16px_36px_rgba(37,99,235,0.24)] transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[0_16px_36px_rgba(37,99,235,0.24)] transition-transform hover:-translate-y-0.5"
               >
                 <Scissors className="h-4 w-4" />
                 {content.ctas.primaryLabel}
@@ -264,7 +264,7 @@ export default async function Page({
               </Link>
               <Link
                 href={content.ctas.secondaryHref}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
               >
                 <FileImage className="h-4 w-4" />
                 {content.ctas.secondaryLabel}

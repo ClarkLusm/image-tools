@@ -183,12 +183,12 @@ export default async function Page({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left">
                 <thead>
-                  <tr className="bg-slate-100/80 text-foreground">
+                  <tr className="bg-muted text-foreground">
                     <th className="px-8 py-6 text-lg font-semibold">Feature</th>
                     <th className="px-8 py-6 text-lg font-semibold">
                       Traditional (Bicubic)
                     </th>
-                    <th className="px-8 py-6 text-lg font-semibold text-sky-700">
+                    <th className="px-8 py-6 text-lg font-semibold text-primary">
                       OptiPix AI Upscaling
                     </th>
                   </tr>
@@ -220,10 +220,10 @@ export default async function Page({
                       <td className="border-b border-border/50 px-8 py-8 font-semibold text-foreground last:border-b-0">
                         {row.feature}
                       </td>
-                      <td className="border-b border-border/50 px-8 py-8 text-slate-700 last:border-b-0">
+                      <td className="border-b border-border/50 px-8 py-8 text-body last:border-b-0">
                         {row.traditional}
                       </td>
-                      <td className="border-b border-border/50 px-8 py-8 font-semibold text-sky-900 last:border-b-0">
+                      <td className="border-b border-border/50 px-8 py-8 font-semibold text-primary last:border-b-0">
                         {row.ai}
                       </td>
                     </tr>

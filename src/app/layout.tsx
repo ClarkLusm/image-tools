@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "./components/analytics/google-analytics";
 import "./globals.css";
 import { SITE_URL } from "./lib/site";
+import { THEME_BOOTSTRAP } from "./lib/theme-preference";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,6 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head><script id="optimges-theme-init" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
       <body
         className={`${inter.variable} ${inter.className} antialiased`}
       >

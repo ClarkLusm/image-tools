@@ -8,7 +8,7 @@ const variants: Record<ButtonVariant, string> = {
   primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
   secondary: "border border-control-border bg-surface text-foreground hover:bg-muted",
   ghost: "text-primary hover:bg-primary-soft",
-  destructive: "bg-error text-white hover:bg-red-800",
+  destructive: "bg-destructive text-destructive-foreground hover:bg-red-800",
 };
 
 const sizes: Record<ButtonSize, string> = {

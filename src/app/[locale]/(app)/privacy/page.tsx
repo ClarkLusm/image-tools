@@ -58,7 +58,7 @@ export default async function Page({
         dir="auto"
         translate="no"
       >
-        <p className="text-gray-500 mb-4">
+        <p className="text-muted-foreground mb-4">
           <span>Last Modified:</span>
           <span> April 2026</span>
         </p>
