@@ -88,6 +88,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/resize-facebook"
       title={
         pickText(locale, {
           en: "Resize Facebook Images Online",
@@ -237,7 +238,7 @@ export default async function Page({
         }), path: "/compress-image" },
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-resize-facebook"
         items={[
           { name: "Home", url: `${siteUrl}/` },

@@ -36,6 +36,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/convert-to-png/svg"
       title="SVG to PNG"
       description="Convert SVG vector graphics into PNG for easy sharing."
       steps={[
@@ -52,7 +53,7 @@ export default async function Page({
         { name: "Resize Image", path: "/resize-image" }
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-convert-to-png-svg"
         items={[
           { name: "Home", url: `${siteUrl}/` },

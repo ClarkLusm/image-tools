@@ -36,6 +36,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/convert-to-webp/svg"
       title="SVG to WebP"
       description="Convert SVG vector graphics into WebP for smaller web-friendly images."
       steps={[
@@ -52,7 +53,7 @@ export default async function Page({
         { name: "Convert to PNG", path: "/convert-to-png" }
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-convert-to-webp-svg"
         items={[
           { name: "Home", url: `${siteUrl}/` },

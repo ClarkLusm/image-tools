@@ -82,7 +82,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-[1280px] space-y-12 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <BreadcrumbsJsonLd scriptId="breadcrumbs-home" items={[{ name: tCommon("breadcrumbs.home"), url: `${SITE_URL}/` }]} />
+      <BreadcrumbsJsonLd locale={locale} scriptId="breadcrumbs-home" items={[{ name: tCommon("breadcrumbs.home"), url: `${SITE_URL}/` }]} />
       <Script id="home-tool-item-list" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
       <Script id="home-faq" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 

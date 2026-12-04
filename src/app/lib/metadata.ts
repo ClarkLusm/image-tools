@@ -169,3 +169,12 @@ export async function createPageMetadata({
     robots,
   };
 }
+
+/** Existing breadcrumb inputs are canonical, unprefixed site URLs. Keep external
+ * destinations unchanged and avoid duplicating a locale prefix on localized URLs. */
+export function localizeBreadcrumbUrl(value: string, locale: string) {
+  const url = new URL(value, SITE_URL);
+  if (url.origin !== new URL(SITE_URL).origin) return value;
+  const path = url.pathname.replace(/^\/(?:en|vi|de)(?=\/|$)/, "") || "/";
+  return buildLocaleUrl(resolveSupportedLanguage(locale), path) + url.search + url.hash;
+}

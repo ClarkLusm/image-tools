@@ -1,4 +1,5 @@
 import Script from "next/script";
+import { localizeBreadcrumbUrl } from "@/app/lib/metadata";
 
 type BreadcrumbItem = {
   name: string;
@@ -8,11 +9,13 @@ type BreadcrumbItem = {
 type BreadcrumbsJsonLdProps = {
   items: BreadcrumbItem[];
   scriptId: string;
+  locale: string;
 };
 
 export default function BreadcrumbsJsonLd({
   items,
   scriptId,
+  locale,
 }: BreadcrumbsJsonLdProps) {
   const payload = {
     "@context": "https://schema.org",
@@ -21,7 +24,7 @@ export default function BreadcrumbsJsonLd({
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.url,
+      item: localizeBreadcrumbUrl(item.url, locale),
     })),
   };
 

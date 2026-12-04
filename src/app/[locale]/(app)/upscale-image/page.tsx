@@ -45,6 +45,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/upscale-image"
       title="Upscale Image Online"
       description="Increase image resolution with AI upscaling for portraits, products, old photos, digital art, and low-resolution assets that need a cleaner export."
       steps={[
@@ -93,7 +94,7 @@ export default async function Page({
         { name: "Crop Image", path: "/crop-image" },
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-upscale-image"
         items={[
           { name: "Home", url: `${SITE_URL}/` },

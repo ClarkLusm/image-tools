@@ -46,6 +46,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/resize-image"
       title="Resize Image Online"
       description="Resize photos and graphics for websites, social media, products, documents, and everyday publishing with a browser-based image resizer."
       steps={[
@@ -96,7 +97,7 @@ export default async function Page({
       ]}
     >
       <div className="space-y-10">
-        <BreadcrumbsJsonLd
+        <BreadcrumbsJsonLd locale={locale}
           scriptId="breadcrumbs-resize-image"
           items={[
             { name: "Home", url: `${siteUrl}/` },

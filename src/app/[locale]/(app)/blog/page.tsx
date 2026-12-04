@@ -72,7 +72,7 @@ export default async function BlogPage({
 
   return localizeReactTree(
     <main className="min-h-screen bg-background py-12 lg:py-20">
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-blog"
         items={[
           { name: "Home", url: `${SITE_URL}/` },

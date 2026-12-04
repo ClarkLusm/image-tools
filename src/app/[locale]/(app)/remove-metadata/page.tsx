@@ -45,6 +45,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/remove-metadata"
       title="Remove Image Metadata Online"
       description="Delete EXIF data, hidden location details, device information, and camera tags from photos before you share them online."
       steps={[
@@ -94,7 +95,7 @@ export default async function Page({
       ]}
     >
       <div className="space-y-10">
-        <BreadcrumbsJsonLd
+        <BreadcrumbsJsonLd locale={locale}
           scriptId="breadcrumbs-remove-metadata"
           items={[
             { name: "Home", url: `${SITE_URL}/` },

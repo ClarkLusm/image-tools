@@ -79,6 +79,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/resize-youtube"
       title={
         pickText(locale, {
           en: "Resize YouTube Images Online",
@@ -211,7 +212,7 @@ export default async function Page({
         }), path: "/compress-image" },
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-resize-youtube"
         items={[
           { name: "Home", url: `${siteUrl}/` },

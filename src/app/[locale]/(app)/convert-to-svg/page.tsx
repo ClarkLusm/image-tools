@@ -95,7 +95,7 @@ export default async function Page({
       ]}
     >
       <div className="space-y-12">
-        <BreadcrumbsJsonLd
+        <BreadcrumbsJsonLd locale={locale}
           scriptId="breadcrumbs-convert-to-svg"
           items={[
             { name: content.breadcrumbs.home, url: `${SITE_URL}/` },

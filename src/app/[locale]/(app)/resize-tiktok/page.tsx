@@ -70,6 +70,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/resize-tiktok"
       title={
         pickText(locale, {
           en: "Resize TikTok Image Online Free",
@@ -190,7 +191,7 @@ export default async function Page({
         }), path: "/compress-image" },
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-resize-tiktok"
         items={[
           { name: "Home", url: `${siteUrl}/` },

@@ -46,6 +46,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/compress-image"
       title="Compress Image Online"
       description="Compress JPG, PNG, and WebP files for websites, social media, uploads, and everyday sharing with a practical image optimizer."
       steps={[
@@ -96,7 +97,7 @@ export default async function Page({
       ]}
     >
       <div className="space-y-12">
-        <BreadcrumbsJsonLd
+        <BreadcrumbsJsonLd locale={locale}
           scriptId="breadcrumbs-compress-image"
           items={[
             { name: "Home", url: `${SITE_URL}/` },

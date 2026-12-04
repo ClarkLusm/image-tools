@@ -36,6 +36,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/convert-to-webp/png"
       title="PNG to WebP"
       description="Convert PNG images to WebP with transparency support."
       steps={[
@@ -52,7 +53,7 @@ export default async function Page({
         { name: "Convert to PNG", path: "/convert-to-png" }
       ]}
     >
-      <BreadcrumbsJsonLd
+      <BreadcrumbsJsonLd locale={locale}
         scriptId="breadcrumbs-convert-to-webp-png"
         items={[
           { name: "Home", url: `${siteUrl}/` },
