@@ -12,8 +12,16 @@ for (const { code, prefix, selectLabel } of [
   { code: "vi", prefix: "/vi", selectLabel: /Chọn ảnh/i },
   { code: "de", prefix: "/de", selectLabel: /Bilder? auswählen/i },
 ]) {
-  test("shared converter remains available for all JPG/PNG/WebP routes: " + code, async ({ page }) => {
+  test("shared converter remains available for all JPG/PNG/WebP routes: " + code, async ({ page, request }) => {
     test.setTimeout(90_000);
+    // Routing disables the browser HTTP cache. HTTP contract is tested independently
+    // with APIRequestContext, while the page verifies real rendered navigation.
+    await page.route("**/*", route => route.continue());
+    const alias = await request.get(prefix + "/png-to-jpg", { maxRedirects: 0 });
+    expect(alias.status()).toBe(307);
+    const target = new URL(alias.headers().location, alias.url());
+    expect(target.origin).toBe(new URL(alias.url()).origin);
+    expect(target.pathname).toBe(prefix + "/convert-to-jpg/png");
     for (const route of [...routes, "/png-to-jpg"]) {
       await test.step(prefix + route, async () => {
         const response = await page.goto(prefix + route);

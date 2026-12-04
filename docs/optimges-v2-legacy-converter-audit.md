@@ -15,3 +15,7 @@ Add four E2E cases per engine: all twelve JPG/PNG/WebP generic/nested routes plu
 ## Rollback and remaining tasks
 
 Revert this focused PR to restore the unused modules. No migration. Main pushes trigger production deployment; owner approval required. Next P2 tasks: JPEG EXIF/GPS and WebP metadata regression, blob URL lifecycle/large-image memory, separately reviewed V1 branch audit. Do not merge stale branches wholesale or remove runtime dependencies as part of this cleanup.
+
+## CI follow-up
+
+[Run 47310158880](https://github.com/ClarkLusm/image-tools/actions/runs/47310158880): 70 unit tests and 258/261 E2E passed; Firefox failed three locale route cases only at the alias, receiving 304 instead of 200 after its canonical destination had already been visited. The new test disables browser HTTP cache using Playwright routing (all requests continue unchanged), separately verifies the real HTTP 307 and same-origin localized destination through APIRequestContext, and retains the browser's HTTP 200, final path, locale, heading and multiple picker assertions. No production caching/redirect change or test skip. New CI required; performance was skipped in the failed run.
