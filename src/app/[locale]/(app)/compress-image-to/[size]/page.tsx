@@ -111,6 +111,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath={`/compress-image-to/${entry.slug}`}
       title={`Compress Image to ${entry.label}`}
       description={`Compress your image to about ${entry.label} - ideal for ${entry.purpose}, upload limits, and lightweight sharing.`}
       steps={[
@@ -135,7 +136,7 @@ export default async function Page({
       ]}
     >
       <div className="space-y-12">
-        <BreadcrumbsJsonLd
+        <BreadcrumbsJsonLd locale={locale}
           scriptId={`breadcrumbs-compress-${entry.slug}`}
           items={[
             { name: "Home", url: `${SITE_URL}/` },

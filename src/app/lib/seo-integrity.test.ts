@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "../sitemap";
 import robots from "../robots";
-import { localizeBreadcrumbUrl } from "../components/seo/breadcrumbs-jsonld";
-import { buildLocaleUrl, buildLanguageAlternates } from "./metadata";
+import { buildLocaleUrl, buildLanguageAlternates, localizeBreadcrumbUrl } from "./metadata";
 
 const base = "https://optimges.example.test";
 

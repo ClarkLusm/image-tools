@@ -45,6 +45,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/crop-image"
       title="Crop Image Online"
       description="Crop photos and graphics to the exact area, size, and ratio you need for social media, thumbnails, profile images, and everyday design work."
       collapseHeaderOnActiveImage
@@ -95,7 +96,7 @@ export default async function Page({
       ]}
     >
       <div className="space-y-10">
-        <BreadcrumbsJsonLd
+        <BreadcrumbsJsonLd locale={locale}
           scriptId="breadcrumbs-crop-image"
           items={[
             { name: "Home", url: `${SITE_URL}/` },

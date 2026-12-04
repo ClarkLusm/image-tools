@@ -45,6 +45,7 @@ export default async function Page({
   return (
     <ToolLayout
       locale={locale}
+      schemaPath="/remove-background"
       title="Remove Background from Image Online"
       description="Remove backgrounds from product photos, avatars, social graphics, and content assets so the subject stands out more cleanly."
       steps={[
@@ -95,7 +96,7 @@ export default async function Page({
       ]}
     >
       <div className="space-y-10">
-        <BreadcrumbsJsonLd
+        <BreadcrumbsJsonLd locale={locale}
           scriptId="breadcrumbs-remove-background"
           items={[
             { name: "Home", url: `${SITE_URL}/` },

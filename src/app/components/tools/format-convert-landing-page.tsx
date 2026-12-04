@@ -94,7 +94,7 @@ export default function FormatConvertLandingPage({
       relatedTools={content.relatedTools}
     >
       <div className="space-y-10">
-        <BreadcrumbsJsonLd
+        <BreadcrumbsJsonLd locale={locale}
           scriptId={`breadcrumbs-${path.replace(/\//g, "-").replace(/^-/, "")}`}
           items={[
             { name: content.breadcrumbs.home, url: `${SITE_URL}/` },
