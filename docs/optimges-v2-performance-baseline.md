@@ -23,7 +23,7 @@ pnpm exec playwright install chromium
 pnpm perf:lab
 ~~~
 
-Port 3100 must be free; the command starts its own local production build and stops it. No API service is needed. The browser permits only GET/HEAD on the dedicated loopback origin, blocks service workers and all external browser requests (including analytics and backend jobs), uses synthetic 320x160 PNG, and never visits production. Use a local build with no live API/analytics configuration. CI does not upload raw traces or image data for this lab.
+Port 3100 must be free; the command copies public and static assets into the generated standalone build, starts its standalone server on 127.0.0.1:3100 and stops it. No API service is needed. The browser permits only GET/HEAD on the dedicated loopback origin, blocks service workers and all external browser requests (including analytics and backend jobs), uses synthetic 320x160 PNG, and never visits production. Use a local build with no live API/analytics configuration. CI does not upload raw traces or image data for this lab. Startup and sample diagnostics contain stage, HTTP status, attempt count and allowlisted error categories; raw server output and response bodies are not persisted.
 
 - Five routes: home, compress, resize, crop, upscale. Three cold-context samples per route and profile, 30 total, sequential.
 - Desktop: 1440x900, DPR 1, CPU 1x, 20 Mbps down / 10 Mbps up, 20 ms CDP latency.
@@ -53,3 +53,7 @@ Port 3100 must be free; the command starts its own local production build and st
 - Manual repeated large image/heap snapshots, actual mobile devices, real INP and hydration profiling remain open.
 
 No application runtime, dependency, API/worker/SEO/i18n or production deployment configuration change. CI adds local lab only. Revert this PR if needed; no migration. Main merge triggers deployment; owner approval required.
+
+## CI startup failure follow-up
+
+[Run 47297489851](https://github.com/ClarkLusm/image-tools/actions/runs/47297489851), job 144920520281: 64/64 unit and 228/228 E2E passed; perf:lab exited 1 after about 31 seconds without any sample lines. This is consistent with the old readiness loop timing out, but swallowed exceptions and discarded server output prevent proving the exact original cause. E2E logs also warned that next start is not the supported launcher for output: standalone. The lab now uses the generated standalone server with required static/public assets, explicit loopback HOSTNAME and PORT, a bounded 60-second startup deadline, explicit English readiness request, and stage-level sanitized diagnostics. The 30 samples, profiles and failure criteria are unchanged. New CI is required to confirm collection; no performance improvement claimed.

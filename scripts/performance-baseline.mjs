@@ -1,7 +1,7 @@
 // Local production-build lab baseline; never visits production or submits jobs.
 import { chromium, expect } from "@playwright/test";
 import { spawn, execFileSync } from "node:child_process";
-import { access, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
@@ -50,26 +50,77 @@ async function assertPortFree() {
   });
 }
 
-async function startServer() {
+// Keep diagnostic output limited to known stages and error categories, never URLs,
+// raw exception messages, environment values, or server response bodies.
+export function failureKind(error) {
+  const code = error?.code ?? error?.cause?.code;
+  if (["EADDRINUSE", "ENOENT", "EACCES", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET"].includes(code)) return code;
+  if (error?.name === "TimeoutError" || error?.name === "AbortError") return "timeout";
+  return "unexpected-error";
+}
+
+async function startServer(startup) {
+  startup.stage = "check-build";
   await access(".next/BUILD_ID");
+  await access(".next/standalone/server.js");
+  startup.stage = "prepare-static-assets";
+  // Next's standalone output intentionally omits these directories.
+  await mkdir(".next/standalone/.next", { recursive: true });
+  await cp(".next/static", ".next/standalone/.next/static", { recursive: true });
+  await cp("public", ".next/standalone/public", { recursive: true });
+  startup.stage = "check-port";
   await assertPortFree();
-  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3100"], {
-    env: { ...process.env, NEXT_PUBLIC_SITE_URL: "http://localhost:3100", NEXT_PUBLIC_IMAGE_TOOLS_API_URL: "http://localhost:3000/v1" },
-    stdio: "ignore",
+  startup.stage = "spawn-standalone";
+  console.log("[perf:lab] Starting standalone build on loopback port 3100");
+  const server = spawn(process.execPath, [".next/standalone/server.js"], {
+    env: {
+      ...process.env, NODE_ENV: "production", HOSTNAME: "127.0.0.1", PORT: "3100",
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3100",
+      NEXT_PUBLIC_IMAGE_TOOLS_API_URL: "http://localhost:3000/v1",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
   });
+  // Drain both pipes. Record only whether Next emitted its Ready marker and
+  // whether stderr was used, rather than persisting unsanitized server logs.
+  server.stdout.on("data", chunk => {
+    if (/Ready in/i.test(String(chunk))) startup.serverReadyMarker = true;
+  });
+  server.stderr.on("data", () => { startup.serverStderr = true; });
   let spawnFailed = false;
-  server.once("error", () => { spawnFailed = true; });
+  server.once("error", error => { spawnFailed = true; startup.spawnError = failureKind(error); });
+  startup.stage = "http-readiness";
+  startup.attempts = 0;
+  const deadline = Date.now() + 60000;
   try {
-    for (let i = 0; i < 60; i++) {
-      if (spawnFailed || server.exitCode !== null) throw new Error("Local Next server stopped.");
+    while (Date.now() < deadline) {
+      if (spawnFailed || server.exitCode !== null || server.signalCode !== null) {
+        startup.exitCode = server.exitCode;
+        startup.exitedBySignal = server.signalCode !== null;
+        throw new Error("Local standalone process exited.");
+      }
+      startup.attempts++;
       try {
-        const response = await fetch(ORIGIN, { signal: AbortSignal.timeout(1000), redirect: "error" });
-        await response.body?.cancel();
-        if (response.ok) return server;
-      } catch { /* bounded startup probe */ }
+        // HTTP response status is sufficient; do not consume or log HTML.
+        const response = await fetch(ORIGIN + "/", {
+          headers: { "accept-language": "en-US,en;q=0.9" },
+          signal: AbortSignal.timeout(5000), redirect: "manual",
+        });
+        startup.lastHttp = response.status;
+        delete startup.lastProbeError;
+        // A failed body cancellation must not turn an HTTP 200 into a startup failure.
+        await response.body?.cancel().catch(() => {});
+        if (response.status === 200) {
+          startup.stage = "ready";
+          console.log("[perf:lab] Standalone ready: HTTP 200");
+          return server;
+        }
+      } catch (error) { startup.lastProbeError = failureKind(error); }
+      if (startup.attempts === 1 || startup.attempts % 10 === 0) {
+        console.log("[perf:lab] Readiness", JSON.stringify(startup));
+      }
       await delay(500);
     }
-    throw new Error("Local Next server did not become ready.");
+    throw new Error("Local standalone server did not become ready.");
   } catch (error) { server.kill(); throw error; }
 }
 
@@ -184,16 +235,19 @@ async function sample(browser, profile, route, index) {
   let workers = 0;
   const result = { profile: profile.name, route, sample: index, status: "FAIL", metrics: {} };
   try {
+    result.stage = "routing";
     await context.route("**/*", requestRoute => {
       const request = requestRoute.request();
       if (permittedRequest(request.url(), request.method())) return requestRoute.continue();
       blockedRequests++;
       return requestRoute.abort();
     });
+    result.stage = "browser-init";
     await context.addInitScript(installObservers);
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     page.on("worker", () => { workers++; });
+    result.stage = "cdp-profile";
     const cdp = await context.newCDPSession(page);
     await cdp.send("Network.enable");
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
@@ -203,17 +257,23 @@ async function sample(browser, profile, route, index) {
       uploadThroughput: profile.upKbps * 1000 / 8,
     });
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: profile.cpu });
+    result.stage = "navigation";
     const response = await page.goto(ORIGIN + route, { waitUntil: "load", timeout: 45000 });
     result.http = response?.status() ?? null;
     if (result.http !== 200) throw new Error("Unexpected page response.");
+    result.stage = "heading-visible";
     await page.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" });
     await delay(1500);
+    result.stage = "initial-metrics";
     result.metrics = await captureInitial(page);
     result.metrics.workerCountBefore = workers;
+    result.stage = "interaction";
     await exercise(page, route, result.metrics);
     result.metrics.workerCountAfter = workers;
     result.status = "PASS";
-  } catch {
+    result.stage = "complete";
+  } catch (error) {
+    result.errorKind = failureKind(error);
     result.note = "Sample did not complete; inspect local build and selectors. Raw error withheld.";
   } finally {
     result.blockedRequests = blockedRequests;
@@ -228,27 +288,31 @@ async function run() {
     node: process.version, platform: process.platform, profiles: PROFILES,
     origin: ORIGIN, cache: "fresh context, disabled HTTP cache", settleMs: 1500,
     samplesPerRouteProfile: SAMPLES, fieldData: "unavailable", lighthouse: "not run",
-    samples: [],
+    samples: [], startup: {},
   };
   if (!report.commit) {
     try { report.commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(); } catch { /* optional metadata */ }
   }
   let server, browser;
   try {
-    server = await startServer();
+    server = await startServer(report.startup);
+    report.stage = "browser-launch";
     browser = await chromium.launch();
     report.browserVersion = browser.version();
+    report.stage = "sampling";
     for (const profile of PROFILES) {
       for (const route of ROUTES) {
         for (let index = 1; index <= SAMPLES; index++) {
           const result = await sample(browser, profile, route, index);
           report.samples.push(result);
-          console.log(profile.name, route, index, result.status);
+          console.log(profile.name, route, index, result.status, result.stage, result.errorKind ?? "", result.http ?? "");
         }
       }
     }
-  } catch {
-    report.note = "Lab setup or sampling failed; check build, port 3100 and Chromium installation.";
+  } catch (error) {
+    report.errorKind = failureKind(error);
+    console.error("[perf:lab] Setup or sampling failed", JSON.stringify({ stage: report.stage ?? report.startup.stage, errorKind: report.errorKind, startup: report.startup }));
+    report.note = "Lab setup or sampling failed; inspect stage and safe diagnostics.";
     process.exitCode = 1;
   } finally {
     await browser?.close();

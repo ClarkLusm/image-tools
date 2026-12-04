@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { median, permittedRequest, summarize } from "./performance-baseline.mjs";
+import { failureKind, median, permittedRequest, summarize } from "./performance-baseline.mjs";
 
 describe("performance baseline helpers", () => {
   it("uses the median of finite samples without mutating the input", () => {
@@ -16,6 +16,12 @@ describe("performance baseline helpers", () => {
       expect(permittedRequest(url, "GET")).toBe(false);
     }
     expect(permittedRequest("http://127.0.0.1:3100/", "POST")).toBe(false);
+  });
+  it("classifies safe diagnostics without exposing raw error messages", () => {
+    expect(failureKind({ cause: { code: "ECONNREFUSED" }, message: "private URL" })).toBe("ECONNREFUSED");
+    expect(failureKind({ code: "EADDRINUSE" })).toBe("EADDRINUSE");
+    expect(failureKind({ name: "TimeoutError" })).toBe("timeout");
+    expect(failureKind({ code: "private-secret", message: "private data" })).toBe("unexpected-error");
   });
   it("reports missing measurements explicitly and excludes failed samples", () => {
     const rows = summarize([
