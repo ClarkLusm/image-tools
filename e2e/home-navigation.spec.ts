@@ -131,7 +131,7 @@ test("language picker restores SVG flags, current selection and keyboard dismiss
   await expect(page).toHaveURL(/\/vi\/resize-image$/);
   await expect(header.getByRole("button", { name: "Ngôn ngữ", exact: true }).locator('img[src="/images/vi.svg"]')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 844 });
-  await header.getByRole("button", { name: "Bật/tắt menu điều hướng", exact: true }).click();
+  await header.getByRole("button", { name: "Bật hoặc tắt menu điều hướng", exact: true }).click();
   const mobile = header.getByRole("navigation", { name: "Điều hướng di động" });
   const mobileTrigger = mobile.getByRole("button", { name: "Ngôn ngữ", exact: true });
   await mobileTrigger.click();
