@@ -48,3 +48,5 @@ next-env.d.ts
 
 # local performance lab report
 /performance-report.json
+
+/production-performance-report.json

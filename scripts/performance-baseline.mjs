@@ -7,9 +7,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
 const ORIGIN = "http://localhost:3100";
-const ROUTES = ["/", "/compress-image", "/resize-image", "/crop-image", "/upscale-image"];
-const SAMPLES = 3;
-const PROFILES = [
+export const ROUTES = ["/", "/compress-image", "/resize-image", "/crop-image", "/upscale-image"];
+export const SAMPLES = 3;
+export const PROFILES = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, mobile: false, cpu: 1, latency: 20, downKbps: 20000, upKbps: 10000 },
   { name: "mobile-emulated", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, mobile: true, cpu: 4, latency: 150, downKbps: 1600, upKbps: 750 },
 ];
@@ -156,7 +156,7 @@ async function startServer(startup) {
   } catch (error) { server.kill(); throw error; }
 }
 
-function installObservers() {
+export function installObservers() {
   const state = {
     lcp: null, shifts: [], longTasks: [], supported: [],
     created: 0, revoked: 0, live: new Set(),
@@ -186,7 +186,7 @@ function installObservers() {
   };
 }
 
-async function captureInitial(page) {
+export async function captureInitial(page) {
   return page.evaluate(() => {
     const state = window.__optimgesPerf;
     const nav = performance.getEntriesByType("navigation")[0];
@@ -218,7 +218,7 @@ async function captureInitial(page) {
   });
 }
 
-async function exercise(page, route, metrics) {
+export async function exercise(page, route, metrics) {
   if (route === "/") {
     const directory = page.getByRole("region", { name: "All image tools", exact: true });
     const search = directory.getByRole("searchbox", { name: "Search tools", exact: true });
