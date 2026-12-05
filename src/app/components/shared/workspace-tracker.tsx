@@ -6,10 +6,14 @@ import { Star } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
 import { Button } from "@/app/components/ui/button";
 import { pickText } from "@/lib/localized-text";
-import { readWorkspace, serverWorkspace, subscribeWorkspace, toggleFavorite, toolPath, visitTool } from "@/lib/personal-workspace";
+import { readWorkspace, serverWorkspace, readWorkspaceStorageIssue, serverWorkspaceStorageIssue, subscribeWorkspace, toggleFavorite, toolPath, visitTool } from "@/lib/personal-workspace";
 
 export function useWorkspace() {
   return useSyncExternalStore(subscribeWorkspace, readWorkspace, serverWorkspace);
+}
+
+export function useWorkspaceStorageIssue() {
+  return useSyncExternalStore(subscribeWorkspace, readWorkspaceStorageIssue, serverWorkspaceStorageIssue);
 }
 
 export function WorkspaceTracker() {
