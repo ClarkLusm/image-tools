@@ -6,9 +6,9 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXM
 const image = (name: string) => ({ name, mimeType: "image/png", buffer: PNG });
 
 for (const locale of [
-  { path: "/", title: "Compress Image", picker: "Select images", settings: "Compression Settings", links: "Quick image tools" },
-  { path: "/vi", title: "Nén ảnh", picker: "Chọn ảnh", settings: "Cài đặt nén", links: "Công cụ ảnh nhanh" },
-  { path: "/de", title: "Bilder komprimieren", picker: "Bilder auswählen", settings: "Komprimierungseinstellungen", links: "Schnelle Bildtools" },
+  { path: "/", title: "Compress Image", picker: "Select images", settings: "Compression Settings", links: "Quick image tools", disclosure: "Images are uploaded to the server for processing.", removed: "Choose or drop images to start compression automatically." },
+  { path: "/vi", title: "Nén ảnh", picker: "Chọn ảnh", settings: "Cài đặt nén", links: "Công cụ ảnh nhanh", disclosure: "Ảnh được gửi đến máy chủ để xử lý.", removed: "Chọn hoặc kéo thả ảnh để tự động nén." },
+  { path: "/de", title: "Bilder komprimieren", picker: "Bilder auswählen", settings: "Komprimierungseinstellungen", links: "Schnelle Bildtools", disclosure: "Bilder werden zur Verarbeitung auf den Server hochgeladen.", removed: "Wähle Bilder aus oder ziehe sie hierher, um die Komprimierung automatisch zu starten." },
 ]) {
   test("homepage has immediately usable compact compressor in " + locale.path, async ({ page }) => {
     let apiCalls = 0;
@@ -20,6 +20,9 @@ for (const locale of [
     await expect(region.getByRole("button", { name: locale.picker, exact: true })).toBeEnabled();
     await expect(region.getByRole("heading", { name: locale.settings, exact: true })).toHaveCount(0);
     await expect(region.getByRole("slider")).toHaveCount(0);
+    await expect(region.getByText(locale.removed, { exact: false })).toHaveCount(0);
+    await expect(region.getByText(locale.disclosure, { exact: true })).toHaveCount(1);
+    await expect(region.getByText(locale.disclosure, { exact: true })).toBeVisible();
     const quickLinks = region.getByRole("navigation", { name: locale.links });
     await expect(quickLinks.getByRole("link")).toHaveCount(4);
     const prefix = locale.path === "/" ? "" : locale.path;
