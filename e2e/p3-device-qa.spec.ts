@@ -69,14 +69,14 @@ test("touch navigation preserves tool route and rendered locale across orientati
     await expect(page.getByRole("navigation", { name: "Điều hướng di động", exact: true })).toBeHidden();
     await page.setViewportSize(portrait);
     await withinViewport(page);
-    // Use the localized accessible header control via its existing aria-controls.
-    const mobileToggle = page.locator("header button[aria-controls]:visible").filter({ has: page.locator("svg.lucide-menu") });
+    const mobileToggle = page.getByRole("button", { name: "Bật hoặc tắt menu điều hướng", exact: true });
     await mobileToggle.tap();
     const viNav = page.getByRole("navigation", { name: "Điều hướng di động", exact: true });
     await expect(viNav).toBeVisible();
-    await viNav.getByRole("combobox").selectOption("de");
+    await viNav.getByRole("combobox", { name: "Ngôn ngữ", exact: true }).selectOption("de");
     await expect(page).toHaveURL(/\/de\/resize-image$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    await expect(page.getByRole("navigation", { name: "Mobile Navigation", exact: true })).toBeHidden();
     await withinViewport(page);
     await attach(page, "localized-de-portrait");
   } finally { await context.close(); }
