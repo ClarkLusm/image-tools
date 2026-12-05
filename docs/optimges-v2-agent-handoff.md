@@ -1,13 +1,21 @@
 # Optimges V2 — Agent Handoff & Follow-up Plan
 
-**Last updated:** 2026-12-04  
+**Last updated:** 2026-12-05  
 **Repository:** `ClarkLusm/image-tools`  
-**Baseline:** `main` — `7dcd29141585ad3cb83b7945f2e55421d6ce2130`  
+**Audited baseline:** `main` — `539a55e82d2b05904f22170a41ea6ba2b516ba75` (2026-12-05; recheck main before work)  
 **Product direction:** Modern Minimal Utility SaaS — “Less noise. More utility.”
 
 > This is the handoff plan for the next agents. The planned V2 implementation phases are merged. The work below is post-merge verification, quality hardening and carefully scoped follow-up—not a request to redesign or rewrite the completed phases.
 
 ## 1. Current status
+
+### Current execution queue — supersedes historical next-work recommendations below
+
+- [P3 Final Integration Audit and acceptance register](optimges-p3-final-integration-audit.md) is the current source of truth. All P1/P2 follow-up implementation, initial P4.1–P4.8 and A01–A05 automated follow-ups, and P3.1–P3.6 PRs #35–40 are merged; individual final PR CI passed. Main deployment run 47532097828 passed 164 unit tests, packaged SHA and previous/candidate/final loopback health. Full combined 441-execution browser matrix and 30-sample local lab need this integration PR's CI. No independent public smoke or actual live backend/device/Search Console sign-off.
+- Next: P3-A01 combined CI/evidence; P3-A02 independently run public production smoke and remaining P0 local-tool journey coverage with operator authorization; P3-A03 approved non-production backend acceptance; P3-A04 controlled performance regression analysis and focused optimization; P3-A05 localized SSR language/accessibility follow-up; P3-A06 real device, field CWV, Search Console/manual acceptance. These are audit workstreams, not new product phases. See detailed ordering/dependencies in audit. Do not open P5 or expand P4 scope without owner priority.
+- Current CI runs Chromium, Firefox and WebKit. The earlier baseline and P1–P2 task descriptions below are retained as historical requirements, not the current state or instructions to repeat merged work.
+
+### Historical V2 implementation evidence
 
 ### V2 implementation: merged
 
@@ -29,7 +37,7 @@
 - PR #11 merge commit: `7dcd29141585ad3cb83b7945f2e55421d6ce2130`.
 - [Production deployment run 47225470461](https://github.com/ClarkLusm/image-tools/actions/runs/47225470461) succeeded. Both `build-release` and `deploy` jobs completed, including VPS artifact upload and activation.
 - A successful deployment workflow is not the same as an independent HTTP, browser, backend or user-journey smoke test. Those checks remain in the follow-up plan.
-- Playwright currently defines **Chromium only** in `playwright.config.ts`. Do not describe the current CI as cross-browser coverage.
+- At this original V2 baseline Playwright defined Chromium only; P1 subsequently added Firefox and WebKit.
 
 ## 2. Product and design guardrails
 
@@ -101,7 +109,7 @@ Audit:
 
 ### P1 — Cross-browser and device coverage
 
-**Current gap:** `playwright.config.ts` contains only the Chromium project.
+**Historical gap (resolved in P1):** the original config contained only Chromium. Real-device and manual AT checks remain open.
 
 Tasks:
 1. Run the existing suite in Chromium and identify browser-specific assumptions before changing configuration.
@@ -170,7 +178,7 @@ Audit:
 3. Use one focused branch and one PR per workstream, for example `qa/a11y-audit`, `qa/cross-browser`, `qa/backend-smoke`, `perf/v2-baseline` or `seo/v2-route-audit`.
 4. Never push directly to `main`, merge a PR, dispatch a production workflow or change branch protection/environment secrets unless the repository owner explicitly asks.
 5. **Important:** `.github/workflows/deploy-production.yml` deploys on every push to `main` (and supports manual dispatch). Merging a PR into `main` can therefore deploy to the VPS.
-6. PR CI runs lint, typecheck, i18n check, unit tests, production build and Chromium E2E. The production deployment workflow runs lint, typecheck, i18n, unit tests and build/package; it does **not** run E2E. Require PR CI before merge.
+6. PR CI runs lint, typecheck, i18n, unit, build, packaged health, Chromium/Firefox/WebKit E2E and 30-sample local lab. Production deployment runs lint, typecheck, i18n, unit, build, packaged health, artifact checksums and guarded activation with loopback health/SHA and rollback; it does **not** run E2E. Require PR CI before merge.
 7. Preserve EN/VI/DE copy, existing routes and API/worker contracts. Add translations and tests for every user-visible state.
 8. No new runtime dependency, API contract, worker algorithm, environment secret, route removal or SEO rewrite without a clear reason and explicit approval.
 9. Include in every PR: scope, root cause, files changed, test commands/results, screenshots for visual changes, accessibility notes, migration/rollback risks and known limitations.
@@ -208,4 +216,4 @@ Read the relevant document before changing a completed subsystem:
 
 ---
 
-**Recommended first assignment to the next agent:** complete P0 production smoke verification and return the evidence report. Then ask the owner which P1 workstream to prioritize; do not start another broad redesign.
+**Recommended next assignment:** follow the current P3 Final Integration Audit register above. Verify the latest merged tree and CI first, obtain independent production/backend/manual evidence where authorized, and address measured regression/SSR findings in separately reviewed PRs. Do not start another broad redesign.

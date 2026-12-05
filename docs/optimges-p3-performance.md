@@ -36,3 +36,8 @@ Exact https://optimges.com only; initial/final exact health SHA, 5 routes × 2 p
 
 ## CI and acceptance
 6 new unit tests, no change to existing default lab methodology except exporting helpers. Expected 135 unit/429 E2E independently; combined #36–#38 plus this PR 156 unit/432 E2E. New CI pending. Production run, same-host replication, Lighthouse/field data, peak RAM/device and optimization verification remain open. No new dependencies, secrets, workflows or runtime changes. P3.6 device/Search Console next, P4-A06 remains conditional. Revert QA-only PR; owner merges and main auto-deploys.
+
+
+## Final audit update
+
+Final #37 local lab artifact 15935074874 (run 47526407629, synthetic merge b3126c5de3dd7d446df6db3ef712fd4e2a0cba88, 2026-12-05T13:52:36.841Z): 30/30 PASS, same reported environment/profiles as prior reports. Pre-P4 comparison flags 12 pairs, vs #38 6 pairs. Desktop JS transfer unchanged vs #38 and remains +12–15% vs #21; mobile blocking median home 38→68→98ms; upload 94.609→126.960→159.523ms; resize 496.803→645.386→534.928ms (latest within proposed margin vs #21). This supports investigating common bundle/main-thread work and upload readiness; timing differences across runners are not causal. The guard in production-performance also lacked the exact versioned favicon exception that #37 traces confirmed. Audit PR aligns this exception and HTTP protocol boundary, adds shared regression cases; it does not run the production lab or change runtime code. See [P3 final integration audit](optimges-p3-final-integration-audit.md).

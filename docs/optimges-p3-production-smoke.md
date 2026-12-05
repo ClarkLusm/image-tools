@@ -24,3 +24,8 @@ All three browser engines failed at local resize browser navigation, including r
 - Firefox network trace: two aborted GET image requests to /favicon.ico?favicon.03b30d3e.ico.
 - WebKit network trace: two aborted same-origin blob object URL image GETs in each run; trace timeout at runSmoke line 221 (waiting for source dimensions).
 - Permit only Next's versioned favicon query syntax (hex content hash) on the exact favicon path. Permit only GET of current-origin UUID blob URLs via native route.continue, not route.fetch. Blob reads are browser-local and do not broaden HTTP/backend permissions. Arbitrary queries, cross-origin blobs, other schemes, mutations, backend routes and HTTP redirects remain refused. Add two unit regressions based on exact trace shapes. Add bounded sanitized request categories and resize substep diagnostics to future reports. Preserve all 27 checks, exact file-byte validation, three engines and existing timeouts. No production runtime or API changes. CI on the corrected head required; no production acceptance claim.
+
+
+## Merged result
+
+Final #37 CI 47526407629: 152 unit / 432 E2E all passed, packaged health PASS, local performance report 30/30 PASS. #37 merged; latest audited main 539a55e82d2b05904f22170a41ea6ba2b516ba75 includes all P3 work. These smoke runs used localhost, not optimges.com. Production run remains BLOCKED until operator can perform the approved CLI against exact deployed SHA. See [P3 final integration audit](optimges-p3-final-integration-audit.md).

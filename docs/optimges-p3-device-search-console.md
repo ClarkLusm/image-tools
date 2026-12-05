@@ -46,3 +46,8 @@ Nonzero exit for REVIEW/BLOCKED, never runs in live CI. Keep private evidence ou
 
 ## Acceptance and next steps
 P3.6 implementation only. Five new unit cases, nine browser test executions, no new dependencies, runtime/UI/API/SEO/worker/deploy changes. Full CI pending, actual screenshots not yet inspected. P3.3 remains failing, P3.2/3.4/3.5 not merged, actual P0/P1/P3/A06 acceptance open: independent production smoke, approved backend, field performance and real devices/AT/Google indexing. Reconcile branches and green combined CI before owner merge. No migration, revert focused QA-only PR; main auto-deploys.
+
+
+## Merged result
+
+Final #40 CI 47505476280: 140 unit and 438 E2E all passed. #40 merged. Combined main deploy 47532097828 passed 164 unit and guarded VPS activation. These do not establish real device, assistive technology, Google indexing or field CWV acceptance. Initial server HTML lang for VI/DE remains a follow-up requiring a focused architecture review. Current gates and next steps: [P3 final integration audit](optimges-p3-final-integration-audit.md).
