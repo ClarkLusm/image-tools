@@ -116,15 +116,17 @@ for (const [locale, label, dark] of [
 
 test("header theme toggle follows system and synchronizes footer, tabs and reload", async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  const toggle = page.getByRole("button", { name: "Dark mode", exact: true });
-  const footer = page.getByRole("combobox", { name: "Appearance", exact: true });
+  // Use an explicitly prefixed locale: the Vietnamese tab updates the shared
+  // NEXT_LOCALE cookie, which can redirect an unprefixed English URL on reload.
+  await page.goto("/de");
+  const toggle = page.getByRole("button", { name: "Dunkelmodus", exact: true });
+  const footer = page.getByRole("combobox", { name: "Darstellung", exact: true });
   await expect(footer).toHaveValue("system");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveAttribute("title", "Switch to light mode");
+  await expect(toggle).toHaveAttribute("title", "Zum hellen Modus wechseln");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await expect(toggle).toHaveAttribute("title", "Switch to dark mode");
+  await expect(toggle).toHaveAttribute("title", "Zum dunklen Modus wechseln");
   await toggle.press("Enter");
   await expect(toggle).toBeFocused();
   await expect(footer).toHaveValue("dark");
@@ -140,6 +142,8 @@ test("header theme toggle follows system and synchronizes footer, tabs and reloa
     await expect(footer).toHaveValue("light");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await page.reload();
+    await expect(page).toHaveURL(/\/de\/?$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(footer).toHaveValue("light");
     await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
