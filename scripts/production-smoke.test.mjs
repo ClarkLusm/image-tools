@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { productionOptions, permittedRequest, validHealth, validMetadata, PRODUCTION_ORIGIN } from "./production-smoke.mjs";
+import { productionOptions, permittedRequest, validHealth, validMetadata, PRODUCTION_ORIGIN } from "./production-smoke-runner.mjs";
 const sha = "a".repeat(40);
 describe("production smoke safety", () => {
   it("requires explicit opt-in and exact SHA and fixes production origin", () => {

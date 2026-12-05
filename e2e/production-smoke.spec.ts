@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 // The operator CLI is separate; CI exercises exactly its shared smoke runner
 // on localhost only, never the production origin or real backend.
-import { runSmoke } from "../scripts/production-smoke.mjs";
+import { runSmoke } from "../scripts/production-smoke-runner.mjs";
 
 test("production smoke contract runs against local build only", async ({ browser, baseURL }) => {
   test.setTimeout(180_000);
