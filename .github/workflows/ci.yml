@@ -49,6 +49,13 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Package release for health verification
+        run: bash ./scripts/package-release.sh
+
+      - name: Verify packaged release identity and health
+        timeout-minutes: 2
+        run: node scripts/verify-release-health.mjs
+
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium firefox webkit
 

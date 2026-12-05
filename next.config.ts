@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import createNextIntlPlugin from "next-intl/plugin";
+import { normalizeReleaseSha } from "./src/app/lib/release-health";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -35,10 +36,16 @@ function findEnvProblems() {
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Next inlines this single validated public identifier at build time. Do not
+  // read a runtime env file or the current symlink to identify a running build.
+  env: { OPTIMGES_BUILD_SHA: normalizeReleaseSha(process.env.GITHUB_SHA) ?? "" },
 };
 
 export default function config(phase: string): NextConfig {
   const problems = findEnvProblems();
+  if (phase === PHASE_PRODUCTION_BUILD && process.env.GITHUB_ACTIONS === "true" && !normalizeReleaseSha(process.env.GITHUB_SHA)) {
+    throw new Error("GitHub build requires a valid GITHUB_SHA.");
+  }
 
   if (problems.length > 0) {
     const message = `Invalid environment:\n- ${problems.join("\n- ")}\nSee .env.example.`;
