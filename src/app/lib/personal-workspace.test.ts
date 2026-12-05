@@ -64,3 +64,73 @@ describe("personal workspace privacy and validation", () => {
     expect(w.readPresetSlot(PRESET_SLOTS[1])).toBeNull();
   });
 });
+
+describe("workspace storage failure safeguards", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+  async function setup() {
+    vi.resetModules();
+    const w = await import("./personal-workspace");
+    const original = JSON.stringify({ tracking: true, favorites: ["/resize-image"], recent: ["/crop-image"], history: [{ kind: "local", operation: "crop", status: "completed", at: Date.now() }] });
+    const data = new Map([[w.WORKSPACE_KEY, original], [w.PRESET_SLOTS[0], '[{"kind":"metadata"}]'], ["optimges.theme.v1", "dark"]]);
+    const policy = { read: true, write: true, remove: true };
+    vi.stubGlobal("window", new EventTarget());
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => { if (!policy.read) throw new Error("read denied"); return data.get(key) ?? null; },
+      setItem: (key: string, value: string) => { if (!policy.write) throw new Error("write denied"); data.set(key, value); },
+      removeItem: (key: string) => { if (!policy.remove) throw new Error("remove denied"); data.delete(key); },
+    });
+    return { w, data, policy, original };
+  }
+  it("fails closed and warns if opt-out cannot overwrite or remove persisted data; retry clears it", async () => {
+    const { w, data, policy, original } = await setup();
+    expect(w.readWorkspace().tracking).toBe(true);
+    policy.write = false; policy.remove = false;
+    w.setTracking(false);
+    expect(w.readWorkspace()).toEqual({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] });
+    expect(w.readWorkspaceStorageIssue()).toBe("privacy-removal-failed");
+    expect(data.get(w.WORKSPACE_KEY)).toBe(original);
+    w.visitTool("/crop-image");
+    w.recordOutcome({ kind: "local", operation: "resize", status: "completed" });
+    expect(w.readWorkspace().history).toEqual([]);
+    expect(data.get(w.WORKSPACE_KEY)).toBe(original);
+    policy.write = true;
+    w.clearActivity();
+    expect(w.readWorkspaceStorageIssue()).toBeNull();
+    expect(JSON.parse(data.get(w.WORKSPACE_KEY)!)).toEqual({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] });
+    w.setTracking(true);
+    expect(w.readWorkspace().tracking).toBe(true);
+  });
+  it("falls back to verified removal of only the workspace key", async () => {
+    const { w, data, policy } = await setup();
+    policy.write = false;
+    w.clearActivity();
+    expect(w.readWorkspaceStorageIssue()).toBe("privacy-removed");
+    expect(w.readWorkspace()).toEqual({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] });
+    expect(data.has(w.WORKSPACE_KEY)).toBe(false);
+    expect(data.get(w.PRESET_SLOTS[0])).toBe('[{"kind":"metadata"}]');
+    expect(data.get("optimges.theme.v1")).toBe("dark");
+    vi.resetModules();
+    const fresh = await import("./personal-workspace");
+    expect(fresh.readWorkspace()).toEqual({ tracking: false, favorites: [], recent: [], history: [] });
+  });
+  it("does not enable tracking if an opt-in write is denied", async () => {
+    const { w, data, policy } = await setup();
+    w.setTracking(false);
+    policy.write = false;
+    w.setTracking(true);
+    expect(w.readWorkspace().tracking).toBe(false);
+    expect(w.readWorkspaceStorageIssue()).toBe("session-only");
+    expect(JSON.parse(data.get(w.WORKSPACE_KEY)!).tracking).toBe(false);
+  });
+  it("fails closed when reads become unavailable without losing in-session favorites", async () => {
+    const { w, policy } = await setup();
+    expect(w.readWorkspace().tracking).toBe(true);
+    policy.read = false;
+    expect(w.readWorkspace()).toEqual({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] });
+    expect(w.readWorkspaceStorageIssue()).toBe("session-only");
+    policy.read = true;
+    expect(w.readWorkspace().tracking).toBe(false);
+    w.clearActivity();
+    expect(w.readWorkspaceStorageIssue()).toBeNull();
+  });
+});

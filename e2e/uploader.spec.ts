@@ -5,6 +5,10 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAPoAAAD6AG
 const image = (name: string) => ({ name, mimeType: "image/png", buffer: Buffer.from(PNG, "base64") });
 
 test("native picker opens from the select button and keeps the previous preview after a rejected replacement", async ({ page }) => {
+  // Keep interception enabled for the entire picker sequence. A one-shot
+  // waitForEvent listener alone toggles browser interception between opens.
+  let chooserEvents = 0;
+  page.on("filechooser", () => { chooserEvents++; });
   await page.goto("/resize-image");
   const select = page.getByRole("button", { name: "Select image", exact: true });
   await expect(select).toHaveCount(1);
@@ -34,6 +38,7 @@ test("native picker opens from the select button and keeps the previous preview 
   await expect(page.getByRole("img", { name: "second.png", exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: "first.png", exact: true })).toHaveCount(0);
   await expect(page.getByRole("alert").filter({ hasText: "Unsupported format" })).toHaveCount(0);
+  expect(chooserEvents).toBe(3);
 });
 
 test("pastes a synthetic image into the focused uploader at a mobile viewport and downloads the resized result", async ({ page }) => {
@@ -41,6 +46,7 @@ test("pastes a synthetic image into the focused uploader at a mobile viewport an
   await page.goto("/resize-image");
   const select = page.getByRole("button", { name: "Select image", exact: true });
   await expect(select).toBeVisible();
+  await expect(select).toBeEnabled();
   await select.focus();
   await expect(select).toBeFocused();
   const paste = await select.evaluate((element, png) => {
@@ -102,6 +108,7 @@ test("drag and drop rejects unsupported files and accepts a valid image", async 
   await page.goto("/resize-image");
   const dropzone = page.getByRole("group", { name: "Select image", exact: true });
   await expect(dropzone).toBeVisible();
+  await expect(page.getByRole("button", { name: "Select image", exact: true })).toBeEnabled();
 
   async function drop(name: string, mimeType: string, base64: string) {
     await dropzone.evaluate((element, file) => {
@@ -133,6 +140,10 @@ test.describe("native picker repeated selection", () => {
 
   test("reopens native picker repeatedly after rejection and accepts same-file reselection", async ({ page }) => {
     test.setTimeout(90_000);
+    // Keep the native chooser interception subscribed across all 12 opens.
+    // Still require each actual filechooser event, with zero test retries.
+    let chooserEvents = 0;
+    page.on("filechooser", () => { chooserEvents++; });
     await page.addInitScript(() => {
       const records: Array<Record<string, unknown>> = [];
       Object.defineProperty(window, "__pickerAudit", { value: records });
@@ -190,9 +201,10 @@ test.describe("native picker repeated selection", () => {
       await expect(preview).toBeVisible();
       await expect(input).toHaveValue("");
       await expect(error).toHaveCount(0);
+      expect(chooserEvents).toBe(12);
     } finally {
       const events = await page.evaluate(() => Reflect.get(window, "__pickerAudit") ?? []);
-      await test.info().attach("native-picker-event-diagnostics", { body: JSON.stringify(events, null, 2), contentType: "application/json" });
+      await test.info().attach("native-picker-event-diagnostics", { body: JSON.stringify({ chooserEvents, events }, null, 2), contentType: "application/json" });
     }
   });
 });

@@ -151,7 +151,7 @@ export function UploaderCore({
   }
 
   function onPaste(event: ClipboardEvent<HTMLDivElement>) {
-    if (isProcessing) return;
+    if (pickerDisabled) return;
     const target = event.target;
     if (target instanceof HTMLElement && (target.closest("input,textarea,select") || target.isContentEditable)) return;
     const clipboardFiles = Array.from(event.clipboardData.files);
@@ -187,8 +187,10 @@ export function UploaderCore({
             isDragReject && "border-error bg-error/5",
           )}>
             {/* The visible native button is the sole accessible file-picker control. */}
-            <input ref={nativeInput} type="file" hidden tabIndex={-1} aria-hidden="true"
-              accept={nativeAccept || undefined} multiple={multiple} disabled={pickerDisabled} onChange={onNativeSelection} />
+            {/* Do not expose a server-rendered input before its change handler is ready.
+                The enabled button and mounted input become interactive together. */}
+            {hydrated && <input ref={nativeInput} type="file" hidden tabIndex={-1} aria-hidden="true"
+              accept={nativeAccept || undefined} multiple={multiple} disabled={isProcessing} onChange={onNativeSelection} />}
             {topRightAction && <div className="flex justify-end px-3 pt-3">{topRightAction}</div>}
             {!hasPreview ? (
               <div className="flex flex-col items-center gap-3 px-4 py-8 text-center sm:px-8 sm:py-12">

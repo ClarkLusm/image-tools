@@ -74,26 +74,74 @@ export function normalizeWorkspace(value: unknown, now = Date.now()): Workspace 
   }
   return { tracking, favorites: paths(raw.favorites, Object.keys(TOOL_LABELS).length), recent: tracking ? paths(raw.recent, MAX_RECENT) : [], history };
 }
+export type WorkspaceStorageIssue = "session-only" | "privacy-removal-failed" | "privacy-removed";
 let cached = EMPTY;
 let rawCache: string | null | undefined;
+// A failed write must never resurrect previously saved tracking/history in
+// this tab. Only an explicit successful write leaves session-only mode.
+let sessionOnly = false;
+let storageIssue: WorkspaceStorageIssue | null = null;
+
+function withoutActivity(value: Workspace): Workspace {
+  return { ...value, tracking: false, recent: [], history: [] };
+}
+
 export function readWorkspace(): Workspace {
   if (typeof window === "undefined") return EMPTY;
-  try {
-    const raw = localStorage.getItem(WORKSPACE_KEY);
-    if (raw !== rawCache) {
-      rawCache = raw;
-      try { cached = normalizeWorkspace(raw ? JSON.parse(raw) : null); } catch { cached = EMPTY; }
+  if (!sessionOnly) {
+    try {
+      const raw = localStorage.getItem(WORKSPACE_KEY);
+      if (raw !== rawCache) {
+        rawCache = raw;
+        try { cached = normalizeWorkspace(raw ? JSON.parse(raw) : null); } catch { cached = EMPTY; }
+      }
+    } catch {
+      cached = withoutActivity(cached);
+      sessionOnly = true;
+      storageIssue = "session-only";
     }
-  } catch { /* In-memory fallback only. */ }
+  }
   const now = Date.now();
   if (cached.history.some(entry => entry.at < now - MAX_AGE || entry.at > now)) cached = normalizeWorkspace(cached, now);
   return cached;
 }
 export const serverWorkspace = () => EMPTY;
-function write(next: Workspace) {
-  cached = normalizeWorkspace(next);
-  const raw = JSON.stringify(cached);
-  try { localStorage.setItem(WORKSPACE_KEY, raw); rawCache = raw; } catch { /* Session only. */ }
+export function readWorkspaceStorageIssue(): WorkspaceStorageIssue | null {
+  readWorkspace();
+  return storageIssue;
+}
+export const serverWorkspaceStorageIssue = () => null;
+
+function write(next: Workspace, privacyDeletion = false) {
+  const normalized = normalizeWorkspace(next);
+  // While deletion is unconfirmed, do not re-enable tracking through a
+  // different action. The user can retry clearing and then opt in again.
+  const candidate = storageIssue === "privacy-removal-failed" ? withoutActivity(normalized) : normalized;
+  const raw = JSON.stringify(candidate);
+  try {
+    localStorage.setItem(WORKSPACE_KEY, raw);
+    cached = candidate;
+    rawCache = raw;
+    sessionOnly = false;
+    storageIssue = null;
+  } catch {
+    cached = withoutActivity(candidate);
+    sessionOnly = true;
+    if (privacyDeletion || storageIssue === "privacy-removal-failed") {
+      // Privacy takes priority over persisted favorites when an explicit
+      // deletion cannot be written. Never remove preset or theme keys.
+      try {
+        localStorage.removeItem(WORKSPACE_KEY);
+        if (localStorage.getItem(WORKSPACE_KEY) !== null) throw new Error("Removal not confirmed");
+        rawCache = null;
+        storageIssue = "privacy-removed";
+      } catch {
+        storageIssue = "privacy-removal-failed";
+      }
+    } else if (storageIssue !== "privacy-removed") {
+      storageIssue = "session-only";
+    }
+  }
   window.dispatchEvent(new Event(eventName));
 }
 export function subscribeWorkspace(listener: () => void) {
@@ -109,7 +157,7 @@ export function toggleFavorite(path: ToolPath) {
 }
 export function setTracking(tracking: boolean) {
   const current = readWorkspace();
-  write({ ...current, tracking, recent: tracking ? current.recent : [], history: tracking ? current.history : [] });
+  write({ ...current, tracking, recent: tracking ? current.recent : [], history: tracking ? current.history : [] }, !tracking);
 }
 export function visitTool(path: ToolPath) {
   if (!toolPath(path)) return;
@@ -124,7 +172,7 @@ export function recordOutcome(entry: { kind: "local" | "server"; operation: stri
   write({ ...current, history: [{ kind: entry.kind, operation, status: entry.status, at: Date.now() }, ...current.history] });
 }
 export function clearActivity() {
-  write({ ...readWorkspace(), recent: [], history: [] });
+  write({ ...readWorkspace(), recent: [], history: [] }, true);
 }
 export function clearFavorites() { write({ ...readWorkspace(), favorites: [] }); }
 
