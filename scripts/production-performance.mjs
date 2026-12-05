@@ -3,7 +3,7 @@
 import { chromium } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
-import { PROFILES, ROUTES, SAMPLES, installObservers, captureInitial, exercise, summarize, failureKind } from "./performance-baseline.mjs";
+import { PROFILES, ROUTES, SAMPLES, installObservers, captureInitial, exercise, summarize, median, failureKind } from "./performance-baseline.mjs";
 import { productionOptions, requestDecision, validateHealth } from "./performance-evidence.mjs";
 
 function installExtraObservers() {
@@ -144,7 +144,14 @@ async function main() {
     process.exitCode = 1;
   } finally {
     await browser?.close();
-    report.summary = summarize(report.samples);
+    report.summary = summarize(report.samples).map(group => {
+      const rows = report.samples.filter(row => row.status === "PASS" && row.profile === group.profile && row.route === group.route);
+      for (const key of ["jsEncodedBodyBytes", "jsDecodedBodyBytes", "jsHeapInitialBytes", "jsHeapAfterBytes", "observedEventMaxMs", "observedInteractionCount"]) {
+        const values = rows.map(row => row.metrics[key]).filter(Number.isFinite);
+        group.metrics[key] = { median: median(values), availableSamples: values.length };
+      }
+      return group;
+    });
     await writeFile("production-performance-report.json", JSON.stringify(report, null, 2) + "\n");
     console.log(JSON.stringify({ status: report.status, samples: report.samples.length, report: "production-performance-report.json" }));
   }
