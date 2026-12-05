@@ -37,3 +37,29 @@ export function subscribeTheme(listener: () => void) {
     window.removeEventListener("storage", sync);
   };
 }
+
+
+export type EffectiveTheme = Exclude<ThemePreference, "system">;
+
+export function resolveEffectiveTheme(preference: ThemePreference, prefersDark: boolean): EffectiveTheme {
+  return preference === "system" ? (prefersDark ? "dark" : "light") : preference;
+}
+
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+
+export function readEffectiveTheme(): EffectiveTheme {
+  if (typeof window === "undefined") return "light";
+  return resolveEffectiveTheme(readTheme(), window.matchMedia(DARK_QUERY).matches);
+}
+
+export function serverEffectiveTheme(): EffectiveTheme { return "light"; }
+
+export function subscribeEffectiveTheme(listener: () => void) {
+  const unsubscribe = subscribeTheme(listener);
+  const media = window.matchMedia(DARK_QUERY);
+  media.addEventListener("change", listener);
+  return () => {
+    unsubscribe();
+    media.removeEventListener("change", listener);
+  };
+}
