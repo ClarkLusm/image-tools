@@ -57,7 +57,8 @@ test("desktop navigation disclosure supports keyboard, outside click and locale 
   await expect(convert).toHaveAttribute("aria-expanded", "false");
   await expect(nav.getByRole("link", { name: "Convert to SVG", exact: true })).toBeHidden();
   await expect(page).toHaveURL(/\/compress-image$/);
-  await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("de");
+  await page.getByRole("button", { name: "Language", exact: true }).click();
+  await page.getByRole("button", { name: "Deutsch", exact: true }).click();
   await expect(page).toHaveURL(/\/de\/compress-image$/);
   await expect(page.getByRole("navigation", { name: "Hauptnavigation" })).toBeVisible();
 });
@@ -81,7 +82,8 @@ test("mobile navigation is scrollable, supports Escape and localized route navig
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
-  await nav.getByRole("combobox", { name: "Language", exact: true }).selectOption("vi");
+  await nav.getByRole("button", { name: "Language", exact: true }).click();
+  await nav.getByRole("button", { name: "Tiếng Việt", exact: true }).click();
   await expect(page).toHaveURL(/\/vi\/?$/);
   await expect(page.getByRole("navigation", { name: "Điều hướng di động" })).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -94,4 +96,48 @@ test("homepage tools are present in initial HTML without client search hydration
   for (const path of ["/convert-to-svg", "/convert-to-jpg", "/resize-facebook", "/compress-image-to/100kb", "/remove-background"]) {
     expect(html).toContain(`href="${path}"`);
   }
+});
+
+test("language picker restores SVG flags, current selection and keyboard dismissal in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/de/resize-image");
+  const header = page.locator("header");
+  const trigger = header.getByRole("button", { name: "Sprache", exact: true });
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await expect(trigger.locator('img[src="/images/de.svg"]')).toBeVisible();
+    await trigger.focus();
+    await trigger.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    for (const [code, name] of [["en", "English"], ["vi", "Tiếng Việt"], ["de", "Deutsch"]]) {
+      const option = header.getByRole("button", { name, exact: true });
+      await expect(option.locator('img[src="/images/' + code + '.svg"]')).toBeVisible();
+      await expect(option).toHaveAttribute("aria-pressed", String(code === "de"));
+    }
+    const english = header.getByRole("button", { name: "English", exact: true });
+    await page.keyboard.press("Tab");
+    // Firefox may focus a scrollable disclosure panel before its first button.
+    if (await english.evaluate(el => el.parentElement === document.activeElement)) await page.keyboard.press("Tab");
+    await expect(english).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await trigger.click();
+    await page.mouse.click(8, 100);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  }
+  await trigger.click();
+  await header.getByRole("button", { name: "Tiếng Việt", exact: true }).click();
+  await expect(page).toHaveURL(/\/vi\/resize-image$/);
+  await expect(header.getByRole("button", { name: "Ngôn ngữ", exact: true }).locator('img[src="/images/vi.svg"]')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 844 });
+  await header.getByRole("button", { name: "Bật hoặc tắt menu điều hướng", exact: true }).click();
+  const mobile = header.getByRole("navigation", { name: "Điều hướng di động" });
+  const mobileTrigger = mobile.getByRole("button", { name: "Ngôn ngữ", exact: true });
+  await mobileTrigger.click();
+  await expect(mobile.getByRole("button", { name: "English", exact: true }).locator('img[src="/images/en.svg"]')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await mobileTrigger.press("Escape");
+  await expect(mobileTrigger).toBeFocused();
+  await expect(mobile).toBeVisible();
 });
