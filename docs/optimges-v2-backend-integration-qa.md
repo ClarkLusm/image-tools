@@ -51,3 +51,8 @@ Build frontend against the same approved API and local site URL, start locally. 
 ## Acceptance and rollback
 
 New offline helper tests are part of normal unit CI; live report must be run and inspected on an approved environment before declaring backend QA passed. P0 remains open. No new runtime dependency, API/worker change, UI, SEO, i18n or deployment workflow change. Revert QA-only PR if necessary; no migration. Main merge triggers deployment; owner approval required.
+
+
+## P3.4 update
+
+See [P3.4 real backend acceptance](optimges-p3-backend-integration.md). The same opt-in command now reports explicit PASS/FAIL/BLOCKED, stops further POSTs if a submission or job status is uncertain, verifies terminal SSE/poll agreement and raster signatures, and adds owned-job negative authorization probes and native browser CORS status checks. No approved live service has been identified; actual execution remains blocked.

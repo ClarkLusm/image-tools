@@ -46,7 +46,66 @@ export function compressionItems(job) {
   return (job.output?.temporaryArtifacts ?? []).map((item, index) => ({ index, failed: false, url: item.downloadUrl }));
 }
 
-function check(condition, message) { if (!condition) throw new Error(message); }
+class QaFailure extends Error {}
+class QaBlocked extends Error {}
+function check(condition, message) { if (!condition) throw new QaFailure(message); }
+
+// Stop creating jobs after ambiguous submission or loss of terminal status.
+// A local timeout is not remote cancellation. Never automatically retry POST.
+export function createJobLedger(limit = MAX_JOBS) {
+  let attempted = 0, accepted = 0, terminal = 0, uncertain = false;
+  return {
+    begin() {
+      if (uncertain) throw new QaBlocked("Previous submission or job status is uncertain; inspect service before another POST.");
+      if (attempted >= limit) throw new QaBlocked("QA job budget exhausted.");
+      attempted++;
+      uncertain = true;
+    },
+    rejected() { uncertain = false; },
+    accepted() { accepted++; },
+    terminal() { terminal++; uncertain = false; },
+    snapshot() { return { attempted, accepted, terminalObserved: terminal, uncertain }; },
+  };
+}
+
+export function sseData(frame) {
+  return frame.split(/\r?\n/).filter(line => line.startsWith("data:"))
+    .map(line => line.slice(5).replace(/^ /, "")).join("\n");
+}
+
+export function validateTerminalAgreement(sse, polled) {
+  check(TERMINAL.has(polled.status), "Polling did not observe terminal status.");
+  if (sse) check(sse.id === polled.id && sse.status === polled.status,
+    "SSE and authenticated polling disagree on terminal status.");
+}
+
+export function reportOutcome(results, ledger) {
+  if (ledger.uncertain || results.some(result => result.status === "FAIL")) return "FAIL";
+  if (results.some(result => result.status !== "PASS")) return "BLOCKED";
+  return "PASS";
+}
+
+export function rasterSignature(bytes, mime) {
+  if (mime === "image/png") return bytes.length >= 24 && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  if (mime === "image/jpeg") return bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+  if (mime === "image/webp") return bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+  if (mime === "image/gif") return ["GIF87a", "GIF89a"].includes(bytes.toString("ascii", 0, 6));
+  if (mime === "image/avif") return bytes.length >= 16 && bytes.toString("ascii", 4, 8) === "ftyp" &&
+    (["avif", "avis"].includes(bytes.toString("ascii", 8, 12)) ||
+     (bytes.readUInt32BE(0) >= 16 && bytes.readUInt32BE(0) <= Math.min(bytes.length, 4096) &&
+      /avif|avis/.test(bytes.toString("ascii", 16, bytes.readUInt32BE(0)))));
+  return false;
+}
+
+export function approvedBrowserOrigin(value = "http://localhost:3100") {
+  let url;
+  try { url = new URL(value); } catch { throw new QaFailure("Invalid local browser origin."); }
+  check(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+    url.pathname === "/" && !url.username && !url.password && !url.search && !url.hash,
+    "Browser CORS origin must be loopback HTTP.");
+  return url.origin;
+}
+
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const signal = (ms) => AbortSignal.timeout(ms);
 
@@ -58,23 +117,25 @@ async function request(url, options = {}, ms = 15000) {
 }
 
 async function json(response) {
-  try { return await response.json(); } catch { throw new Error("Invalid or incomplete JSON response."); }
+  try { return JSON.parse((await boundedBytes(response, 1024 * 1024)).toString("utf8")); }
+  catch { throw new QaFailure("Invalid, incomplete or oversized JSON response."); }
 }
 
-function validateJob(job, id) {
+export function validateJob(job, id) {
   check(job && job.id === id, "Unexpected job identity.");
   check(["queued", "running", ...TERMINAL].includes(job.status), "Unknown job status.");
   check(Number.isFinite(job.progress) && job.progress >= 0 && job.progress <= 100, "Invalid progress.");
   return job;
 }
 
-async function readSse(url, id, evidence) {
+export async function readSse(url, id, evidence) {
   // Bounded stream; fast jobs may only expose a terminal event. Never log payloads.
   try {
     const response = await request(url, { headers: { accept: "text/event-stream" } }, 12000);
     evidence.sseHttp = response.status;
     if (!response.ok || !response.body || !response.headers.get("content-type")?.includes("text/event-stream")) {
       await response.body?.cancel();
+      evidence.sseFallback = true;
       return null;
     }
     const reader = response.body.getReader();
@@ -90,7 +151,7 @@ async function readSse(url, id, evidence) {
         while ((boundary = buffer.match(/\r?\n\r?\n/))) {
           const frame = buffer.slice(0, boundary.index);
           buffer = buffer.slice(boundary.index + boundary[0].length);
-          const data = frame.split(/\r?\n/).filter(line => line.startsWith("data:")).map(line => line.slice(5).trimStart()).join("\n");
+          const data = sseData(frame);
           if (!data) continue;
           const job = validateJob(JSON.parse(data), id);
           evidence.sseEvents++;
@@ -98,11 +159,12 @@ async function readSse(url, id, evidence) {
         }
       }
     } finally { await reader.cancel().catch(() => {}); }
-  } catch { evidence.sseFallback = true; }
+  } catch { /* Stream unavailable or invalid; authenticated polling still verifies status. */ }
+  evidence.sseFallback = true;
   return null;
 }
 
-async function boundedBytes(response) {
+export async function boundedBytes(response, limit = MAX_ARTIFACT) {
   check(response.body, "Missing artifact body.");
   const reader = response.body.getReader();
   const chunks = [];
@@ -112,7 +174,7 @@ async function boundedBytes(response) {
       const next = await reader.read();
       if (next.done) break;
       size += next.value.byteLength;
-      check(size <= MAX_ARTIFACT, "Artifact exceeds QA size limit.");
+      check(size <= limit, "Response exceeds QA size limit.");
       chunks.push(Buffer.from(next.value));
     }
   } finally { await reader.cancel().catch(() => {}); }
@@ -140,19 +202,19 @@ async function fixture(page, width, height, noisy = false) {
   return Buffer.from(base64, "base64");
 }
 
-async function run(base) {
+async function run(base, browserOrigin) {
   const browser = await chromium.launch();
-  const page = await browser.newPage();
+  const page = await browser.newPage({ serviceWorkers: "block" });
   // Blank page is used only to generate and decode synthetic raster bytes.
   await page.route("**/*", route => route.abort());
-  let submitted = 0;
+  const ledger = createJobLedger();
+  let ownedArtifact;
   const results = [];
   const headers = { "x-locale": "en" };
   const endpoint = path => new URL(base.pathname + "/image-tools/" + path, base.origin);
 
   async function submit(path, fields, files, evidence, { allowRejection = false } = {}) {
-    check(submitted < MAX_JOBS, "QA job budget exhausted.");
-    submitted++;
+    ledger.begin();
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) form.append(key, String(value));
     for (const { field, bytes, name } of files) form.append(field, new Blob([bytes], { type: "image/png" }), name);
@@ -160,12 +222,14 @@ async function run(base) {
     evidence.submitHttp = response.status;
     if (!response.ok) {
       await response.body?.cancel();
+      if ([400, 401, 403, 404, 413, 415, 422].includes(response.status)) ledger.rejected();
       if (allowRejection && [400, 413, 415, 422].includes(response.status)) return null;
-      throw new Error("Job submission did not succeed.");
+      throw new QaFailure("Job submission did not succeed.");
     }
     const data = await json(response);
     check(typeof data.id === "string" && data.id.length > 0, "Missing job identity.");
     check(typeof data.accessToken === "string" && data.accessToken.length > 0, "Missing job access token.");
+    ledger.accepted();
     return { id: data.id, token: data.accessToken };
   }
 
@@ -177,10 +241,14 @@ async function run(base) {
     evidence.sseEvents = 0;
     evidence.polls = 0;
     const started = Date.now();
-    let state = await readSse(stream, id, evidence);
+    const sseTerminal = await readSse(stream, id, evidence);
+    evidence.sseTerminal = sseTerminal?.status ?? null;
+    let state;
     // Independently verify authenticated status even if SSE reported completion.
     do {
-      const response = await request(statusUrl, { headers: { ...headers, "x-job-token": token } });
+      const remaining = 120000 - (Date.now() - started);
+      check(remaining > 0, "Job did not reach terminal status within QA deadline.");
+      const response = await request(statusUrl, { headers: { ...headers, "x-job-token": token }, cache: "no-store" }, Math.min(remaining, 15000));
       evidence.statusHttp = response.status;
       check(response.ok, "Job status request failed.");
       state = validateJob(await json(response), id);
@@ -191,11 +259,14 @@ async function run(base) {
     evidence.terminal = state?.status;
     evidence.progress = state?.progress;
     check(state && TERMINAL.has(state.status), "Job did not reach terminal status within QA deadline.");
+    ledger.terminal();
+    validateTerminalAgreement(sseTerminal, state);
     return state;
   }
 
   async function artifact(job, path, evidence, svg = false) {
-    const response = await request(artifactUrl(base, path, job.id, job.token), { headers }, 30000);
+    const url = artifactUrl(base, path, job.id, job.token);
+    const response = await request(url, { headers }, 30000);
     check(response.ok, "Artifact request failed.");
     const mime = (response.headers.get("content-type") ?? "").split(";")[0].toLowerCase();
     const bytes = await boundedBytes(response);
@@ -205,20 +276,28 @@ async function run(base) {
       check(mime === "image/svg+xml" && /<svg(?:\s|>)/i.test(bytes.toString("utf8")), "Invalid SVG MIME or markup.");
     } else {
       check(["image/png", "image/jpeg", "image/webp", "image/avif", "image/gif"].includes(mime), "Unexpected raster MIME.");
+      check(rasterSignature(bytes, mime), "Raster bytes do not match reported MIME.");
       const dimensions = await page.evaluate(async ({ data, type }) => {
         const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type }));
         const size = [bitmap.width, bitmap.height]; bitmap.close(); return size;
       }, { data: bytes.toString("base64"), type: mime });
       item.dimensions = dimensions;
     }
+    if (!ownedArtifact && /\/image-tools\/jobs\//.test(url.pathname)) ownedArtifact = { url, job };
     return item;
   }
 
   async function caseRun(name, action) {
     const evidence = {};
     const start = Date.now();
-    try { await action(evidence); results.push({ name, status: "PASS", elapsedMs: Date.now() - start, ...evidence }); }
-    catch { results.push({ name, status: "FAIL", elapsedMs: Date.now() - start, ...evidence, note: "Check sanitized stage evidence and authorized service logs; raw exceptions withheld." }); }
+    try {
+      await action(evidence);
+      const status = evidence.observation?.startsWith("whole-") ? "FAIL" : evidence.terminal === "completed" && !evidence.sseTerminal ? "BLOCKED" : "PASS";
+      results.push({ name, status, elapsedMs: Date.now() - start, ...evidence });
+    } catch (error) {
+      results.push({ name, status: error instanceof QaBlocked ? "BLOCKED" : "FAIL", elapsedMs: Date.now() - start, ...evidence,
+        reason: error instanceof QaFailure || error instanceof QaBlocked ? error.message : "Unexpected test failure; raw exception withheld." });
+    }
   }
 
   const file = (bytes, name = "synthetic.png", field = "files") => ({ bytes, name, field });
@@ -240,10 +319,14 @@ async function run(base) {
       ownedJob = await compress([file(small), file(noise)], { quality: 82 }, e);
       check(e.artifacts[0].dimensions.join("x") === "64x64" && e.artifacts[1].dimensions.join("x") === "512x512", "Unexpected compression dimensions.");
     });
-    await caseRun("recompress at quality 68", e => compress([file(noise)], { quality: 68 }, e));
+    await caseRun("recompress at quality 68", async e => {
+      await compress([file(noise)], { quality: 68 }, e);
+      check(e.artifacts[0].dimensions.join("x") === "512x512", "Unexpected recompress dimensions.");
+    });
     await caseRun("target compression 100 KB (below and above input)", async e => {
       await compress([file(small, "small.png"), file(noise, "noise.png")], { targetSizeKb: 100 }, e);
       e.targetReached = e.artifacts.map(item => item.bytes <= 100 * 1024);
+      check(e.artifacts[0].dimensions.join("x") === "64x64" && e.artifacts[1].dimensions.join("x") === "512x512", "Unexpected target compression dimensions.");
     });
     await caseRun("SVG conversion", async e => {
       const job = await submit("infrastructure/format-conversion", { targetFormat: "svg" }, [file(small, "shape.png", "file")], e);
@@ -280,19 +363,88 @@ async function run(base) {
     });
     await caseRun("valid retry after corrupt input", e => compress([file(small)], { quality: 82 }, e));
     await caseRun("own job status rejects missing token", async e => {
-      check(ownedJob, "No owned job from batch case.");
+      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
       const response = await request(endpoint("jobs/" + encodeURIComponent(ownedJob.id)), { headers });
       e.statusHttp = response.status;
       await response.body?.cancel();
       check([401, 403, 404].includes(response.status), "Unauthenticated job status was not rejected.");
     });
+    await caseRun("own job rejects incorrect status token", async e => {
+      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
+      const invalid = ownedJob.token + "-invalid-smoke";
+      const response = await request(endpoint("jobs/" + encodeURIComponent(ownedJob.id)), { headers: { ...headers, "x-job-token": invalid } });
+      e.statusHttp = response.status;
+      await response.body?.cancel();
+      check([401, 403, 404].includes(response.status), "Incorrect job token was not rejected.");
+    });
+    await caseRun("own job stream rejects missing and incorrect token", async e => {
+      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
+      const url = endpoint("jobs/" + encodeURIComponent(ownedJob.id) + "/stream");
+      e.http = [];
+      for (const token of [null, ownedJob.token + "-invalid-smoke"]) {
+        if (token) url.searchParams.set("token", token);
+        const response = await request(url, { headers: { ...headers, accept: "text/event-stream" } }, 5000);
+        e.http.push(response.status);
+        await response.body?.cancel();
+        check([401, 403, 404].includes(response.status), "Unauthenticated job stream was not rejected.");
+      }
+    });
+    await caseRun("owned artifact rejects missing and incorrect token", async e => {
+      if (!ownedArtifact) throw new QaBlocked("No job-scoped artifact available for authorization check.");
+      const url = new URL(ownedArtifact.url);
+      // Do not strip an unrelated signed URL or probe another user's job.
+      if ([...url.searchParams.keys()].some(key => key !== "token")) throw new QaBlocked("Artifact uses additional signature parameters; manual review required.");
+      url.searchParams.delete("token");
+      e.http = [];
+      for (const token of [null, ownedArtifact.job.token + "-invalid-smoke"]) {
+        if (token) url.searchParams.set("token", token);
+        const response = await request(url, { headers }, 5000);
+        e.http.push(response.status);
+        await response.body?.cancel();
+        check([401, 403, 404].includes(response.status), "Unauthenticated owned artifact was not rejected.");
+      }
+    });
+    await caseRun("browser CORS authenticated status EN VI DE", async e => {
+      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
+      const context = await browser.newContext({ serviceWorkers: "block" });
+      try {
+        const statusUrl = endpoint("jobs/" + encodeURIComponent(ownedJob.id)).href;
+        const documentUrl = browserOrigin + "/__optimges_qa_cors";
+        await context.route("**/*", async route => {
+          const req = route.request();
+          if (req.url() === documentUrl && req.isNavigationRequest() && req.method() === "GET") {
+            await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>QA</title>" });
+          } else if (req.url() === statusUrl && ["GET", "OPTIONS"].includes(req.method())) {
+            // Native browser fetch below enforces CORS and refuses redirects.
+            await route.continue();
+          } else await route.abort();
+        });
+        const corsPage = await context.newPage();
+        await corsPage.goto(documentUrl, { timeout: 10000 });
+        e.locales = [];
+        for (const locale of ["en", "vi", "de"]) {
+          const result = await corsPage.evaluate(async ({ url, token, id, locale }) => {
+            try {
+              const response = await fetch(url, { headers: { "x-locale": locale, "x-job-token": token },
+                cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000) });
+              const data = await response.json();
+              return { http: response.status, correctJob: data?.id === id, terminal: data?.status === "completed" };
+            } catch { return { http: null, correctJob: false, terminal: false }; }
+          }, { url: statusUrl, token: ownedJob.token, id: ownedJob.id, locale });
+          e.locales.push({ locale, http: result.http });
+          check(result.http === 200 && result.correctJob && result.terminal, "Browser CORS authenticated status failed.");
+        }
+      } finally { await context.close(); }
+    });
   } finally { await browser.close(); }
-  const report = { environment: "owner-approved non-production", time: new Date().toISOString(), submitted, results };
+  const state = ledger.snapshot();
+  const report = { environment: "owner-approved non-production", time: new Date().toISOString(),
+    status: reportOutcome(results, state), submitted: state.attempted, ledger: state, results };
   console.log(JSON.stringify(report, null, 2));
-  if (results.some(result => result.status !== "PASS" || result.observation?.startsWith("whole-") || (result.sseEvents === 0 && result.terminal === "completed"))) process.exitCode = 1;
+  if (report.status !== "PASS") process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { await run(approvedBase(process.env)); }
+  try { await run(approvedBase(process.env), approvedBrowserOrigin(process.env.OPTIMGES_QA_BROWSER_ORIGIN)); }
   catch { console.error("Live QA did not complete: verify opt-in, approved URL, browser installation and connectivity. No raw error data emitted."); process.exitCode = 1; }
 }
