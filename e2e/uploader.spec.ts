@@ -164,6 +164,7 @@ test.describe("native picker repeated selection", () => {
       const replace = page.getByRole("button", { name: "Select different image", exact: true });
       const error = page.getByRole("alert").filter({ hasText: "Unsupported format" });
       const preview = page.getByRole("img", { name: "repeat.png", exact: true });
+      await expect(select).toBeEnabled();
       const initial = await Promise.all([page.waitForEvent("filechooser", { timeout: 8000 }), select.press("Space")]);
       await initial[0].setFiles(image("repeat.png"));
       await expect(preview).toBeVisible();
