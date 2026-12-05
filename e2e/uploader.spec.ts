@@ -26,6 +26,7 @@ test("native picker opens from the select button and keeps the previous preview 
   await replacement.setFiles({ name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from("invalid") });
   await expect(page.getByRole("alert").filter({ hasText: "Unsupported format" })).toBeVisible();
   await expect(page.getByRole("img", { name: "first.png", exact: true })).toBeVisible();
+  await expect(page.locator('input[type="file"]')).toHaveValue("");
 
   const nextPromise = page.waitForEvent("filechooser");
   await replace.click();
@@ -123,4 +124,74 @@ test("drag and drop rejects unsupported files and accepts a valid image", async 
   await expect(page.getByRole("img", { name: "dropped.png", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Resize Image", exact: true })).toBeEnabled();
   await expect(error).toHaveCount(0);
+});
+
+
+test.describe("native picker repeated selection", () => {
+  // A stress failure must remain visible, not be hidden by the suite retry.
+  test.describe.configure({ retries: 0 });
+
+  test("reopens native picker repeatedly after rejection and accepts same-file reselection", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() => {
+      const records: Array<Record<string, unknown>> = [];
+      Object.defineProperty(window, "__pickerAudit", { value: records });
+      for (const type of ["click", "change", "cancel"]) {
+        document.addEventListener(type, event => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const input = target instanceof HTMLInputElement && target.type === "file" ? target : null;
+          const button = target.closest("button");
+          if (!input && !button) return;
+          records.push({
+            type: event.type,
+            target: input ? "file-input" : "button",
+            trusted: event.isTrusted,
+            disabled: input?.disabled ?? (button instanceof HTMLButtonElement ? button.disabled : false),
+            fileCount: input?.files?.length ?? null,
+            detail: event instanceof MouseEvent ? event.detail : null,
+            userActivation: navigator.userActivation?.isActive ?? null,
+            at: Math.round(performance.now()),
+          });
+          if (records.length > 100) records.shift();
+        }, true);
+      }
+    });
+    try {
+      await page.goto("/resize-image");
+      const input = page.locator('input[type="file"]');
+      const select = page.getByRole("button", { name: "Select image", exact: true });
+      const replace = page.getByRole("button", { name: "Select different image", exact: true });
+      const error = page.getByRole("alert").filter({ hasText: "Unsupported format" });
+      const preview = page.getByRole("img", { name: "repeat.png", exact: true });
+      const initial = await Promise.all([page.waitForEvent("filechooser", { timeout: 8000 }), select.press("Space")]);
+      await initial[0].setFiles(image("repeat.png"));
+      await expect(preview).toBeVisible();
+      await expect(page.getByRole("button", { name: "Resize Image", exact: true })).toBeEnabled();
+      await expect(input).toHaveValue("");
+      for (let i = 0; i < 5; i++) {
+        const invalid = await Promise.all([page.waitForEvent("filechooser", { timeout: 8000 }), replace.click()]);
+        await invalid[0].setFiles({ name: "rejected.txt", mimeType: "text/plain", buffer: Buffer.from("invalid") });
+        await expect(error).toBeVisible();
+        await expect(preview).toBeVisible();
+        await expect(input).toHaveValue("");
+        // Actual native picker event every time, including the same filename.
+        const valid = await Promise.all([page.waitForEvent("filechooser", { timeout: 8000 }), i % 2 === 0 ? replace.press("Enter") : replace.click()]);
+        await valid[0].setFiles(image("repeat.png"));
+        await expect(error).toHaveCount(0);
+        await expect(preview).toBeVisible();
+        await expect(input).toHaveValue("");
+        await expect(page.getByRole("button", { name: "Resize Image", exact: true })).toBeEnabled();
+      }
+      // Simulated empty selection, not a manual OS dialog cancellation.
+      const empty = await Promise.all([page.waitForEvent("filechooser", { timeout: 8000 }), replace.click()]);
+      await empty[0].setFiles([]);
+      await expect(preview).toBeVisible();
+      await expect(input).toHaveValue("");
+      await expect(error).toHaveCount(0);
+    } finally {
+      const events = await page.evaluate(() => Reflect.get(window, "__pickerAudit") ?? []);
+      await test.info().attach("native-picker-event-diagnostics", { body: JSON.stringify(events, null, 2), contentType: "application/json" });
+    }
+  });
 });
