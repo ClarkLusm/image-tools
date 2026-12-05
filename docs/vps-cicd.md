@@ -216,3 +216,18 @@ curl --fail --silent --show-error --max-time 10 https://optimges.com/api/health
 Expected JSON: `{"service":"optimges-web","status":"ok","releaseSha":"<40-character build commit SHA>"}`. Compare exactly to the GitHub deployment commit, not branch name or the PM2 process environment. Local builds without a valid GitHub SHA return null. Response is no-store/noindex; HEAD is supported. This reports frontend liveness only; no backend probe, credentials, filesystem paths or private config. CI and the production build job unpack the actual archive into a temporary directory, start its standalone server on loopback, compare the built SHA to checkout, and test GET/HEAD; no new VPS env or secrets required. Deliberately conflicting runtime SHA must not change the build identity.
 
 A healthy response alone does not verify routing, backend processing, production performance or rollback. P3.2 will separately handle activation/health failure/rollback. Do not claim live success from package verification alone. See [P3.1 release health](optimges-p3-release-health.md).
+
+
+## P3.2 — Verified activation and rollback
+
+The earlier /tmp search and direct symlink activation description is superseded for P3.2 and later. See [deployment safety](optimges-p3-deploy-safety.md). Existing production must have a healthy P3.1-or-newer release before this automatic upgrade can run. Before merging P3.2, verify (read-only):
+
+```bash
+readlink -f /var/www/image-tools/current
+pm2 status image-tools
+curl --fail --silent --show-error --max-time 10 http://127.0.0.1:3001/api/health
+```
+
+Use actual configured port and compare full SHA to current release ID. Confirm GNU coreutils, flock, Node 22 and PM2. KEEP_RELEASES must be at least 2. No new environment secrets needed. New releases use run_number-run_attempt-sha; prior run_number-sha remains accepted. Do not invoke this upgrade script for a fresh install or unhealthy baseline. Initial install/recovery requires separately authorized manual activation, a verified artifact and post-start health check.
+
+If activation fails, CI remains red even when rollback is verified. Inspect "ROLLBACK VERIFIED" or "CRITICAL: ROLLBACK NOT VERIFIED" in deploy logs, confirm current/PM2/health independently, and do not retry blindly. A failed candidate is retained. Rerun uses a new attempt ID and stage. On interruption or host failure, inspect state manually; traps cannot cover SIGKILL or power loss. Do not bypass flock for manual concurrent deploy. The old manual rollback instructions above require coordination with the same lock and verification of target health before reporting recovery.
