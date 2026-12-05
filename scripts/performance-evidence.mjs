@@ -18,9 +18,12 @@ export function requestDecision(value, method, headers = {}, origin = PROD_ORIGI
   if (method !== "GET" && method !== "HEAD") return "mutation";
   try {
     const url = new URL(value);
-    if (url.origin !== origin || url.username || url.password || url.hash) return "external";
+    if (!["http:", "https:"].includes(url.protocol) || url.origin !== origin || url.username || url.password || url.hash) return "external";
     const lower = Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]));
     if (method === "GET" && (url.searchParams.has("_rsc") || lower["next-router-prefetch"] === "1" || lower.purpose === "prefetch")) return "prefetch";
+    // Match the exact Next metadata favicon cache-buster confirmed in #37's
+    // Firefox trace. This is an asset exception, not a general query allowlist.
+    if (url.pathname === "/favicon.ico" && /^\?favicon\.[0-9a-f]{8,64}\.ico$/.test(url.search)) return "allow";
     if (ROUTES.includes(url.pathname) && !url.search) return "allow";
     if (url.pathname.startsWith("/_next/static/") && !url.pathname.includes("..")) return "allow";
     if (url.pathname === "/_next/image") {
