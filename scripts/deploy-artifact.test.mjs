@@ -41,6 +41,7 @@ async function harness(mode, callback) {
     // real tar, flock, mv, filesystem, trap and cleanup commands.
     await writeFile(join(bin, "pm2"), [
       "#!/usr/bin/env bash", "set -euo pipefail",
+      'if [[ -e /proc/$/fd/9 ]]; then echo "Unexpected inherited deployment lock" >&2; exit 12; fi',
       'echo "$1" >> "$TRACE"',
       'case "$1" in',
       'startOrReload)',
@@ -62,6 +63,7 @@ async function harness(mode, callback) {
       'esac',
     ].join("\n").replaceAll("__DOLLAR__", "$"), { mode: 0o755 });
     server = createServer(async (req, res) => {
+      if (req.method !== "GET" || req.url !== "/api/health") { res.writeHead(404); res.end(); return; }
       const sha = (await readFile(state, "utf8")).trim();
       const status = sha === "unhealthy" ? 503 : 200;
       res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });

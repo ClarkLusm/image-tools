@@ -54,7 +54,7 @@ export NODE_ENV=production HOSTNAME=0.0.0.0
 # Only loopback HTTP, exact schema and SHA. No redirects, response-body logging,
 # backend jobs or proxy-based checks. Node 22 is already required on VPS.
 probe() {
-  timeout 5s node -e '
+  timeout --kill-after=2s 5s node -e '
     (async () => {
       const [port, sha] = process.argv.slice(1);
       const r = await fetch("http://127.0.0.1:" + port + "/api/health", {
@@ -66,7 +66,7 @@ probe() {
       if (!b || b.service !== "optimges-web" || b.status !== "ok" || b.releaseSha !== sha ||
           Object.keys(b).sort().join(",") !== "releaseSha,service,status") process.exit(1);
     })().catch(() => process.exit(1));
-  ' "$PORT" "$1" >/dev/null 2>&1
+  ' "$PORT" "$1" 9>&- >/dev/null 2>&1
 }
 wait_health() {
   local sha="$1" phase="$2" attempt
@@ -102,9 +102,10 @@ switch_current() {
 reload_release() {
   local release="$1"
   # Use the explicit config from the intended release, not a stale cwd.
-  (cd "$release" && timeout 45s pm2 startOrReload "$release/ecosystem.config.cjs" --update-env)
+  # A new PM2 daemon must not inherit and hold our deploy lock forever.
+  (cd "$release" && timeout --kill-after=5s 45s pm2 startOrReload "$release/ecosystem.config.cjs" --update-env 9>&-)
 }
-save_pm2() { timeout 30s pm2 save; }
+save_pm2() { timeout --kill-after=5s 30s pm2 save 9>&-; }
 
 finish() {
   local status=$?
@@ -170,5 +171,5 @@ while IFS= read -r name; do
     rm -rf -- "$path" || echo "WARNING: Release cleanup failed for $name" >&2
   fi
 done < <(find "$RELEASES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -Vr)
-timeout 10s pm2 status "$PM2_APP_NAME" || echo "WARNING: PM2 status display failed" >&2
+timeout --kill-after=2s 10s pm2 status "$PM2_APP_NAME" 9>&- || echo "WARNING: PM2 status display failed" >&2
 echo "==> Release $RELEASE_ID is live (health and SHA verified)"
