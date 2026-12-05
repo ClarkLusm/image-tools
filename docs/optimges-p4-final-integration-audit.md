@@ -61,3 +61,17 @@ Existing independent suites imply 393 E2E executions on the combined tree (131 p
 - [ ] Independent live production health/functional verification and P3 release gates.
 
 Audit-only rollback: revert this PR; no runtime code/migration changes. Merging even documentation/test changes triggers existing main auto-deploy; owner decides when to merge. Update this report with verified results rather than marking all gates complete prematurely.
+
+
+## 6. Evidence update — 2026-12-05, integrated main d87425f5f3cba8edb0fc5668d759de788d6837b9
+
+- #30–33 merged. #30 combined integration 47388082181 passed (one Firefox retry). #31 privacy fallback 47455432894 clean 122 unit / 399 E2E. #32 final CI 47458939590 job 145479372669: 122 unit / 405 E2E, all passed. #33 CI 47457270134 job 145473784770: 127 unit / 408 E2E, all passed. Each tested its own PR tree; these are not yet proof of all four fixes on final combined tree.
+- Main deploy 47467259295: build-release/deploy succeeded, 127 unit passed, release 58-d87425f5f3cba8edb0fc5668d759de788d6837b9 reported live. Deployment log only, not independent production verification.
+- A01: combined original P4 regression executed successfully. New combined PR CI needed on the latest fixes; raw performance comparison remains open.
+- A02: storage denial/fallback mitigated and automated tests passed. Durable deletion still cannot be guaranteed if storage rejects write and remove; manual shared-device/denied-storage QA remains.
+- A03: native-picker mitigation and repeated-picker regression passed #32; prior failure traces investigated in #32. Manual Firefox OS dialog/cancel still not verified; exact root cause not proven.
+- A04: shared bounded decoder, late bitmap disposal and synthetic memory/queue stress passed #33; not a measurement of peak RAM or real low-memory device behavior.
+- A05: source review identifies focus loss when closing the batch inspector (focused element removed), and when clearing queue records (focused button disabled). Focus restoration changes and targeted browser reflow/keyboard regressions in P4.QA.5. Native preview dialog trigger gets aria-haspopup. No new dependency. See docs/optimges-p4-accessibility-reflow.md. CI pending; no actual visual/device/screen-reader sign-off.
+- A06: independent production verification/P3 remains open.
+
+Overall acceptance remains conditional. Do not use deploy success as proof of live processing or completed accessibility audit.
