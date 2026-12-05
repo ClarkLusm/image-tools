@@ -10,3 +10,7 @@ Batch inspector close restores focus to originating row control, or filter when 
 
 ## Acceptance
 A05 conditional pending clean CI and manual visual/a11y review. P0/P1/P3 and A06 independent production/rollback/backend gate remain open. Revert focused PR; no migration. Owner merge after green CI. Main auto-deploys.
+
+## CI correction — run 47467630720
+
+Job 145508266740 stopped at ESLint: 20 `react-hooks/refs` errors in batch-manager.tsx. Returning a DOM ref as part of the manager object caused render-time ref analysis to propagate to the manager's other properties. Replace exported DOM refs with manager-scoped React useId strings for the filter and row controls. Resolve elements in closeInspector's event handler only; retain row/filter focus behavior and existing E2E assertions. No ESLint suppression, retry escalation or test removal. CI on the new head pending; typecheck/build/E2E were skipped in the failed run.

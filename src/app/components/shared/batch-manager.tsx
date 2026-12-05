@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useLocale } from "next-intl";
 import { Eye } from "lucide-react";
 import { Button, IconButton } from "@/app/components/ui/button";
@@ -21,8 +21,10 @@ export function useBatchManager<T extends ManagedImage>(entries: readonly T[]) {
   const [sort, setSort] = useState<BatchSort>("upload");
   const [ids, setIds] = useState<Set<BatchId>>(() => new Set());
   const [inspectedId, setInspectedId] = useState<BatchId | null>(null);
-  const inspectorTrigger = useRef<HTMLButtonElement | null>(null);
-  const filterControl = useRef<HTMLSelectElement | null>(null);
+  // Keep render data free of DOM refs. Each manager gets its own stable IDs.
+  const controlId = useId();
+  const filterControlId = controlId + "-filter";
+  const inspectControlId = (id: BatchId) => controlId + "-inspect-" + typeof id + "-" + encodeURIComponent(String(id));
   const visible = batchView(entries, filter, sort, locale);
   const selected = selectedEntries(entries, ids);
   const selectedIds = new Set(selected.map(entry => entry.id));
@@ -43,19 +45,15 @@ export function useBatchManager<T extends ManagedImage>(entries: readonly T[]) {
     }),
     toggleVisible: () => setIds(current => toggleVisibleSelection(new Set(selectedEntries(entries, current).map(entry => entry.id)), visible)),
     clearSelection: () => setIds(new Set()),
-    filterControl,
-    inspect: (id: BatchId, trigger: HTMLButtonElement) => {
-      inspectorTrigger.current = trigger;
-      setInspectedId(current => current === id ? null : id);
-    },
+    filterControlId, inspectControlId,
+    inspect: (id: BatchId) => setInspectedId(current => current === id ? null : id),
     closeInspector: () => {
-      const trigger = inspectorTrigger.current;
+      // Resolve DOM elements only in this event handler, not during rendering.
+      const trigger = inspectedId === null ? null : document.getElementById(inspectControlId(inspectedId));
       setInspectedId(null);
-      // Filtering may have unmounted the original row. Return to the filter
-      // instead of moving keyboard focus to the document body.
-      if (trigger?.isConnected && !trigger.disabled) trigger.focus();
-      else filterControl.current?.focus();
-      inspectorTrigger.current = null;
+      // The originating row may have been filtered out or removed.
+      if (trigger instanceof HTMLButtonElement && !trigger.disabled) trigger.focus();
+      else document.getElementById(filterControlId)?.focus();
     },
     forget,
     reset: () => { setIds(new Set()); setInspectedId(null); setFilter("all"); setSort("upload"); },
@@ -76,7 +74,7 @@ export function BatchManagerPanel({ manager, total, disabled, actions }: {
       <h2 id={id} className="text-base font-semibold">{pickText(locale, { en: "Manage images", vi: "Quản lý ảnh", de: "Bilder verwalten" })}</h2>
       <div className="grid min-w-0 gap-2 sm:grid-cols-2">
         <label className="min-w-0 space-y-1 text-sm font-medium">{pickText(locale, { en: "Filter status", vi: "Lọc trạng thái", de: "Status filtern" })}
-          <Select ref={manager.filterControl} value={manager.filter} onChange={event => manager.setFilter(event.target.value as BatchFilter)}>
+          <Select id={manager.filterControlId} value={manager.filter} onChange={event => manager.setFilter(event.target.value as BatchFilter)}>
             {filters.map(filter => <option key={filter} value={filter}>{filter === "all" ? pickText(locale, { en: "All statuses", vi: "Tất cả trạng thái", de: "Alle Status" }) : batchStatusLabel(locale, filter)}</option>)}
           </Select>
         </label>
@@ -122,8 +120,8 @@ export function BatchRowControls({ entry, manager, disabled }: { entry: ManagedI
         aria-label={pickText(locale, { en: "Select " + name, vi: "Chọn " + name, de: name + " auswählen" })}
         disabled={disabled} checked={manager.selectedIds.has(entry.id)} onChange={() => manager.toggle(entry.id)} />
     </label>
-    <IconButton aria-label={pickText(locale, { en: "Inspect " + name, vi: "Xem chi tiết " + name, de: name + " prüfen" })}
-      aria-expanded={manager.inspected?.id === entry.id} onClick={event => manager.inspect(entry.id, event.currentTarget)}>
+    <IconButton id={manager.inspectControlId(entry.id)} aria-label={pickText(locale, { en: "Inspect " + name, vi: "Xem chi tiết " + name, de: name + " prüfen" })}
+      aria-expanded={manager.inspected?.id === entry.id} onClick={() => manager.inspect(entry.id)}>
       <Eye aria-hidden="true" className="size-4" />
     </IconButton>
   </div>;
