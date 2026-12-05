@@ -103,9 +103,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             {pickText(locale, { en: "Reduce image file sizes for free, right from the homepage.", vi: "Giảm dung lượng ảnh miễn phí ngay trên trang chủ.", de: "Bilddateien kostenlos direkt auf der Startseite verkleinern." })}
           </p>
         </div>
-        <p className="text-center text-sm text-body">
-          {pickText(locale, { en: "Choose or drop images to start compression automatically. Images are uploaded to the server for processing.", vi: "Chọn hoặc kéo thả ảnh để tự động nén. Ảnh được gửi đến máy chủ để xử lý.", de: "Wähle Bilder aus oder ziehe sie hierher, um die Komprimierung automatisch zu starten. Bilder werden zur Verarbeitung auf den Server hochgeladen." })}
-        </p>
         <CompressImageClient compact />
         <nav aria-label={pickText(locale, { en: "Quick image tools", vi: "Công cụ ảnh nhanh", de: "Schnelle Bildtools" })} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {quickTools.map(({ path, icon: Icon, label }) => (
