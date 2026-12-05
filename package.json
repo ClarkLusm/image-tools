@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:backend:live": "node scripts/backend-smoke.mjs",
+    "test:production:smoke": "node scripts/production-smoke.mjs",
     "perf:lab": "node scripts/performance-baseline.mjs",
     "typecheck": "tsc --noEmit",
     "i18n:check": "node scripts/check-i18n.mjs",
