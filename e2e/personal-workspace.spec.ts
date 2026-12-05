@@ -92,3 +92,55 @@ for (const [locale, heading, favorite, privacy] of [
     await test.info().attach("workspace-" + locale, { body: await page.screenshot(), contentType: "image/png" });
   });
 }
+
+test("workspace warns on blocked privacy deletion and recovers after retry", async ({ page }) => {
+  await page.addInitScript(k => {
+    const original = Storage.prototype.setItem;
+    const remove = Storage.prototype.removeItem;
+    original.call(localStorage, k, JSON.stringify({ tracking: true, favorites: ["/resize-image"], recent: ["/crop-image"], history: [{ kind: "local", operation: "crop", status: "completed", at: Date.now() }] }));
+    let blocked = true;
+    window.addEventListener("audit-allow-storage", () => { blocked = false; });
+    Storage.prototype.setItem = function(key, value) { if (blocked && key === k) throw new DOMException("Write denied", "QuotaExceededError"); return original.call(this, key, value); };
+    Storage.prototype.removeItem = function(key) { if (blocked && key === k) throw new DOMException("Remove denied", "SecurityError"); return remove.call(this, key); };
+  }, key);
+  await page.goto("/workspace");
+  const remember = page.getByRole("checkbox", { name: "Remember recent tools and processing activity" });
+  await expect(remember).toBeChecked();
+  await remember.uncheck();
+  await expect(remember).not.toBeChecked();
+  await expect(remember).toBeDisabled();
+  await expect(page.getByRole("alert").filter({ hasText: "Saved activity could not be deleted." })).toBeVisible();
+  await expect(page.getByText("No activity saved.", { exact: true })).toBeVisible();
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).tracking, key)).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("audit-allow-storage")));
+  await page.getByRole("button", { name: "Retry clearing saved activity", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Saved activity could not be deleted." })).toHaveCount(0);
+  await expect(remember).toBeEnabled();
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!), key)).toEqual({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] });
+  await expect(page.getByRole("region", { name: "Favorite tools" }).getByRole("link", { name: "Resize Image", exact: true })).toBeVisible();
+});
+
+test("workspace removes saved activity via fallback without touching theme or preset", async ({ page }) => {
+  // Seed once, then block only workspace writes so a reload cannot reseed it.
+  await page.goto("/workspace");
+  await page.evaluate(k => {
+    localStorage.setItem(k, JSON.stringify({ tracking: true, favorites: ["/resize-image"], recent: ["/crop-image"], history: [] }));
+    localStorage.setItem("optimges.workflow.v1", '[{"kind":"metadata"}]');
+    localStorage.setItem("optimges.theme.v1", "dark");
+  }, key);
+  await page.addInitScript(k => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) { if (key === k) throw new DOMException("Write denied", "QuotaExceededError"); return original.call(this, key, value); };
+  }, key);
+  await page.reload();
+  const remember = page.getByRole("checkbox", { name: "Remember recent tools and processing activity" });
+  await expect(remember).toBeChecked();
+  await remember.uncheck();
+  await expect(page.getByText("Saved activity was removed using a storage fallback.", { exact: false })).toBeVisible();
+  expect(await page.evaluate(k => localStorage.getItem(k), key)).toBeNull();
+  await expect(page.getByRole("region", { name: "Favorite tools" }).getByRole("link", { name: "Resize Image", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(remember).not.toBeChecked();
+  await expect(page.getByText("No recent tools saved.", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => [localStorage.getItem("optimges.theme.v1"), localStorage.getItem("optimges.workflow.v1")])).toEqual(["dark", '[{"kind":"metadata"}]']);
+});

@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Button, buttonVariants } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
-import { useWorkspace } from "@/app/components/shared/workspace-tracker";
+import { useWorkspace, useWorkspaceStorageIssue } from "@/app/components/shared/workspace-tracker";
 import { pickText } from "@/lib/localized-text";
 import { clearActivity, clearFavorites, deletePresetSlot, PRESET_SLOTS, readPresetSlot, setTracking, toggleFavorite, TOOL_LABELS, type ToolPath } from "@/lib/personal-workspace";
 import type { WorkflowStep } from "@/lib/image-workflow";
@@ -15,6 +15,7 @@ export default function PersonalWorkspaceClient() {
   const locale = useLocale();
   const tr = (en: string, vi: string, de: string) => pickText(locale, { en, vi, de });
   const workspace = useWorkspace();
+  const storageIssue = useWorkspaceStorageIssue();
   const [presets, setPresets] = useState<(WorkflowStep[] | null)[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -49,10 +50,14 @@ export default function PersonalWorkspaceClient() {
       <h2 className="text-lg font-semibold">{tr("Privacy controls", "Quyền riêng tư", "Datenschutzeinstellungen")}</h2>
       <p className="text-sm text-body">{tr("Favorites and saved presets stay in this browser. Optional activity history is off by default. No images, file names, job IDs, tokens or download links are saved here.", "Công cụ yêu thích và preset được lưu trong trình duyệt này. Lịch sử mặc định tắt. Không lưu ảnh, tên tệp, ID job, token hoặc liên kết tải xuống.", "Favoriten und Voreinstellungen bleiben in diesem Browser. Der optionale Verlauf ist standardmäßig aus. Keine Bilder, Dateinamen, Job-IDs, Tokens oder Downloadlinks werden hier gespeichert.")}</p>
       <label className="flex items-center gap-3 text-sm font-medium">
-        <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={workspace.tracking} onChange={event => setTracking(event.target.checked)} />
+        <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={workspace.tracking} disabled={storageIssue === "privacy-removal-failed"} onChange={event => setTracking(event.target.checked)} />
         {tr("Remember recent tools and processing activity", "Ghi nhớ công cụ gần đây và hoạt động xử lý", "Letzte Werkzeuge und Verarbeitung speichern")}
       </label>
-      <p className="text-xs text-muted-foreground">{tr("Turning this off clears recent tools and activity history. Browser storage can be unavailable or cleared; data is not synced to an account.", "Tắt tùy chọn sẽ xóa công cụ gần đây và lịch sử hoạt động. Bộ nhớ trình duyệt có thể bị chặn hoặc xóa; không đồng bộ tài khoản.", "Deaktivieren löscht letzte Werkzeuge und Verlauf. Browserspeicher kann fehlen oder gelöscht werden; keine Kontosynchronisierung.")}</p>
+      <p className="text-xs text-muted-foreground">{tr("Turning this off attempts to clear saved activity. If the browser blocks deletion, a warning appears. Data is not synced to an account.", "Tắt tùy chọn sẽ yêu cầu xóa hoạt động đã lưu. Nếu trình duyệt chặn xóa, cảnh báo sẽ xuất hiện. Không đồng bộ tài khoản.", "Beim Deaktivieren wird versucht, gespeicherte Aktivitäten zu löschen. Bei blockierter Löschung erscheint eine Warnung. Keine Kontosynchronisierung.")}</p>
+      {storageIssue === "privacy-removal-failed" && <ToolFeedback tone="error">{tr("Saved activity could not be deleted. Tracking is off in this tab, but old activity may return after reload. Retry deletion or clear this site's data in your browser.", "Không thể xóa hoạt động đã lưu. Đã tắt ghi nhớ trong tab này, nhưng dữ liệu cũ có thể trở lại sau khi tải lại. Hãy thử xóa lại hoặc xóa dữ liệu trang web trong trình duyệt.", "Gespeicherte Aktivitäten konnten nicht gelöscht werden. Die Aufzeichnung ist in diesem Tab aus, alte Aktivitäten können nach Neuladen zurückkehren. Erneut löschen oder Websitedaten im Browser löschen.")}</ToolFeedback>}
+      {storageIssue === "privacy-removed" && <p role="status" className="text-sm text-body">{tr("Saved activity was removed using a storage fallback. Favorites are now session-only; saved workflow presets and appearance are unchanged.", "Đã xóa hoạt động bằng phương án dự phòng. Yêu thích hiện chỉ giữ trong phiên; preset quy trình và giao diện không đổi.", "Gespeicherte Aktivitäten wurden über eine Speicher-Ausweichlösung entfernt. Favoriten gelten nur für diese Sitzung; Workflow-Voreinstellungen und Darstellung bleiben unverändert.")}</p>}
+      {storageIssue === "session-only" && <ToolFeedback tone="error">{tr("Browser storage is unavailable. Tracking is off in this tab. Saved data may still exist; changes may not survive reload.", "Không thể sử dụng bộ nhớ trình duyệt. Đã tắt ghi nhớ trong tab này. Dữ liệu đã lưu có thể vẫn còn; thay đổi có thể mất sau khi tải lại.", "Browserspeicher ist nicht verfügbar. Die Aufzeichnung ist in diesem Tab aus. Gespeicherte Daten können noch vorhanden sein; Änderungen können nach Neuladen verloren gehen.")}</ToolFeedback>}
+      {storageIssue === "privacy-removal-failed" || storageIssue === "session-only" ? <Button variant="secondary" size="compact" onClick={clearActivity}>{tr("Retry clearing saved activity", "Thử xóa hoạt động đã lưu", "Gespeicherte Aktivitäten erneut löschen")}</Button> : null}
       <Button variant="secondary" size="compact" disabled={!workspace.recent.length && !workspace.history.length} onClick={clearActivity}>{tr("Clear activity", "Xóa hoạt động", "Aktivitäten löschen")}</Button>
     </Card>
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
