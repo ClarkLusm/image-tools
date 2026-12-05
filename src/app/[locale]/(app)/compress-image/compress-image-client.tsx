@@ -78,7 +78,9 @@ const COMPRESSION_PROFILES = [
 
 type CompressionProfile = (typeof COMPRESSION_PROFILES)[number]["id"];
 
-export default function CompressImageClient() {
+// The homepage uses the same automatic upload, validation, processing and
+// downloads. Compact mode has no controls that can change the default quality.
+export default function CompressImageClient({ compact = false }: { compact?: boolean }) {
   const locale = useLocale();
   const exportNames = useBatchExportNames("compressed-images.zip");
   const [jobs, setJobs] = useState<FileJob[]>([]);
@@ -88,7 +90,8 @@ export default function CompressImageClient() {
   const [error, setError] = useState<string | null>(null);
   const [compressionProfile, setCompressionProfile] =
     useState<CompressionProfile | "custom">("balanced");
-  const [quality, setQuality] = useState(82);
+  const [qualitySetting, setQuality] = useState<number>(COMPRESSION_PROFILES[0].quality);
+  const quality = compact ? COMPRESSION_PROFILES[0].quality : qualitySetting;
   const activeRequestRef = useRef<AbortController | null>(null);
   const jobsRef = useRef<FileJob[]>([]);
   // Own URLs as soon as they are allocated, including asynchronous validation
@@ -686,7 +689,7 @@ export default function CompressImageClient() {
   const progressLabel = pickText(locale, { en: "Batch Progress", vi: "Tiến trình hàng loạt", de: "Fortschritt des Stapels" });
   const retryLabel = pickText(locale, { en: "Retry", vi: "Thử lại", de: "Erneut versuchen" });
   const recompressLabel = pickText(locale, { en: "Recompress", vi: "Nén lại", de: "Erneut komprimieren" });
-  const settings = (
+  const settings = compact ? undefined : (
     <Card className="space-y-5">
       <h2 className="flex items-center gap-2 text-base font-semibold">
         <Settings aria-hidden="true" className="size-5 text-primary" />
@@ -758,30 +761,30 @@ export default function CompressImageClient() {
             { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(aggregateStats.compressedBytes) },
             { label: aggregateStats.savedBytes >= 0 ? pickText(locale, { en: "Saved", vi: "Tiết kiệm", de: "Gespart" }) : pickText(locale, { en: "Size increase", vi: "Dung lượng tăng", de: "Größenzunahme" }), value: aggregateStats.savedBytes >= 0 ? totalSavingsLabel : `+${Math.abs(aggregateStats.savingsPercent).toFixed(1)}%`, positive: aggregateStats.savedBytes > 0 },
           ]} />}
-          {completedCount > 0 && <BatchExportSettings names={exportNames} count={completedCount} disabled={isPending || zipBusy} />}
-          <BatchManagerPanel manager={manager} total={jobs.length} disabled={isPending || zipBusy} actions={[
+          {!compact && completedCount > 0 && <BatchExportSettings names={exportNames} count={completedCount} disabled={isPending || zipBusy} />}
+          {!compact && <BatchManagerPanel manager={manager} total={jobs.length} disabled={isPending || zipBusy} actions={[
             { label: pickText(locale, { en: "Download selected", vi: "Tải ảnh đã chọn", de: "Ausgewählte herunterladen" }), count: selectedDone.length, run: () => void downloadGroup(selectedDone) },
             { label: pickText(locale, { en: "Retry selected", vi: "Thử lại ảnh đã chọn", de: "Ausgewählte erneut versuchen" }), count: selectedRetry.length, run: () => retryJobs(selectedRetry) },
             { label: pickText(locale, { en: "Apply quality to selected", vi: "Áp dụng chất lượng cho ảnh đã chọn", de: "Qualität auf Auswahl anwenden" }), count: selectedChanged.length, run: () => retryJobs(selectedChanged) },
             { label: pickText(locale, { en: "Remove selected", vi: "Xóa ảnh đã chọn", de: "Ausgewählte entfernen" }), count: manager.selected.length, run: () => { manager.selected.forEach(entry => handleRemoveJob(entry.id)); manager.clearSelection(); } },
-          ]} />
-          <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} />
+          ]} />}
+          {!compact && <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} />}
           <section aria-label={pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" })} className="min-w-0 rounded-ui-lg border border-border bg-surface">
-            {manager.visible.map((job) => (
-              <BatchFileRow key={job.id} name={job.file.name} selection={<BatchRowControls entry={job} manager={manager} disabled={isPending || zipBusy} />}
+            {(compact ? jobs : manager.visible).map((job) => (
+              <BatchFileRow key={job.id} name={job.file.name} selection={compact ? undefined : <BatchRowControls entry={job} manager={manager} disabled={isPending || zipBusy} />}
                 preview={
                   // eslint-disable-next-line @next/next/no-img-element -- Local blob URL.
                   <img src={job.previewUrl} alt="" className="size-full object-cover" onError={(event) => { if (!event.currentTarget.src.endsWith(NO_IMAGE_PREVIEW_URL)) event.currentTarget.src = NO_IMAGE_PREVIEW_URL; }} />
                 }
                 details={<>{formatBytes(job.file.size)}{job.blob && <> → {formatBytes(job.blob.size)}<ExportNameDetails name={buildFilename(job)} mime={job.blob.type} /></>}
-                  {job.appliedQuality !== undefined && <> · {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })} {job.appliedQuality}%</>}
+                  {!compact && job.appliedQuality !== undefined && <> · {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })} {job.appliedQuality}%</>}
                 </>}
                 status={<FileStatus status={job.status} label={job.status === "done" ? pickText(locale, { en: "Done", vi: "Hoàn tất", de: "Fertig" }) : job.status === "failed" ? pickText(locale, { en: "Failed", vi: "Thất bại", de: "Fehlgeschlagen" }) : job.status === "processing" ? pickText(locale, { en: "Compressing", vi: "Đang nén", de: "Wird komprimiert" }) : pickText(locale, { en: "Waiting", vi: "Đang chờ", de: "Wartet" })} />}
                 error={job.status === "failed" ? job.error : undefined}
                 progress={job.status === "processing" ? <ProgressBar value={job.progress} label={job.file.name} /> : undefined}
                 actions={<>
                   {job.blob && <IconButton aria-label={pickText(locale, { en: `Download ${job.file.name}`, vi: `Tải ${job.file.name}`, de: `${job.file.name} herunterladen` })} onClick={() => handleDownload(job)}><Download aria-hidden="true" className="size-4" /></IconButton>}
-                  {!isPending && (job.status === "failed" && job.retryable || job.status === "done" && job.appliedQuality !== quality) &&
+                  {!isPending && (job.status === "failed" && job.retryable || !compact && job.status === "done" && job.appliedQuality !== quality) &&
                     <Button variant="secondary" size="compact" onClick={() => retryJobs([job])}>{job.status === "failed" ? retryLabel : recompressLabel}</Button>}
                   <IconButton disabled={isPending || zipBusy} aria-label={pickText(locale, { en: `Remove ${job.file.name}`, vi: `Xóa ${job.file.name}`, de: `${job.file.name} entfernen` })} onClick={() => handleRemoveJob(job.id)}><X aria-hidden="true" className="size-4" /></IconButton>
                 </>} />

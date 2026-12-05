@@ -1,0 +1,117 @@
+import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+import JSZip from "jszip";
+
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVR4nGP4z8DQgA8zjAwFAJKHX8FJV0QtAAAAAElFTkSuQmCC", "base64");
+const image = (name: string) => ({ name, mimeType: "image/png", buffer: PNG });
+
+for (const locale of [
+  { path: "/", title: "Compress Image", picker: "Select images", settings: "Compression Settings", links: "Quick image tools" },
+  { path: "/vi", title: "Nén ảnh", picker: "Chọn ảnh", settings: "Cài đặt nén", links: "Công cụ ảnh nhanh" },
+  { path: "/de", title: "Bilder komprimieren", picker: "Bilder auswählen", settings: "Komprimierungseinstellungen", links: "Schnelle Bildtools" },
+]) {
+  test("homepage has immediately usable compact compressor in " + locale.path, async ({ page }) => {
+    let apiCalls = 0;
+    await page.route("**/image-tools/**", route => { apiCalls++; return route.abort(); });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(locale.path);
+    const region = page.getByRole("region", { name: locale.title, exact: true });
+    await expect(page.getByRole("heading", { level: 1, name: locale.title, exact: true })).toBeVisible();
+    await expect(region.getByRole("button", { name: locale.picker, exact: true })).toBeEnabled();
+    await expect(region.getByRole("heading", { name: locale.settings, exact: true })).toHaveCount(0);
+    await expect(region.getByRole("slider")).toHaveCount(0);
+    const quickLinks = region.getByRole("navigation", { name: locale.links });
+    await expect(quickLinks.getByRole("link")).toHaveCount(4);
+    const prefix = locale.path === "/" ? "" : locale.path;
+    for (const path of ["/compress-image", "/resize-image", "/crop-image", "/upscale-image"]) {
+      await expect(quickLinks.locator('a[href="' + prefix + path + '"]')).toBeVisible();
+    }
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    }
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+    await test.info().attach("quick-compress-dark", { body: await region.screenshot(), contentType: "image/png" });
+    expect(apiCalls).toBe(0);
+    await quickLinks.locator('a[href="' + prefix + '/compress-image"]').click();
+    await expect(page).toHaveURL(new RegExp(prefix + "/compress-image$"));
+    await expect(page.getByRole("heading", { name: locale.settings, exact: true })).toBeVisible();
+    await expect(page.getByRole("slider")).toHaveCount(1);
+    expect(apiCalls).toBe(0);
+  });
+}
+
+test("homepage automatically compresses a batch at the default quality, retries and downloads without settings", async ({ page }) => {
+  const submissions: string[] = [];
+  const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "x-locale,x-job-token,content-type", "access-control-allow-methods": "GET,POST,OPTIONS" };
+  await page.addInitScript(() => Object.defineProperty(window, "EventSource", { value: undefined, configurable: true }));
+  await page.route("**/image-tools/**", async route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (path.endsWith("/infrastructure/deep-compression") && request.method() === "POST") {
+      submissions.push(request.postData() ?? "");
+      return route.fulfill({ json: { id: String(submissions.length) }, headers });
+    }
+    if (path.includes("/artifacts/")) return route.fulfill({ contentType: "image/png", body: PNG, headers });
+    if (/\/jobs\/\d+$/.test(path)) {
+      const id = Number(path.split("/").pop());
+      const items = Array.from({ length: id === 1 ? 2 : 1 }, (_, index) => id === 1 && index === 1
+        ? { index, status: "failed", error: "Mock compression failure" }
+        : { index, status: "completed", compressedUrl: "/image-tools/artifacts/" + id + "-" + index + ".png" });
+      return route.fulfill({ json: { id: String(id), status: "completed", progress: 100, output: { items } }, headers });
+    }
+    return route.fulfill({ status: 404, headers });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const region = page.getByRole("region", { name: "Compress Image", exact: true });
+  const picker = region.locator('input[type="file"]');
+  await expect(region.getByRole("button", { name: "Select images", exact: true })).toBeEnabled();
+  expect(submissions).toHaveLength(0);
+  await picker.setInputFiles({ name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from("invalid") });
+  await expect(region.getByRole("alert")).toContainText("Unsupported format");
+  expect(submissions).toHaveLength(0);
+  await picker.setInputFiles([image("first.png"), image("second.png")]);
+  const results = region.getByRole("region", { name: "Your images", exact: true });
+  await expect(results.getByText("Mock compression failure")).toBeVisible();
+  await expect(region.getByRole("progressbar", { name: "Batch Progress" })).toHaveAttribute("aria-valuenow", "100");
+  const downloadOne = region.getByRole("button", { name: "Download Image", exact: true });
+  await expect(downloadOne).toBeEnabled();
+  expect(submissions).toHaveLength(1);
+  expect(submissions[0]).toMatch(/name="quality"\r?\n\r?\n82/);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(region.getByRole("slider")).toHaveCount(0);
+  await expect(region.getByRole("heading", { name: "Batch export settings", exact: true })).toHaveCount(0);
+  await expect(region.getByRole("textbox", { name: "File name prefix", exact: true })).toHaveCount(0);
+  await expect(region.getByRole("button", { name: "Apply quality to selected" })).toHaveCount(0);
+  const pending = page.waitForEvent("download");
+  await downloadOne.click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("first_compressed.png");
+  expect(await readFile((await download.path())!)).toEqual(PNG);
+  await download.delete();
+  await results.getByRole("button", { name: "Retry", exact: true }).click();
+  const zipButton = region.getByRole("button", { name: "Download All (ZIP)", exact: true });
+  await expect(zipButton).toBeEnabled();
+  expect(submissions).toHaveLength(2);
+  expect(submissions[1]).toMatch(/name="quality"\r?\n\r?\n82/);
+  await expect(results.getByText("second.png", { exact: true })).toHaveCount(1);
+  const zipPending = page.waitForEvent("download");
+  await zipButton.click();
+  const zipDownload = await zipPending;
+  expect(zipDownload.suggestedFilename()).toBe("compressed-images.zip");
+  const zip = await JSZip.loadAsync(await readFile((await zipDownload.path())!));
+  expect(Object.keys(zip.files).sort()).toEqual(["first_compressed.png", "second_compressed.png"]);
+  for (const filename of Object.keys(zip.files)) expect(await zip.file(filename)!.async("nodebuffer")).toEqual(PNG);
+  await zipDownload.delete();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  await test.info().attach("quick-compress-batch-mobile", { body: await region.screenshot(), contentType: "image/png" });
+  await results.getByRole("button", { name: "Remove first.png", exact: true }).click();
+  await expect(results.getByText("first.png", { exact: true })).toHaveCount(0);
+  await results.getByRole("button", { name: "Remove second.png", exact: true }).click();
+  await expect(results).toHaveCount(0);
+  await expect(region.getByRole("button", { name: "Select images", exact: true })).toBeEnabled();
+  expect(submissions).toHaveLength(2);
+});
