@@ -282,3 +282,82 @@ test("compress unmount during validation releases pending URLs and prevents late
   expect(requests).toEqual([]);
   await report(page, "compression-unmount-validation");
 });
+
+
+test("stalled native worker decode times out, later batch image succeeds, late result is ignored", async ({ page }) => {
+  test.setTimeout(90_000);
+  await install(page, true);
+  await page.goto("/convert-to-jpg");
+  await upload(page, ["delayed.png", "healthy.png"]);
+  await expect.poll(async () => (await snapshot(page)).decodeStarted).toBe(true);
+  const results = page.getByRole("region", { name: "Your images", exact: true });
+  await expect(results.getByText("Failed", { exact: true })).toBeVisible({ timeout: 45_000 });
+  await expect(results.getByText("Ready", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => {
+    const release = window.__qaBlobProbe?.releaseDecode;
+    if (!release) throw new Error("Decode gate missing");
+    release();
+  });
+  await expect.poll(async () => (await snapshot(page)).decodeFinished).toBe(true);
+  await expect(results.getByText("Failed", { exact: true })).toBeVisible();
+  await expect(results.getByText("Ready", { exact: true })).toBeVisible();
+  await count(page, 2);
+  await page.getByRole("button", { name: "Processing queue", exact: true }).click();
+  const queue = page.getByRole("dialog", { name: "Processing queue", exact: true });
+  await expect(queue.getByText("Failed", { exact: true })).toHaveCount(1);
+  await expect(queue.getByText("Completed", { exact: true })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await leave(page);
+  await count(page, 0);
+  await report(page, "decode-timeout-recovery");
+});
+
+test("workflow processes ten images at and above 16 MP limit with bounded URL ownership", async ({ page }) => {
+  test.setTimeout(90_000);
+  await install(page);
+  await page.goto("/image-workflow");
+  async function png(width: number, height: number) {
+    return Buffer.from(await page.evaluate(({ width, height }) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "#006386"; ctx.fillRect(0, 0, width, height);
+      const data = canvas.toDataURL("image/png").split(",")[1];
+      canvas.width = 1; canvas.height = 1;
+      return data;
+    }, { width, height }), "base64");
+  }
+  const boundary = await png(4000, 4000);
+  const over = await png(4001, 4000);
+  const medium = await png(1024, 512);
+  const files = [
+    { name: "boundary.png", mimeType: "image/png", buffer: boundary },
+    { name: "over-limit.png", mimeType: "image/png", buffer: over },
+    ...Array.from({ length: 8 }, (_, i) => ({ name: "medium-" + i + ".png", mimeType: "image/png", buffer: medium })),
+  ];
+  expect(files.reduce((sum, entry) => sum + entry.buffer.length, 0)).toBeLessThan(40 * 1024 * 1024);
+  const width = page.getByRole("spinbutton", { name: "Maximum width (px)", exact: true });
+  await expect(width).toBeEnabled();
+  await width.fill("256");
+  await page.getByRole("combobox", { name: "Output format", exact: true }).selectOption("png");
+  await expect(width).toHaveValue("256");
+  await page.locator('input[type="file"]').setInputFiles(files);
+  await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  const results = page.getByRole("region", { name: "Workflow results", exact: true });
+  await expect(results.getByText("Ready", { exact: true })).toHaveCount(9, { timeout: 60_000 });
+  await expect(results.getByText("Failed — check format, dimensions or browser support.", { exact: true })).toHaveCount(1);
+  await expect(results.getByText(/256 × 256 px/)).toHaveCount(1);
+  await expect(results.getByText(/256 × 128 px/)).toHaveCount(8);
+  await count(page, 0); // Workflow stores output Blobs, not preview object URLs.
+  await report(page, "workflow-ten-inputs-boundary");
+  await page.getByRole("button", { name: "Processing queue", exact: true }).click();
+  const queue = page.getByRole("dialog", { name: "Processing queue", exact: true });
+  await expect(queue.getByText("Completed", { exact: true })).toHaveCount(18);
+  await expect(queue.getByText("Running", { exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Clear images", exact: true }).click();
+  await expect(results).toHaveCount(0);
+  await leave(page);
+  await count(page, 0);
+  await report(page, "workflow-ten-inputs-cleared");
+});
