@@ -1,0 +1,22 @@
+# P4.QA.3 — Firefox file picker reliability (A03)
+
+Base `34ab4c31883002385f06a49bdc7c65b7e809efb1` (PR #30 merged). PR #31 independent, still open/running at branch creation.
+
+## Evidence
+- PR #28 earlier failed run: job 145168306734, native picker flake.
+- PR #29 successful run 47376058428: job 145191336561, 371 passed + 1 retry.
+- PR #30 successful combined run 47388082181: job 145233720374, 395 passed + 1 retry.
+- All three logs identify e2e/uploader.spec.ts:30 (waiting for "filechooser" for the third open, after invalid.txt rejection and first.png preview preservation). The timeout is not an image decode error. Logs alone do not prove whether Gecko, Playwright or dropzone dialog lifecycle is the root cause. Trace files referenced in logs were not inspected.
+- Existing UploaderCore uses react-dropzone open/getInputProps for native selection, as well as drag-and-drop. The proposed mitigation removes dialog lifecycle coupling, uses a persistent native input and consumes/clears its FileList synchronously, including rejection. Native button activation calls input.click synchronously with user gesture. No artificial delay, retry, forced click, or replacement with direct setInputFiles in picker tests. Prevent clicks before hydration. Drag/drop remains react-dropzone; native selection shares the existing MIME/extension, count and size validation used by paste, plus original total-size check. Empty selection leaves previous preview/error intact. File input remains hidden from accessibility tree and tab order; native buttons remain keyboard controls. No extra Blob URLs.
+
+## Verification
+Keep the original first/select/rejected-replace/valid-replace native chooser test, add empty input assertion after rejection. Add one stress case per browser (no test retries, 5 invalid/valid same-name cycles, mouse and keyboard, simulated empty selection, actual filechooser event each time). Attach event diagnostics for button/input click, change/cancel, count, activation and timing; no file contents or names recorded. 90s overall stress budget, 8s per chooser, original timeout unchanged. Existing clipboard, DnD, batch, validation and lifecycle tests preserved. Expected 118 unit, 399 E2E on this branch (405 E2E and 122 unit if #31 also integrated). CI pending. No full local browser run, manual OS file-picker/cancel verification or screenshot review. If failure persists inspect diagnostics and trace; do not mark A03 closed without clean evidence. No dependency/API/worker/SEO/deploy changes. Revert focused PR; no migration. Main auto-deploys, owner review required.
+
+
+## Follow-up on failed run 47456065838
+
+Actual artifact 15904614506 (Playwright report and traces) inspected. Job 145469716591: 390 first-attempt passes, 7 flaky, 2 failed. Firefox zero-retry stress failed on eighth open (seven successful native chooser events, then trusted button click and programmatic input click at 1379 ms; input enabled, userActivation true; no subsequent cancel/change or filechooser). This supports investigating browser interception subscription churn, not proven Gecko/product root cause. Keep a persistent filechooser listener in each multi-open test to keep Playwright interception enabled throughout, and count all 3 / 12 actual events. Retain one-shot waits, keyboard and mouse, all assertions, no retry or timing workaround. Do not infer manual OS picker success from this test.
+
+WebKit metadata corrupt input test failed twice; both error snapshots show initial empty uploader (no active source). Seven other upload/focus tests flaky. New hydration gate had disabled an SSR input but direct setInputFiles can bypass enabled-state actionability. Mount the native file input only after hydration, while the SSR button stays disabled; tests now wait for an existing input/interactive control without arbitrary sleeps. Paste and drag tests explicitly wait for enabled button; paste handler checks same readiness. No changes to accepted files, validation, limits, output or drag/drop algorithm. Keep actual filechooser and direct upload coverage unchanged.
+
+Merged latest main b1984aff4f5c74ecbcc37fada0bb84816feb5940 into this branch (#31 privacy hardening, clean 122 unit / 399 E2E in run 47455432894). Expected integrated CI 122 unit, 402 E2E (134 per engine), 30 perf samples. New CI pending. No local browser execution, manual native Firefox verification or definitive root-cause proof. A03 remains conditional until clean repeated-picker test and full regression run. #33 queue memory PR is independent and not included.

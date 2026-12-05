@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ClipboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent, type ClipboardEvent, type ReactNode } from "react";
 import { useLocale } from "next-intl";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import { UploadCloud, CheckCircle2, RefreshCcw, ShieldCheck } from "lucide-react";
@@ -38,6 +38,11 @@ const DEFAULT_ACCEPT = {
   "image/gif": [".gif"],
 };
 
+// Prevent a pre-hydration click from reaching a picker without React handlers.
+const subscribeHydration = () => () => undefined;
+const clientReady = () => true;
+const serverReady = () => false;
+
 export function UploaderCore({
   onFileSelect, onFilesSelect, accept = DEFAULT_ACCEPT, maxSizeMB = 20,
   className, isProcessing = false, maxFiles = 1, aside, asideClassName,
@@ -46,6 +51,9 @@ export function UploaderCore({
 }: UploaderProps) {
   const locale = useLocale();
   const helpId = useId();
+  const nativeInput = useRef<HTMLInputElement>(null);
+  const hydrated = useSyncExternalStore(subscribeHydration, clientReady, serverReady);
+  const pickerDisabled = isProcessing || !hydrated;
   const [error, setError] = useState<string | null>(null);
   const [previews, setPreviews] = useState<{ url: string; name: string; size: number }[]>([]);
   const limit = maxFiles > 0 ? maxFiles : 0;
@@ -117,15 +125,33 @@ export function UploaderCore({
     else onFileSelect(selected[0]);
   }
 
-  const { getRootProps, getInputProps, open, isDragActive, isDragReject } = useDropzone({
+  const { getRootProps, isDragActive, isDragReject } = useDropzone({
     onDrop, accept, maxSize: maxSizeMB * 1024 * 1024, maxFiles: limit,
-    multiple, disabled: isProcessing, noClick: true, noKeyboard: true,
+    multiple, disabled: pickerDisabled, noClick: true, noKeyboard: true,
     // An interactive crop surface must not interpret dragging as a new upload.
     noDrag: interactivePreview && hasPreview,
   });
 
+  // Own the native selection path instead of invoking the dropzone dialog
+  // lifecycle (including its window-focus cancellation heuristic). Keep the
+  // input mounted, and consume/reset its FileList during each change event.
+  const nativeAccept = [...new Set(Object.entries(accept).flatMap(([mime, extensions]) => [mime, ...extensions]))].join(",");
+  function openPicker() {
+    if (pickerDisabled) return;
+    // Synchronous in the trusted button activation; no delayed/synthetic retry.
+    nativeInput.current?.click();
+  }
+  function onNativeSelection(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = "";
+    // Empty selection/cancellation does not replace the existing image or error.
+    if (pickerDisabled || !files.length) return;
+    const { accepted, rejected } = validatePastedFiles(files, { accept, maxSizeMB, maxFiles: limit });
+    onDrop(accepted, rejected);
+  }
+
   function onPaste(event: ClipboardEvent<HTMLDivElement>) {
-    if (isProcessing) return;
+    if (pickerDisabled) return;
     const target = event.target;
     if (target instanceof HTMLElement && (target.closest("input,textarea,select") || target.isContentEditable)) return;
     const clipboardFiles = Array.from(event.clipboardData.files);
@@ -161,14 +187,17 @@ export function UploaderCore({
             isDragReject && "border-error bg-error/5",
           )}>
             {/* The visible native button is the sole accessible file-picker control. */}
-            <input {...getInputProps({ "aria-hidden": true })} />
+            {/* Do not expose a server-rendered input before its change handler is ready.
+                The enabled button and mounted input become interactive together. */}
+            {hydrated && <input ref={nativeInput} type="file" hidden tabIndex={-1} aria-hidden="true"
+              accept={nativeAccept || undefined} multiple={multiple} disabled={isProcessing} onChange={onNativeSelection} />}
             {topRightAction && <div className="flex justify-end px-3 pt-3">{topRightAction}</div>}
             {!hasPreview ? (
               <div className="flex flex-col items-center gap-3 px-4 py-8 text-center sm:px-8 sm:py-12">
                 <div className="flex size-12 items-center justify-center rounded-ui-lg bg-primary-soft text-primary sm:size-14">
                   <UploadCloud aria-hidden="true" className="size-7" />
                 </div>
-                <Button onClick={open} disabled={isProcessing} aria-describedby={helpId} className="w-full max-w-64 sm:w-auto">
+                <Button onClick={openPicker} disabled={pickerDisabled} aria-describedby={helpId} className="w-full max-w-64 sm:w-auto">
                   {selectLabel}
                 </Button>
                 <p className="text-sm text-body">
@@ -191,7 +220,7 @@ export function UploaderCore({
                       de: `${previews.length} Datei${previews.length === 1 ? "" : "en"} bereit`,
                     })}
                   </p>
-                  <Button variant="secondary" size="compact" disabled={isProcessing} onClick={open}>
+                  <Button variant="secondary" size="compact" disabled={pickerDisabled} onClick={openPicker}>
                     <RefreshCcw aria-hidden="true" className="size-4" />{replaceLabel}
                   </Button>
                 </div>
