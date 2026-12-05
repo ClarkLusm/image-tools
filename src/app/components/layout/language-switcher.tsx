@@ -57,7 +57,7 @@ function LanguageSelect({ onChange, compact = false }: { onChange?: () => void; 
     <button ref={trigger} type="button" aria-label={t("language.label")} aria-expanded={open} aria-controls={id}
       title={active.nativeLabel}
       onClick={() => setOpen(current => !current)}
-      className={cn("ui-control flex items-center justify-center gap-1.5 rounded-ui-md border border-control-border bg-surface px-2 text-sm font-medium text-foreground hover:bg-muted", !compact && "w-full justify-start px-3")}>
+      className={cn("ui-control flex items-center justify-center gap-1.5 rounded-ui-md bg-surface px-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary", !compact && "w-full justify-start border border-control-border px-3")}>
       <LanguageFlag code={active.code} />
       <span>{compact ? active.code.toUpperCase() : active.nativeLabel}</span>
       <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 text-muted-foreground", !compact && "ml-auto", open && "rotate-180")} />
