@@ -203,6 +203,7 @@ async function fixture(page, width, height, noisy = false) {
 }
 
 async function run(base, browserOrigin) {
+  check(base.origin !== browserOrigin, "CORS test requires distinct frontend and API origins.");
   const browser = await chromium.launch();
   const page = await browser.newPage({ serviceWorkers: "block" });
   // Blank page is used only to generate and decode synthetic raster bytes.
@@ -319,6 +320,104 @@ async function run(base, browserOrigin) {
       ownedJob = await compress([file(small), file(noise)], { quality: 82 }, e);
       check(e.artifacts[0].dimensions.join("x") === "64x64" && e.artifacts[1].dimensions.join("x") === "512x512", "Unexpected compression dimensions.");
     });
+    // Run authorization and browser checks while the newly created job/artifact
+    // is still fresh; a 404 on an expired job is not authentication evidence.
+    async function confirmOwnedJob() {
+      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
+      const response = await request(endpoint("jobs/" + encodeURIComponent(ownedJob.id)), {
+        headers: { ...headers, "x-job-token": ownedJob.token }, cache: "no-store",
+      }, 5000);
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw new QaBlocked("Authenticated positive control no longer available.");
+      }
+      const state = validateJob(await json(response), ownedJob.id);
+      if (state.status !== "completed") throw new QaBlocked("Owned job not completed.");
+    }
+    await caseRun("own job status rejects missing token", async e => {
+      await confirmOwnedJob();
+      const response = await request(endpoint("jobs/" + encodeURIComponent(ownedJob.id)), { headers, cache: "no-store" });
+      e.statusHttp = response.status;
+      await response.body?.cancel();
+      check([401, 403, 404].includes(response.status), "Unauthenticated job status was not rejected.");
+    });
+    await caseRun("own job rejects incorrect status token", async e => {
+      await confirmOwnedJob();
+      const invalid = ownedJob.token + "-invalid-smoke";
+      const response = await request(endpoint("jobs/" + encodeURIComponent(ownedJob.id)), { headers: { ...headers, "x-job-token": invalid } });
+      e.statusHttp = response.status;
+      await response.body?.cancel();
+      check([401, 403, 404].includes(response.status), "Incorrect job token was not rejected.");
+    });
+    await caseRun("own job stream rejects missing and incorrect token", async e => {
+      await confirmOwnedJob();
+      const url = endpoint("jobs/" + encodeURIComponent(ownedJob.id) + "/stream");
+      const positive = new URL(url);
+      positive.searchParams.set("token", ownedJob.token);
+      const control = await request(positive, { headers: { ...headers, accept: "text/event-stream" } }, 5000);
+      const usable = control.ok && control.headers.get("content-type")?.includes("text/event-stream");
+      await control.body?.cancel();
+      if (!usable) throw new QaBlocked("Authenticated stream positive control unavailable.");
+      e.http = [];
+      for (const token of [null, ownedJob.token + "-invalid-smoke"]) {
+        if (token) url.searchParams.set("token", token);
+        const response = await request(url, { headers: { ...headers, accept: "text/event-stream" } }, 5000);
+        e.http.push(response.status);
+        await response.body?.cancel();
+        check([401, 403, 404].includes(response.status), "Unauthenticated job stream was not rejected.");
+      }
+    });
+    await caseRun("owned artifact rejects missing and incorrect token", async e => {
+      if (!ownedArtifact) throw new QaBlocked("No job-scoped artifact available for authorization check.");
+      const url = new URL(ownedArtifact.url);
+      // Do not strip an unrelated signed URL or probe another user's job.
+      if ([...url.searchParams.keys()].some(key => key !== "token")) throw new QaBlocked("Artifact uses additional signature parameters; manual review required.");
+      const control = await request(url, { headers, cache: "no-store" }, 5000);
+      const usable = control.ok && control.headers.get("content-type")?.startsWith("image/");
+      await control.body?.cancel();
+      if (!usable) throw new QaBlocked("Authenticated artifact positive control unavailable.");
+      url.searchParams.delete("token");
+      e.http = [];
+      for (const token of [null, ownedArtifact.job.token + "-invalid-smoke"]) {
+        if (token) url.searchParams.set("token", token);
+        const response = await request(url, { headers }, 5000);
+        e.http.push(response.status);
+        await response.body?.cancel();
+        check([401, 403, 404].includes(response.status), "Unauthenticated owned artifact was not rejected.");
+      }
+    });
+    await caseRun("browser CORS authenticated status EN VI DE", async e => {
+      await confirmOwnedJob();
+      const context = await browser.newContext({ serviceWorkers: "block" });
+      try {
+        const statusUrl = endpoint("jobs/" + encodeURIComponent(ownedJob.id)).href;
+        const documentUrl = browserOrigin + "/__optimges_qa_cors";
+        await context.route("**/*", async route => {
+          const req = route.request();
+          if (req.url() === documentUrl && req.isNavigationRequest() && req.method() === "GET") {
+            await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>QA</title>" });
+          } else if (req.url() === statusUrl && ["GET", "OPTIONS"].includes(req.method())) {
+            // Native browser fetch below enforces CORS and refuses redirects.
+            await route.continue();
+          } else await route.abort();
+        });
+        const corsPage = await context.newPage();
+        await corsPage.goto(documentUrl, { timeout: 10000 });
+        e.locales = [];
+        for (const locale of ["en", "vi", "de"]) {
+          const result = await corsPage.evaluate(async ({ url, token, id, locale }) => {
+            try {
+              const response = await fetch(url, { headers: { "x-locale": locale, "x-job-token": token },
+                cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000) });
+              const data = await response.json();
+              return { http: response.status, correctJob: data?.id === id, terminal: data?.status === "completed" };
+            } catch { return { http: null, correctJob: false, terminal: false }; }
+          }, { url: statusUrl, token: ownedJob.token, id: ownedJob.id, locale });
+          e.locales.push({ locale, http: result.http });
+          check(result.http === 200 && result.correctJob && result.terminal, "Browser CORS authenticated status failed.");
+        }
+      } finally { await context.close(); }
+    });
     await caseRun("recompress at quality 68", async e => {
       await compress([file(noise)], { quality: 68 }, e);
       check(e.artifacts[0].dimensions.join("x") === "512x512", "Unexpected recompress dimensions.");
@@ -362,80 +461,7 @@ async function run(base, browserOrigin) {
       e.observation = "partial-success";
     });
     await caseRun("valid retry after corrupt input", e => compress([file(small)], { quality: 82 }, e));
-    await caseRun("own job status rejects missing token", async e => {
-      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
-      const response = await request(endpoint("jobs/" + encodeURIComponent(ownedJob.id)), { headers });
-      e.statusHttp = response.status;
-      await response.body?.cancel();
-      check([401, 403, 404].includes(response.status), "Unauthenticated job status was not rejected.");
-    });
-    await caseRun("own job rejects incorrect status token", async e => {
-      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
-      const invalid = ownedJob.token + "-invalid-smoke";
-      const response = await request(endpoint("jobs/" + encodeURIComponent(ownedJob.id)), { headers: { ...headers, "x-job-token": invalid } });
-      e.statusHttp = response.status;
-      await response.body?.cancel();
-      check([401, 403, 404].includes(response.status), "Incorrect job token was not rejected.");
-    });
-    await caseRun("own job stream rejects missing and incorrect token", async e => {
-      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
-      const url = endpoint("jobs/" + encodeURIComponent(ownedJob.id) + "/stream");
-      e.http = [];
-      for (const token of [null, ownedJob.token + "-invalid-smoke"]) {
-        if (token) url.searchParams.set("token", token);
-        const response = await request(url, { headers: { ...headers, accept: "text/event-stream" } }, 5000);
-        e.http.push(response.status);
-        await response.body?.cancel();
-        check([401, 403, 404].includes(response.status), "Unauthenticated job stream was not rejected.");
-      }
-    });
-    await caseRun("owned artifact rejects missing and incorrect token", async e => {
-      if (!ownedArtifact) throw new QaBlocked("No job-scoped artifact available for authorization check.");
-      const url = new URL(ownedArtifact.url);
-      // Do not strip an unrelated signed URL or probe another user's job.
-      if ([...url.searchParams.keys()].some(key => key !== "token")) throw new QaBlocked("Artifact uses additional signature parameters; manual review required.");
-      url.searchParams.delete("token");
-      e.http = [];
-      for (const token of [null, ownedArtifact.job.token + "-invalid-smoke"]) {
-        if (token) url.searchParams.set("token", token);
-        const response = await request(url, { headers }, 5000);
-        e.http.push(response.status);
-        await response.body?.cancel();
-        check([401, 403, 404].includes(response.status), "Unauthenticated owned artifact was not rejected.");
-      }
-    });
-    await caseRun("browser CORS authenticated status EN VI DE", async e => {
-      if (!ownedJob) throw new QaBlocked("No owned job from batch case.");
-      const context = await browser.newContext({ serviceWorkers: "block" });
-      try {
-        const statusUrl = endpoint("jobs/" + encodeURIComponent(ownedJob.id)).href;
-        const documentUrl = browserOrigin + "/__optimges_qa_cors";
-        await context.route("**/*", async route => {
-          const req = route.request();
-          if (req.url() === documentUrl && req.isNavigationRequest() && req.method() === "GET") {
-            await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>QA</title>" });
-          } else if (req.url() === statusUrl && ["GET", "OPTIONS"].includes(req.method())) {
-            // Native browser fetch below enforces CORS and refuses redirects.
-            await route.continue();
-          } else await route.abort();
-        });
-        const corsPage = await context.newPage();
-        await corsPage.goto(documentUrl, { timeout: 10000 });
-        e.locales = [];
-        for (const locale of ["en", "vi", "de"]) {
-          const result = await corsPage.evaluate(async ({ url, token, id, locale }) => {
-            try {
-              const response = await fetch(url, { headers: { "x-locale": locale, "x-job-token": token },
-                cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000) });
-              const data = await response.json();
-              return { http: response.status, correctJob: data?.id === id, terminal: data?.status === "completed" };
-            } catch { return { http: null, correctJob: false, terminal: false }; }
-          }, { url: statusUrl, token: ownedJob.token, id: ownedJob.id, locale });
-          e.locales.push({ locale, http: result.http });
-          check(result.http === 200 && result.correctJob && result.terminal, "Browser CORS authenticated status failed.");
-        }
-      } finally { await context.close(); }
-    });
+
   } finally { await browser.close(); }
   const state = ledger.snapshot();
   const report = { environment: "owner-approved non-production", time: new Date().toISOString(),
