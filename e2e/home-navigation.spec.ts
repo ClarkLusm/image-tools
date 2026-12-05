@@ -106,7 +106,12 @@ test("language picker restores SVG flags, current selection and keyboard dismiss
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await expect(trigger.locator('img[src="/images/de.svg"]')).toBeVisible();
+    await expect(trigger).toHaveCSS("border-top-width", "0px");
     await trigger.focus();
+    await trigger.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveCSS("outline-style", "solid");
     await trigger.press("Enter");
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     for (const [code, name] of [["en", "English"], ["vi", "Tiếng Việt"], ["de", "Deutsch"]]) {
