@@ -13,7 +13,7 @@ const paths = new Set(locales.flatMap(({ prefix }) => [
 ]));
 const httpPaths = new Set([...paths, "/api/health", "/robots.txt", "/sitemap.xml"]);
 const shaPattern = /^[0-9a-f]{40}$/;
-const imageExtensions = /\.(?:png|jpe?g|webp|svg|avif|ico|gif)$/i;
+const publicAssets = new Set(["/logo.webp", "/no-image.svg", "/favicon.ico", ...["background.png","cn.svg","de.svg","demo-portrait.jpg","en.svg","es.svg","fr.svg","hero-raster-to-svg.webp","jp.svg","ko.svg","raster-vs-vector-zoom.webp","svg-use-cases.webp","transparent-bg.jpg","uk.svg","vi.svg"].map(name => "/images/" + name)]);
 
 export function productionOptions(env) {
   if (env.OPTIMGES_PRODUCTION_SMOKE !== "yes") throw new Error("Explicit production smoke opt-in required.");
@@ -31,11 +31,9 @@ export function permittedRequest(value, method, origin) {
     if (url.pathname === "/_next/image") {
       // Only same-origin relative image assets, never an arbitrary remote image proxy.
       const image = url.searchParams.get("url") ?? "";
-      return /^\/(?!\/)[a-zA-Z0-9/_\-.]+$/.test(image) && imageExtensions.test(image) && !image.includes("..");
+      return publicAssets.has(image);
     }
-    return !url.search && /^\/[a-zA-Z0-9/_\-.]+$/.test(url.pathname) &&
-      imageExtensions.test(url.pathname) && !url.pathname.includes("..") &&
-      !url.pathname.startsWith("/api/") && !url.pathname.includes("/image-tools/");
+    return !url.search && publicAssets.has(url.pathname);
   } catch { return false; }
 }
 
@@ -54,7 +52,8 @@ export function validMetadata(data, locale, path, origin) {
   const alternate = locales.map(item => [item.code, origin + localPath(item.prefix, path)]);
   alternate.push(["x-default", origin + localPath("", path)]);
   const actual = data.alternates.map(([code, href]) => [code, cleanRoot(href, origin)]);
-  return data.lang === locale.code && data.titleCount === 1 && !!data.title.trim() &&
+  const graphLocale = { en: "en_US", vi: "vi_VN", de: "de_DE" }[locale.code];
+  return data.graphLocale.length === 1 && data.graphLocale[0] === graphLocale && data.titleCount === 1 && !!data.title.trim() &&
     data.description.length === 1 && !!data.description[0].trim() &&
     data.canonical.length === 1 && cleanRoot(data.canonical[0], origin) === expected &&
     JSON.stringify(actual.sort()) === JSON.stringify(alternate.sort()) &&
@@ -73,15 +72,32 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     acceptDownloads: true, viewport: { width: 390, height: 844 },
   });
   const results = [];
-  const denied = { external: 0, sameOrigin: 0, mutation: 0 };
+  const denied = { external: 0, sameOrigin: 0, mutation: 0, prefetch: 0, redirect: 0 };
   let runtimeErrors = 0;
   let stage = "setup";
   const report = () => ({ origin, expectedSha, checkedAt: new Date().toISOString(), results, denied, runtimeErrors });
   try {
     await context.route("**/*", async route => {
       const request = route.request();
+      const url = new URL(request.url());
+      const headers = request.headers();
+      // Suppress Next link prefetch; no client route navigation is exercised.
+      if (request.method() === "GET" && url.origin === origin &&
+          (headers["next-router-prefetch"] === "1" || headers["purpose"] === "prefetch" || url.searchParams.has("_rsc"))) {
+        denied.prefetch++;
+        await route.abort("blockedbyclient");
+        return;
+      }
       if (permittedRequest(request.url(), request.method(), origin)) {
-        await route.continue();
+        // Playwright continuation can follow redirects without a second route
+        // callback. Fetch without redirects and fulfill only non-redirects.
+        try {
+          const response = await route.fetch({ maxRedirects: 0, timeout: 12000 });
+          if (response.status() >= 300 && response.status() < 400 && response.status() !== 304) {
+            denied.redirect++;
+            await route.abort("blockedbyclient");
+          } else await route.fulfill({ response });
+        } catch { denied.sameOrigin++; await route.abort("failed").catch(() => {}); }
       } else {
         if (!["GET", "HEAD"].includes(request.method())) denied.mutation++;
         if (new URL(request.url()).origin === origin) denied.sameOrigin++;
@@ -120,7 +136,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
           const doc = new DOMParser().parseFromString(source, "text/html");
           const attrs = (selector, attribute) => [...doc.querySelectorAll(selector)].map(n => n.getAttribute(attribute) ?? "");
           return {
-            lang: doc.documentElement.lang, title: doc.title, titleCount: doc.querySelectorAll("title").length,
+            graphLocale: attrs('meta[property="og:locale"]', "content"), title: doc.title, titleCount: doc.querySelectorAll("title").length,
             description: attrs('meta[name="description"]', "content"),
             canonical: attrs('link[rel="canonical"]', "href"),
             alternates: [...doc.querySelectorAll('link[rel="alternate"][hreflang]')].map(n => [n.getAttribute("hreflang"), n.getAttribute("href")]),
@@ -165,6 +181,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     stage = "local resize browser";
     const response = await page.goto("/resize-image", { waitUntil: "domcontentloaded" });
     check(response?.status() === 200 && page.url() === origin + "/resize-image", "browser-navigation");
+    check(await page.locator("html").getAttribute("lang") === "en", "rendered-lang");
     const image = await page.evaluate(() => {
       const canvas = document.createElement("canvas");
       canvas.width = 80; canvas.height = 40;
@@ -192,7 +209,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     results.push({ check: stage, status: "PASS", width: 40, height: 20, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
     await download.delete();
     stage = "browser-network-safety";
-    check(denied.mutation === 0 && denied.sameOrigin === 0 && runtimeErrors === 0, "unexpected-request-or-runtime-error");
+    check(denied.mutation === 0 && denied.sameOrigin === 0 && denied.redirect === 0 && runtimeErrors === 0, "unexpected-request-or-runtime-error");
     results.push({ check: stage, status: "PASS" });
     await health("final-health");
     return { ...report(), status: "PASS" };

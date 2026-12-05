@@ -11,7 +11,7 @@ describe("production smoke safety", () => {
     for (const path of ["/", "/vi", "/de/workspace", "/resize-image", "/api/health", "/sitemap.xml", "/_next/static/chunks/test.js", "/logo.webp", "/_next/image?url=%2Flogo.webp&w=256&q=75"]) {
       expect(permittedRequest(PRODUCTION_ORIGIN + path, "GET", PRODUCTION_ORIGIN), path).toBe(true);
     }
-    for (const path of ["/api/jobs", "/v1/image-tools/jobs", "/api/private.png", "/resize-image?token=test", "/_next/image?url=https%3A%2F%2Fevil.test%2Fimage.png", "/_next/image?url=%2F%2Fevil.test%2Fimage.png"]) {
+    for (const path of ["/api/jobs", "/v1/image-tools/jobs", "/api/private.png", "/_next/image?url=%2Fapi%2Fprivate.png&w=128&q=75", "/unlisted.png", "/resize-image?token=test", "/_next/image?url=https%3A%2F%2Fevil.test%2Fimage.png", "/_next/image?url=%2F%2Fevil.test%2Fimage.png"]) {
       expect(permittedRequest(PRODUCTION_ORIGIN + path, "GET", PRODUCTION_ORIGIN), path).toBe(false);
     }
     expect(permittedRequest(PRODUCTION_ORIGIN + "/api/health", "POST", PRODUCTION_ORIGIN)).toBe(false);
@@ -29,10 +29,11 @@ describe("production smoke safety", () => {
   it("requires localized canonical/hreflang and correct index policy", () => {
     const path = "/workspace";
     const origin = PRODUCTION_ORIGIN;
-    const data = { lang: "vi", titleCount: 1, title: "Workspace", description: ["Description"],
+    const data = { graphLocale: ["vi_VN"], titleCount: 1, title: "Workspace", description: ["Description"],
       canonical: [origin + "/vi" + path], alternates: [["en", origin + path], ["vi", origin + "/vi" + path], ["de", origin + "/de" + path], ["x-default", origin + path]], robots: "noindex, follow" };
     const locale = { code: "vi", prefix: "/vi" };
     expect(validMetadata(data, locale, path, origin)).toBe(true);
+    expect(validMetadata({ ...data, graphLocale: ["en_US"] }, locale, path, origin)).toBe(false);
     expect(validMetadata({ ...data, robots: "index" }, locale, path, origin)).toBe(false);
     expect(validMetadata({ ...data, canonical: [origin + path] }, locale, path, origin)).toBe(false);
     expect(validMetadata({ ...data, alternates: data.alternates.slice(1) }, locale, path, origin)).toBe(false);
