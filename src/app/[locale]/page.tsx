@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { ArrowRight, CheckCircle2, ShieldCheck, Zap, Layers } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Zap, Layers, Minimize, Maximize, Crop, Sparkles } from "lucide-react";
+import CompressImageClient from "./(app)/compress-image/compress-image-client";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/app/components/ui/button";
 import { ToolDirectory, type DirectoryEntry } from "@/app/components/home/tool-directory";
@@ -11,6 +12,13 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { createPageMetadata, resolveSupportedLanguage } from "@/app/lib/metadata";
 import { createMessageTranslator, getNamespaceMessages } from "@/app/lib/namespace-messages";
 import { pickText } from "@/lib/localized-text";
+
+const quickTools = [
+  { path: "/compress-image", icon: Minimize, label: { en: "Compress", vi: "Nén ảnh", de: "Komprimieren" } },
+  { path: "/resize-image", icon: Maximize, label: { en: "Resize", vi: "Đổi kích thước", de: "Skalieren" } },
+  { path: "/crop-image", icon: Crop, label: { en: "Crop", vi: "Cắt ảnh", de: "Zuschneiden" } },
+  { path: "/upscale-image", icon: Sparkles, label: { en: "Upscale", vi: "Tăng độ nét", de: "Hochskalieren" } },
+] as const;
 
 const faqKeys = ["free", "websiteSpeed", "socialMedia", "specificFileSize"] as const;
 const features = [{ key: "lightningFast", icon: Zap }, { key: "privacyFirst", icon: ShieldCheck }, { key: "highQuality", icon: Layers }] as const;
@@ -86,20 +94,42 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <Script id="home-tool-item-list" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
       <Script id="home-faq" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 
-      <section aria-labelledby="home-heading" className="max-w-3xl space-y-4">
-        <h1 id="home-heading" className="page-title-gradient text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+      <section id="quick-compress" aria-labelledby="home-heading" className="mx-auto max-w-5xl scroll-mt-24 space-y-5">
+        <div className="space-y-2 text-center">
+          <h1 id="home-heading" className="page-title-gradient text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+            {pickText(locale, { en: "Compress Image", vi: "Nén ảnh", de: "Bilder komprimieren" })}
+          </h1>
+          <p className="text-base leading-relaxed text-body">
+            {pickText(locale, { en: "Reduce image file sizes for free, right from the homepage.", vi: "Giảm dung lượng ảnh miễn phí ngay trên trang chủ.", de: "Bilddateien kostenlos direkt auf der Startseite verkleinern." })}
+          </p>
+        </div>
+        <p className="text-center text-sm text-body">
+          {pickText(locale, { en: "Choose or drop images to start compression automatically. Images are uploaded to the server for processing.", vi: "Chọn hoặc kéo thả ảnh để tự động nén. Ảnh được gửi đến máy chủ để xử lý.", de: "Wähle Bilder aus oder ziehe sie hierher, um die Komprimierung automatisch zu starten. Bilder werden zur Verarbeitung auf den Server hochgeladen." })}
+        </p>
+        <CompressImageClient compact />
+        <nav aria-label={pickText(locale, { en: "Quick image tools", vi: "Công cụ ảnh nhanh", de: "Schnelle Bildtools" })} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {quickTools.map(({ path, icon: Icon, label }) => (
+            <Link key={path} href={path} prefetch={false}
+              className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-ui-lg border p-3 text-center text-sm font-semibold transition-colors hover:border-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-4 ${path === "/compress-image" ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface text-foreground"}`}>
+              <Icon aria-hidden="true" className="size-6 text-primary" />
+              {pickText(locale, label)}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex flex-wrap justify-center gap-2">
+          <a href="#tools" className={buttonVariants({ variant: "secondary" })}>{pickText(locale, { en: "Browse tools", vi: "Khám phá công cụ", de: "Tools entdecken" })}</a>
+        </div>
+      </section>
+      <section aria-labelledby="home-toolkit-heading" className="max-w-4xl space-y-2">
+        <h2 id="home-toolkit-heading" className="text-2xl font-semibold tracking-tight">
           {pickText(locale, { en: "Free image tools for everyday work", vi: "Bộ công cụ ảnh miễn phí mỗi ngày", de: "Kostenlose Bildtools für jeden Tag" })}
-        </h1>
+        </h2>
         <p className="text-base leading-relaxed text-body">{tHome("hero.introLead")}{" "}
           <Link href="/compress-image" className="font-medium text-primary hover:underline">{tHome("hero.compressImages")}</Link>{" "}{tHome("hero.forPerformance")}{" "}
           <Link href="/convert-to-webp" className="font-medium text-primary hover:underline">{tHome("hero.convertFormats")}</Link>{", "}
           <Link href="/resize-image" className="font-medium text-primary hover:underline">{tHome("hero.resizePhotos")}</Link>{" "}{tHome("hero.forSocialMediaOr")}{" "}
           <Link href="/crop-image" className="font-medium text-primary hover:underline">{tHome("hero.cropPictures")}</Link>{" "}{tHome("hero.introTail")}
         </p>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/compress-image" className={buttonVariants()}>{tHome("hero.primaryCta")}<ArrowRight aria-hidden="true" className="size-4" /></Link>
-          <a href="#tools" className={buttonVariants({ variant: "secondary" })}>{pickText(locale, { en: "Browse tools", vi: "Khám phá công cụ", de: "Tools entdecken" })}</a>
-        </div>
       </section>
       <ToolDirectory entries={entries} title={pickText(locale, { en: "All image tools", vi: "Tất cả công cụ ảnh", de: "Alle Bildtools" })} description={tHome("toolGrid.description")} />
       <section aria-label={targetLabel(locale)} className="grid gap-3 md:grid-cols-3">
