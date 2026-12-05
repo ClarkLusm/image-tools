@@ -1,5 +1,6 @@
 import type { WorkerRequest, WorkerTaskType } from "@/workers/image.worker";
 import { exportFilename, splitExportName } from "@/lib/export-filename";
+import { decodeBitmap } from "@/lib/bitmap-decoder";
 
 export const MAX_STEPS = 5;
 export const MAX_PIXELS = 16_000_000;
@@ -50,7 +51,7 @@ function checkSize(size: Size) {
 }
 
 export async function readBitmapSize(blob: Blob): Promise<Size> {
-  const bitmap = await createImageBitmap(blob);
+  const bitmap = await decodeBitmap(blob);
   try { return { width: bitmap.width, height: bitmap.height }; }
   finally { bitmap.close(); }
 }

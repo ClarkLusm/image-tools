@@ -5,6 +5,7 @@
 import type { WorkerRequest, WorkerResponse, WorkerTaskType } from "@/workers/image.worker";
 import { debugLog } from "@/lib/debug";
 import { processingQueue } from "@/lib/processing-queue";
+import { decodeBitmap } from "@/lib/bitmap-decoder";
 
 type PendingTask = {
   resolve: (blob: Blob) => void;
@@ -70,7 +71,7 @@ export class ImageWorkerClient {
   ): Promise<Blob> {
     const worker = this.getWorker();
     const id = type + "-" + ++this.idCounter;
-    let bitmap: ImageBitmap | null = await createImageBitmap(file);
+    let bitmap: ImageBitmap | null = await decodeBitmap(file);
     try {
       // Decode may finish after a crash or explicit termination.
       if (this.worker !== worker) throw new Error("Image worker restarted before dispatch");
