@@ -6,9 +6,9 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXM
 const image = (name: string) => ({ name, mimeType: "image/png", buffer: PNG });
 
 for (const locale of [
-  { path: "/", title: "Compress Image", picker: "Select images", settings: "Compression Settings", links: "Quick image tools", disclosure: "Images are uploaded to the server for processing.", removed: "Choose or drop images to start compression automatically." },
-  { path: "/vi", title: "Nén ảnh", picker: "Chọn ảnh", settings: "Cài đặt nén", links: "Công cụ ảnh nhanh", disclosure: "Ảnh được gửi đến máy chủ để xử lý.", removed: "Chọn hoặc kéo thả ảnh để tự động nén." },
-  { path: "/de", title: "Bilder komprimieren", picker: "Bilder auswählen", settings: "Komprimierungseinstellungen", links: "Schnelle Bildtools", disclosure: "Bilder werden zur Verarbeitung auf den Server hochgeladen.", removed: "Wähle Bilder aus oder ziehe sie hierher, um die Komprimierung automatisch zu starten." },
+  { path: "/", title: "Compress Image", picker: "Select images", settings: "Compression Settings", links: "Quick image tools", subtitle: "Compress images online, free and fast.", advanced: "Advanced Compress", convert: "Convert", directory: "All image tools", disclosure: "Images are uploaded to the server for processing.", removed: "Choose or drop images to start compression automatically." },
+  { path: "/vi", title: "Nén ảnh", picker: "Chọn ảnh", settings: "Cài đặt nén", links: "Công cụ ảnh nhanh", subtitle: "Nén ảnh trực tuyến, miễn phí và nhanh chóng.", advanced: "Nén nâng cao", convert: "Chuyển đổi", directory: "Tất cả công cụ ảnh", disclosure: "Ảnh được gửi đến máy chủ để xử lý.", removed: "Chọn hoặc kéo thả ảnh để tự động nén." },
+  { path: "/de", title: "Bilder komprimieren", picker: "Bilder auswählen", settings: "Komprimierungseinstellungen", links: "Schnelle Bildtools", subtitle: "Bilder online komprimieren – kostenlos und schnell.", advanced: "Erweitert komprimieren", convert: "Konvertieren", directory: "Alle Bildtools", disclosure: "Bilder werden zur Verarbeitung auf den Server hochgeladen.", removed: "Wähle Bilder aus oder ziehe sie hierher, um die Komprimierung automatisch zu starten." },
 ]) {
   test("homepage has immediately usable compact compressor in " + locale.path, async ({ page }) => {
     let apiCalls = 0;
@@ -17,6 +17,7 @@ for (const locale of [
     await page.goto(locale.path);
     const region = page.getByRole("region", { name: locale.title, exact: true });
     await expect(page.getByRole("heading", { level: 1, name: locale.title, exact: true })).toBeVisible();
+    await expect(region.getByText(locale.subtitle, { exact: true })).toBeVisible();
     await expect(region.getByRole("button", { name: locale.picker, exact: true })).toBeEnabled();
     await expect(region.getByRole("heading", { name: locale.settings, exact: true })).toHaveCount(0);
     await expect(region.getByRole("slider")).toHaveCount(0);
@@ -24,20 +25,34 @@ for (const locale of [
     await expect(region.getByText(locale.disclosure, { exact: true })).toHaveCount(1);
     await expect(region.getByText(locale.disclosure, { exact: true })).toBeVisible();
     const quickLinks = region.getByRole("navigation", { name: locale.links });
-    await expect(quickLinks.getByRole("link")).toHaveCount(4);
+    await expect(quickLinks.getByRole("link")).toHaveCount(5);
+    await expect(quickLinks.getByRole("link", { name: locale.advanced, exact: true })).toBeVisible();
+    const convert = quickLinks.getByRole("link", { name: locale.convert, exact: true });
+    await expect(convert).toHaveAttribute("href", "#convert-tools");
+    const directory = page.getByRole("region", { name: locale.directory, exact: true });
+    await expect(directory).toBeVisible();
+    expect(await directory.evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector('section[aria-labelledby="home-toolkit-heading"]')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     const prefix = locale.path === "/" ? "" : locale.path;
     for (const path of ["/compress-image", "/resize-image", "/crop-image", "/upscale-image"]) {
       await expect(quickLinks.locator('a[href="' + prefix + path + '"]')).toBeVisible();
     }
-    for (const width of [320, 390, 1440]) {
+    for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await quickLinks.evaluate(el => [...el.querySelectorAll("a")].every(link => { const r = link.getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth + 1; }))).toBe(true);
     }
     await page.emulateMedia({ colorScheme: "dark" });
     await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
     await test.info().attach("quick-compress-dark", { body: await region.screenshot(), contentType: "image/png" });
     expect(apiCalls).toBe(0);
-    await quickLinks.locator('a[href="' + prefix + '/compress-image"]').click();
+    await convert.click();
+    await expect(page).toHaveURL(/#convert-tools$/);
+    const formats = page.locator("#convert-tools");
+    await expect(formats).toBeInViewport();
+    for (const path of ["/convert-to-jpg", "/convert-to-png", "/convert-to-webp", "/convert-to-svg"]) {
+      await expect(formats.locator('a[href="' + prefix + path + '"]')).toBeVisible();
+    }
+    await quickLinks.getByRole("link", { name: locale.advanced, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(prefix + "/compress-image$"));
     await expect(page.getByRole("heading", { name: locale.settings, exact: true })).toBeVisible();
     await expect(page.getByRole("slider")).toHaveCount(1);
