@@ -82,3 +82,8 @@ Overall acceptance remains conditional. Do not use deploy success as proof of li
 #34 merged at main `f24a48bdfcb468f3e1bc837952a68c2f7e4a9387`; final CI 47468064071 completed successfully: 127 unit and 426 E2E passed, performance baseline step success. First run stopped at refs lint; fixed via stable control IDs and event-only focus restoration. No retries in final E2E summary. All A01–A05 automated follow-ups merged and passed. Manual accessibility, device, actual zoom, native OS picker and peak RAM evidence remain outstanding. Performance artifacts have not been compared.
 
 P3.1 adds a public read-only frontend liveness endpoint with embedded build SHA and checks the actual packaged release before upload. This is enabling infrastructure for A06, not completed production verification. P3.2 activation health/rollback and P3.3 production smoke remain separate tasks.
+
+
+## 8. A06 / P3.1 evidence and P3.2 entry
+
+#35 merged at bc83c69da1cde5afb3917a395fa453ce38dc4172. CI 47470195083 passed 129 unit and 429 E2E; packaged standalone SHA check passed. Deployment 47473354745 passed package verification of main SHA and reported release 60-bc83c69 live. This is not independent production health evidence. P3.2 adds guarded activation, verified rollback and isolated artifact staging; see docs/optimges-p3-deploy-safety.md. Mock-PM2 tests and CI pending, no production fault injection. A06 remains open pending independent checks and remaining P3 gates.
