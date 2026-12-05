@@ -203,3 +203,16 @@ PM2_APP_NAME=image-tools PORT=3001 pm2 startOrReload ecosystem.config.cjs --upda
 - Neu thay doi `NEXT_PUBLIC_IMAGE_TOOLS_API_URL` hoac `NEXT_PUBLIC_SITE_URL`, can build lai artifact moi.
 - Neu thay doi `NEXT_PUBLIC_GA_MEASUREMENT_ID`, can build lai artifact moi.
 - `standalone` output giup frontend chay doc lap tren server ma khong can cai source hay `pnpm install` o VPS.
+
+
+## P3.1 — Frontend health and release identity
+
+After P3.1 is deployed, check `GET /api/health` at the public origin (or the actual configured loopback port on VPS). Example:
+
+```bash
+curl --fail --silent --show-error --max-time 10 https://optimges.com/api/health
+```
+
+Expected JSON: `{"service":"optimges-web","status":"ok","releaseSha":"<40-character build commit SHA>"}`. Compare exactly to the GitHub deployment commit, not branch name or the PM2 process environment. Local builds without a valid GitHub SHA return null. Response is no-store/noindex; HEAD is supported. This reports frontend liveness only; no backend probe, credentials, filesystem paths or private config. CI and the production build job unpack the actual archive into a temporary directory, start its standalone server on loopback, compare the built SHA to checkout, and test GET/HEAD; no new VPS env or secrets required. Deliberately conflicting runtime SHA must not change the build identity.
+
+A healthy response alone does not verify routing, backend processing, production performance or rollback. P3.2 will separately handle activation/health failure/rollback. Do not claim live success from package verification alone. See [P3.1 release health](optimges-p3-release-health.md).

@@ -75,3 +75,10 @@ Audit-only rollback: revert this PR; no runtime code/migration changes. Merging 
 - A06: independent production verification/P3 remains open.
 
 Overall acceptance remains conditional. Do not use deploy success as proof of live processing or completed accessibility audit.
+
+
+## 7. A05 automation update and A06 entry
+
+#34 merged at main `f24a48bdfcb468f3e1bc837952a68c2f7e4a9387`; final CI 47468064071 completed successfully: 127 unit and 426 E2E passed, performance baseline step success. First run stopped at refs lint; fixed via stable control IDs and event-only focus restoration. No retries in final E2E summary. All A01–A05 automated follow-ups merged and passed. Manual accessibility, device, actual zoom, native OS picker and peak RAM evidence remain outstanding. Performance artifacts have not been compared.
+
+P3.1 adds a public read-only frontend liveness endpoint with embedded build SHA and checks the actual packaged release before upload. This is enabling infrastructure for A06, not completed production verification. P3.2 activation health/rollback and P3.3 production smoke remain separate tasks.

@@ -57,6 +57,10 @@ jobs:
       - name: Package release artifact
         run: bash ./scripts/package-release.sh
 
+      - name: Verify packaged release identity and health
+        timeout-minutes: 2
+        run: node scripts/verify-release-health.mjs
+
       - name: Upload release artifact
         uses: actions/upload-artifact@v4
         with:
