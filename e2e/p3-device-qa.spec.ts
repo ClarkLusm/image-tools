@@ -63,7 +63,8 @@ test("touch navigation preserves tool route and rendered locale across orientati
       return rect.top >= 0 && rect.bottom <= window.innerHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
     })).toBe(true);
     await attach(page, "touch-menu-landscape");
-    await nav.getByRole("combobox", { name: "Language", exact: true }).selectOption("vi");
+    await nav.getByRole("button", { name: "Language", exact: true }).click();
+  await nav.getByRole("button", { name: "Tiếng Việt", exact: true }).click();
     await expect(page).toHaveURL(/\/vi\/resize-image$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "vi");
     await expect(page.getByRole("navigation", { name: "Điều hướng di động", exact: true })).toBeHidden();
@@ -73,7 +74,8 @@ test("touch navigation preserves tool route and rendered locale across orientati
     await mobileToggle.tap();
     const viNav = page.getByRole("navigation", { name: "Điều hướng di động", exact: true });
     await expect(viNav).toBeVisible();
-    await viNav.getByRole("combobox", { name: "Ngôn ngữ", exact: true }).selectOption("de");
+    await viNav.getByRole("button", { name: "Ngôn ngữ", exact: true }).click();
+  await viNav.getByRole("button", { name: "Deutsch", exact: true }).click();
     await expect(page).toHaveURL(/\/de\/resize-image$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
     await expect(page.getByRole("navigation", { name: "Mobile Navigation", exact: true })).toBeHidden();
