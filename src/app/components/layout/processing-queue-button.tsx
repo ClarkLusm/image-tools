@@ -13,6 +13,7 @@ export function ProcessingQueueButton() {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const locale = useLocale();
   const tr = (en: string, vi: string, de: string) => pickText(locale, { en, vi, de });
   const title = tr("Processing queue", "Hàng đợi xử lý", "Verarbeitungswarteschlange");
@@ -51,12 +52,12 @@ export function ProcessingQueueButton() {
       onClose={() => { setOpen(false); trigger.current?.focus(); }}>
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <IconButton aria-label={tr("Close queue", "Đóng hàng đợi", "Warteschlange schließen")} onClick={() => dialog.current?.close()}><X aria-hidden="true" className="size-5" /></IconButton>
+          <h2 className="min-w-0 break-words text-lg font-semibold">{title}</h2>
+          <IconButton ref={closeButton} aria-label={tr("Close queue", "Đóng hàng đợi", "Warteschlange schließen")} onClick={() => dialog.current?.close()}><X aria-hidden="true" className="size-5" /></IconButton>
         </div>
         <p className="text-sm text-body">{tr("Local operations run one at a time. Server entries show job monitoring only, not artifact download or per-image success. Retry from the original tool.", "Tác vụ cục bộ chạy lần lượt. Mục máy chủ chỉ theo dõi job, không xác nhận tải artifact hay thành công từng ảnh. Thử lại ở công cụ gốc.", "Lokale Vorgänge laufen einzeln. Servereinträge zeigen nur die Jobüberwachung, nicht den Artefaktdownload oder Erfolg pro Bild. Erneut im ursprünglichen Werkzeug versuchen.")}</p>
         <p className="text-xs text-muted-foreground">{tr("No files or job credentials are stored in this list. Navigation may end monitoring. Running local work stops only after the current operation settles.", "Danh sách không lưu file hoặc thông tin xác thực job. Điều hướng có thể dừng theo dõi. Tác vụ cục bộ đang chạy chỉ dừng sau khi thao tác hiện tại kết thúc.", "Die Liste speichert keine Dateien oder Job-Zugangsdaten. Navigation kann die Überwachung beenden. Laufende lokale Arbeit stoppt erst nach dem aktuellen Vorgang.")}</p>
-        <Button variant="secondary" size="compact" disabled={!finished} onClick={processingQueue.clearFinished}>{tr("Clear finished", "Xóa tác vụ đã kết thúc", "Beendete entfernen")}</Button>
+        <Button variant="secondary" size="compact" disabled={!finished} onClick={() => { closeButton.current?.focus(); processingQueue.clearFinished(); }}>{tr("Clear finished", "Xóa tác vụ đã kết thúc", "Beendete entfernen")}</Button>
         {!entries.length && <p className="text-sm">{tr("No tasks yet.", "Chưa có tác vụ.", "Noch keine Aufgaben.")}</p>}
         <ol className="space-y-2">
           {[...entries].reverse().map(entry => <li key={entry.id} className="space-y-2 rounded-ui-md border border-border p-3">

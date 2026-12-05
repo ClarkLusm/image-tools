@@ -104,7 +104,7 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
   return <div className="w-full min-w-0 space-y-2">
     <div className="flex flex-wrap items-center justify-between gap-1">
       {toolbar()}
-      <IconButton ref={expandRef} aria-label={expandLabel} onClick={() => setExpanded(true)}><Maximize aria-hidden="true" className="size-4" /></IconButton>
+      <IconButton ref={expandRef} aria-label={expandLabel} aria-haspopup="dialog" onClick={() => setExpanded(true)}><Maximize aria-hidden="true" className="size-4" /></IconButton>
     </div>
     {fitOnly && <p className="text-xs text-muted-foreground">{pickText(locale, {
       en: "The images have different dimensions. Select Original or Result to inspect at actual size.",
