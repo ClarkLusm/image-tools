@@ -20,11 +20,28 @@ export function productionOptions(env) {
   return { origin: PRODUCTION_ORIGIN, expectedSha: env.OPTIMGES_EXPECTED_SHA };
 }
 
+// A browser-created blob URL is not an HTTP request. WebKit intercepts these
+// image loads; Playwright route.fetch cannot retrieve browser-local blobs.
+// Permit only the exact current-origin object-URL shape, using native loading.
+export function localBlobRequest(value, method, origin) {
+  if (method !== "GET") return false;
+  try {
+    const url = new URL(value);
+    const prefix = "blob:" + origin + "/";
+    return url.protocol === "blob:" && url.origin === origin &&
+      value.startsWith(prefix) &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.slice(prefix.length));
+  } catch { return false; }
+}
+
 export function permittedRequest(value, method, origin) {
   if (method !== "GET" && method !== "HEAD") return false;
   try {
     const url = new URL(value);
-    if (url.origin !== origin || url.username || url.password || url.hash) return false;
+    if (!["http:", "https:"].includes(url.protocol) || url.origin !== origin || url.username || url.password || url.hash) return false;
+    // Next's metadata-file favicon has a content-hash cache-buster. Do not
+    // accept arbitrary query strings, tokens, or a wider set of asset paths.
+    if (url.pathname === "/favicon.ico" && /^\?favicon\.[0-9a-f]{8,64}\.ico$/.test(url.search)) return true;
     if (httpPaths.has(url.pathname)) return !url.search;
     if (url.pathname.startsWith("/_next/static/")) return true;
     if (url.pathname === "/_next/image") {
@@ -92,8 +109,18 @@ export async function runSmoke(browser, { origin, expectedSha }) {
   let probe;
   let browserCookieCountBeforeNavigation = null;
   const redirects = [];
+  const blockedRequests = [];
+  let resizeStep = null;
   const report = () => ({ origin, expectedSha, checkedAt: new Date().toISOString(), results, denied, runtimeErrors,
-    browserCookieCountBeforeNavigation, redirects });
+    browserCookieCountBeforeNavigation, redirects, blockedRequests, resizeStep });
+  const recordBlocked = (url, method, kind) => {
+    if (blockedRequests.length >= 12) return;
+    const path = url.protocol === "blob:" ? "blob" : url.pathname === "/favicon.ico" ? "favicon" :
+      url.pathname.startsWith("/_next/static/") ? "next-static" :
+      url.pathname.startsWith("/api/") ? "api" :
+      paths.has(url.pathname) ? url.pathname : "other";
+    blockedRequests.push({ kind, path, method: ["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"].includes(method) ? method : "other" });
+  };
   try {
     // context.request shares the browser's cookie jar. Explicit VI/DE HTTP
     // probes may set NEXT_LOCALE, which would redirect the later unprefixed
@@ -107,6 +134,12 @@ export async function runSmoke(browser, { origin, expectedSha }) {
       const request = route.request();
       const url = new URL(request.url());
       const headers = request.headers();
+      if (localBlobRequest(request.url(), request.method(), origin)) {
+        // Never proxy browser-local object URLs through the HTTP fetcher.
+        try { await route.continue(); }
+        catch { denied.sameOrigin++; recordBlocked(url, request.method(), "blob-load-error"); await route.abort("failed").catch(() => {}); }
+        return;
+      }
       // Suppress Next link prefetch; no client route navigation is exercised.
       if (request.method() === "GET" && url.origin === origin &&
           (headers["next-router-prefetch"] === "1" || headers["purpose"] === "prefetch" || url.searchParams.has("_rsc"))) {
@@ -124,11 +157,12 @@ export async function runSmoke(browser, { origin, expectedSha }) {
             if (redirects.length < 8) redirects.push(redirectEvidence(request.url(), response.headers().location, response.status(), origin));
             await route.abort("blockedbyclient");
           } else await route.fulfill({ response });
-        } catch { denied.sameOrigin++; await route.abort("failed").catch(() => {}); }
+        } catch { denied.sameOrigin++; recordBlocked(url, request.method(), "fetch-error"); await route.abort("failed").catch(() => {}); }
       } else {
         if (!["GET", "HEAD"].includes(request.method())) denied.mutation++;
         if (new URL(request.url()).origin === origin) denied.sameOrigin++;
         else denied.external++;
+        recordBlocked(url, request.method(), "denied");
         await route.abort("blockedbyclient");
       }
     });
@@ -203,11 +237,13 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     await robots.dispose();
 
     stage = "local resize browser";
+    resizeStep = "navigation";
     browserCookieCountBeforeNavigation = (await context.cookies()).length;
     check(browserCookieCountBeforeNavigation === 0, "browser-cookie-isolation");
     const response = await page.goto("/resize-image", { waitUntil: "domcontentloaded" });
     check(response?.status() === 200 && page.url() === origin + "/resize-image", "browser-navigation");
     check(await page.locator("html").getAttribute("lang") === "en", "rendered-lang");
+    resizeStep = "fixture";
     const image = await page.evaluate(() => {
       const canvas = document.createElement("canvas");
       canvas.width = 80; canvas.height = 40;
@@ -215,15 +251,20 @@ export async function runSmoke(browser, { origin, expectedSha }) {
       ctx.fillStyle = "#006386"; ctx.fillRect(0, 0, 80, 40);
       return canvas.toDataURL("image/png").split(",")[1];
     });
+    resizeStep = "source-selection";
     await page.locator('input[type="file"]').setInputFiles({ name: "synthetic-smoke.png", mimeType: "image/png", buffer: Buffer.from(image, "base64") });
     const width = page.getByRole("spinbutton", { name: "Width", exact: true });
     // Wait for actual source decode/hydration, not merely input presence.
+    resizeStep = "source-dimensions";
     await page.waitForFunction(() => Array.from(document.querySelectorAll('input[type="number"]')).some(el => el.value === "80"));
     check(await width.inputValue() === "80", "source-width");
+    resizeStep = "settings";
     await width.fill("40");
     check(await width.inputValue() === "40", "edited-width");
+    resizeStep = "processing";
     await page.getByRole("button", { name: "Resize Image", exact: true }).click();
     await page.getByRole("img", { name: "Output preview", exact: true }).waitFor({ state: "visible" });
+    resizeStep = "download";
     const pending = page.waitForEvent("download", { timeout: 15000 });
     await page.getByRole("button", { name: "Download Image", exact: true }).click();
     const download = await pending;
@@ -234,6 +275,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "mobile-overflow");
     results.push({ check: stage, status: "PASS", width: 40, height: 20, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
     await download.delete();
+    resizeStep = "complete";
     stage = "browser-network-safety";
     check(denied.mutation === 0 && denied.sameOrigin === 0 && denied.redirect === 0 && runtimeErrors === 0, "unexpected-request-or-runtime-error");
     results.push({ check: stage, status: "PASS" });
