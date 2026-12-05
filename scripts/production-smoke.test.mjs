@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { productionOptions, permittedRequest, validHealth, validMetadata, PRODUCTION_ORIGIN } from "./production-smoke-runner.mjs";
+import { productionOptions, permittedRequest, validHealth, validMetadata, redirectEvidence, PRODUCTION_ORIGIN } from "./production-smoke-runner.mjs";
 const sha = "a".repeat(40);
 describe("production smoke safety", () => {
   it("requires explicit opt-in and exact SHA and fixes production origin", () => {
@@ -25,6 +25,14 @@ describe("production smoke safety", () => {
     expect(validHealth({ ...body, token: "secret" }, headers, 200, sha)).toBe(false);
     expect(validHealth(body, headers, 503, sha)).toBe(false);
     expect(validHealth(body, { ...headers, "cache-control": "public" }, 200, sha)).toBe(false);
+  });
+  it("reports only sanitized categories for blocked redirects", () => {
+    const origin = PRODUCTION_ORIGIN;
+    expect(redirectEvidence(origin + "/resize-image", "/de/resize-image", 307, origin)).toEqual({ status: 307, from: "/resize-image", to: "/de/resize-image" });
+    expect(redirectEvidence(origin + "/resize-image", "https://example.test/private?token=secret", 302, origin)).toEqual({ status: 302, from: "/resize-image", to: "external" });
+    expect(redirectEvidence(origin + "/resize-image", "/api/private?token=secret", 302, origin)).toEqual({ status: 302, from: "/resize-image", to: "query-or-fragment" });
+    expect(redirectEvidence(origin + "/resize-image", "/private-secret-path", 302, origin)).toEqual({ status: 302, from: "/resize-image", to: "unexpected-path" });
+    expect(redirectEvidence(origin + "/resize-image", "", 302, origin).to).toBe("missing");
   });
   it("requires localized canonical/hreflang and correct index policy", () => {
     const path = "/workspace";

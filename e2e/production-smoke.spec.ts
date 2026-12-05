@@ -12,4 +12,7 @@ test("production smoke contract runs against local build only", async ({ browser
   await test.info().attach("local-production-smoke-report", { body: JSON.stringify(result, null, 2), contentType: "application/json" });
   expect(result.status, JSON.stringify(result)).toBe("PASS");
   expect(result.results).toHaveLength(27);
+  expect(result.browserCookieCountBeforeNavigation).toBe(0);
+  expect(result.redirects).toEqual([]);
+  expect(result.denied.redirect).toBe(0);
 });

@@ -1,6 +1,7 @@
 // Explicit, read-only production smoke. Never reuse the full E2E suite against production.
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { request as apiRequest } from "@playwright/test";
 
 export const PRODUCTION_ORIGIN = "https://optimges.com";
 const locales = [{ code: "en", prefix: "" }, { code: "vi", prefix: "/vi" }, { code: "de", prefix: "/de" }];
@@ -35,7 +36,22 @@ export function permittedRequest(value, method, origin) {
   } catch { return false; }
 }
 
-function check(condition, code) { if (!condition) throw new Error(code); }
+class SmokeCheckError extends Error {}
+function check(condition, code) { if (!condition) throw new SmokeCheckError(code); }
+
+// Only emit allowlisted route names/categories, never arbitrary Location URLs,
+// query strings, cookies, response bodies or network exception text.
+export function redirectEvidence(requestUrl, location, status, origin) {
+  const classify = value => {
+    const url = new URL(value, origin);
+    if (url.origin !== origin || url.username || url.password) return "external";
+    if (url.search || url.hash) return "query-or-fragment";
+    if (paths.has(url.pathname)) return url.pathname;
+    return permittedRequest(url.href, "GET", origin) ? "allowed-asset-or-probe" : "unexpected-path";
+  };
+  const safe = value => { try { return value ? classify(value) : "missing"; } catch { return "invalid"; } };
+  return { status, from: safe(requestUrl), to: safe(location) };
+}
 function cleanRoot(value, origin) { return value === origin ? origin + "/" : value; }
 
 export function validHealth(body, headers, status, sha) {
@@ -73,8 +89,20 @@ export async function runSmoke(browser, { origin, expectedSha }) {
   const denied = { external: 0, sameOrigin: 0, mutation: 0, prefetch: 0, redirect: 0 };
   let runtimeErrors = 0;
   let stage = "setup";
-  const report = () => ({ origin, expectedSha, checkedAt: new Date().toISOString(), results, denied, runtimeErrors });
+  let probe;
+  let browserCookieCountBeforeNavigation = null;
+  const redirects = [];
+  const report = () => ({ origin, expectedSha, checkedAt: new Date().toISOString(), results, denied, runtimeErrors,
+    browserCookieCountBeforeNavigation, redirects });
   try {
+    // context.request shares the browser's cookie jar. Explicit VI/DE HTTP
+    // probes may set NEXT_LOCALE, which would redirect the later unprefixed
+    // English navigation even with Accept-Language: en-US. Use an independent
+    // APIRequestContext for all HTTP probes; leave browser storage fresh.
+    probe = await apiRequest.newContext({
+      baseURL: origin,
+      extraHTTPHeaders: { "accept-language": "en-US,en;q=0.9", "cache-control": "no-cache" },
+    });
     await context.route("**/*", async route => {
       const request = route.request();
       const url = new URL(request.url());
@@ -93,6 +121,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
           const response = await route.fetch({ maxRedirects: 0, timeout: 12000 });
           if (response.status() >= 300 && response.status() < 400 && response.status() !== 304) {
             denied.redirect++;
+            if (redirects.length < 8) redirects.push(redirectEvidence(request.url(), response.headers().location, response.status(), origin));
             await route.abort("blockedbyclient");
           } else await route.fulfill({ response });
         } catch { denied.sameOrigin++; await route.abort("failed").catch(() => {}); }
@@ -109,10 +138,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     page.on("pageerror", () => { runtimeErrors++; });
     const get = async path => {
       check(httpPaths.has(path), "unexpected-http-path");
-      return context.request.get(origin + path, {
-        maxRedirects: 0, timeout: 12000,
-        headers: { "accept-language": "en-US,en;q=0.9", "cache-control": "no-cache" },
-      });
+      return probe.get(origin + path, { maxRedirects: 0, timeout: 12000 });
     };
     async function health(label) {
       stage = label;
@@ -177,6 +203,8 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     await robots.dispose();
 
     stage = "local resize browser";
+    browserCookieCountBeforeNavigation = (await context.cookies()).length;
+    check(browserCookieCountBeforeNavigation === 0, "browser-cookie-isolation");
     const response = await page.goto("/resize-image", { waitUntil: "domcontentloaded" });
     check(response?.status() === 200 && page.url() === origin + "/resize-image", "browser-navigation");
     check(await page.locator("html").getAttribute("lang") === "en", "rendered-lang");
@@ -211,9 +239,12 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     results.push({ check: stage, status: "PASS" });
     await health("final-health");
     return { ...report(), status: "PASS" };
-  } catch {
-    results.push({ check: stage, status: "FAIL" });
+  } catch (error) {
+    const reason = error instanceof SmokeCheckError ? error.message : error?.name === "TimeoutError" ? "timeout" : "browser-or-http-error";
+    results.push({ check: stage, status: "FAIL", reason });
     return { ...report(), status: "FAIL" };
-  } finally { await context.close(); }
+  } finally {
+    try { await probe?.dispose(); } finally { await context.close(); }
+  }
 }
 
