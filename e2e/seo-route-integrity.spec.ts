@@ -202,3 +202,23 @@ test("locale root renders correct language without JavaScript", async ({ browser
     await context.close();
   }
 });
+
+
+test("root metadata assets remain unlocalized and unknown localized pages return 404", async ({ request }) => {
+  const headers = { "accept-language": "de-DE,de;q=0.9" };
+  const og = await request.get("/opengraph-image", { maxRedirects: 0, headers });
+  expect(og.status()).toBe(200);
+  expect(og.headers()["content-type"]).toContain("image/png");
+  const bytes = await og.body();
+  expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  expect(bytes.readUInt32BE(16)).toBe(1200);
+  expect(bytes.readUInt32BE(20)).toBe(630);
+  const favicon = await request.get("/favicon.ico", { maxRedirects: 0, headers });
+  expect(favicon.status()).toBe(200);
+  expect(favicon.headers()["content-type"]).toMatch(/^image\//);
+  expect((await favicon.body()).length).toBeGreaterThan(0);
+  for (const prefix of ["/vi", "/de"]) {
+    const missing = await request.get(prefix + "/__p3_unknown_route__", { maxRedirects: 0, headers });
+    expect(missing.status()).toBe(404);
+  }
+});

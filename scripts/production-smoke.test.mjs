@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { productionOptions, permittedRequest, localBlobRequest, validHealth, validMetadata, redirectEvidence, PRODUCTION_ORIGIN } from "./production-smoke-runner.mjs";
+import { productionOptions, permittedRequest, localBlobRequest, validHealth, validMetadata, validSitemapInventory, redirectEvidence, PRODUCTION_ORIGIN } from "./production-smoke-runner.mjs";
 const sha = "a".repeat(40);
 describe("production smoke safety", () => {
   it("requires explicit opt-in and exact SHA and fixes production origin", () => {
@@ -64,13 +64,43 @@ describe("production smoke safety", () => {
   it("requires localized canonical/hreflang and correct index policy", () => {
     const path = "/workspace";
     const origin = PRODUCTION_ORIGIN;
-    const data = { graphLocale: ["vi_VN"], titleCount: 1, title: "Workspace", description: ["Description"],
+    const data = { lang: "vi", graphLocale: ["vi_VN"], titleCount: 1, title: "Workspace", description: ["Description"],
       canonical: [origin + "/vi" + path], alternates: [["en", origin + path], ["vi", origin + "/vi" + path], ["de", origin + "/de" + path], ["x-default", origin + path]], robots: "noindex, follow" };
     const locale = { code: "vi", prefix: "/vi" };
     expect(validMetadata(data, locale, path, origin)).toBe(true);
     expect(validMetadata({ ...data, graphLocale: ["en_US"] }, locale, path, origin)).toBe(false);
+    expect(validMetadata({ ...data, lang: "en" }, locale, path, origin)).toBe(false);
+    expect(validMetadata({ ...data, lang: null }, locale, path, origin)).toBe(false);
     expect(validMetadata({ ...data, robots: "index" }, locale, path, origin)).toBe(false);
     expect(validMetadata({ ...data, canonical: [origin + path] }, locale, path, origin)).toBe(false);
     expect(validMetadata({ ...data, alternates: data.alternates.slice(1) }, locale, path, origin)).toBe(false);
+  });
+});
+
+
+describe("exact public sitemap inventory", () => {
+  it("rejects substituted or duplicated paths even with the original count", () => {
+    const staticRoutes = [
+      "/", "/compress-image", "/resize-image", "/image-workflow", "/upscale-image", "/remove-metadata",
+      "/remove-background", "/crop-image", "/convert-to-jpg", "/convert-to-jpg/png",
+      "/convert-to-jpg/webp", "/convert-to-jpg/svg", "/convert-to-webp",
+      "/convert-to-webp/jpg", "/convert-to-webp/png", "/convert-to-webp/svg",
+      "/convert-to-png", "/convert-to-png/jpg", "/convert-to-png/webp",
+      "/convert-to-png/svg", "/convert-to-svg", "/resize-instagram", "/resize-tiktok",
+      "/resize-youtube", "/resize-facebook", "/blog", "/about", "/privacy", "/terms",
+    ];
+    const routes = [
+      ...staticRoutes,
+      ...["10kb", "20kb", "50kb", "100kb", "200kb", "300kb", "500kb", "1mb", "2mb"].map(size => "/compress-image-to/" + size),
+      ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
+    ];
+    const urls = ["", "/vi", "/de"].flatMap(prefix => routes.map(path => PRODUCTION_ORIGIN + (path === "/" ? prefix || "/" : prefix + path)));
+    expect(urls).toHaveLength(138);
+    expect(validSitemapInventory([...urls].reverse(), PRODUCTION_ORIGIN)).toBe(true);
+    const substituted = [...urls]; substituted[20] = PRODUCTION_ORIGIN + "/not-a-canonical-tool";
+    expect(validSitemapInventory(substituted, PRODUCTION_ORIGIN)).toBe(false);
+    const duplicates = [...urls]; duplicates[20] = duplicates[21];
+    expect(validSitemapInventory(duplicates, PRODUCTION_ORIGIN)).toBe(false);
+    expect(validSitemapInventory(urls.slice(1), PRODUCTION_ORIGIN)).toBe(false);
   });
 });

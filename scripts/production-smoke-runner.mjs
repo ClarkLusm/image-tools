@@ -6,6 +6,26 @@ import { request as apiRequest } from "@playwright/test";
 export const PRODUCTION_ORIGIN = "https://optimges.com";
 const locales = [{ code: "en", prefix: "" }, { code: "vi", prefix: "/vi" }, { code: "de", prefix: "/de" }];
 const pages = ["/", "/resize-image", "/image-workflow", "/convert-to-jpg", "/compress-image", "/workspace"];
+// Independent release acceptance inventory; do not import the site's sitemap generator.
+const staticRoutes = [
+  "/", "/compress-image", "/resize-image", "/image-workflow", "/upscale-image", "/remove-metadata",
+  "/remove-background", "/crop-image", "/convert-to-jpg", "/convert-to-jpg/png",
+  "/convert-to-jpg/webp", "/convert-to-jpg/svg", "/convert-to-webp",
+  "/convert-to-webp/jpg", "/convert-to-webp/png", "/convert-to-webp/svg",
+  "/convert-to-png", "/convert-to-png/jpg", "/convert-to-png/webp",
+  "/convert-to-png/svg", "/convert-to-svg", "/resize-instagram", "/resize-tiktok",
+  "/resize-youtube", "/resize-facebook", "/blog", "/about", "/privacy", "/terms",
+];
+const routes = [
+  ...staticRoutes,
+  ...["10kb", "20kb", "50kb", "100kb", "200kb", "300kb", "500kb", "1mb", "2mb"].map(size => "/compress-image-to/" + size),
+  ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
+];
+export function validSitemapInventory(urls, origin) {
+  const expected = locales.flatMap(({ prefix }) => routes.map(path => origin + localPath(prefix, path)));
+  return Array.isArray(urls) && urls.length === expected.length && new Set(urls).size === expected.length &&
+    expected.every(url => urls.includes(url));
+}
 const localPath = (prefix, path) => path === "/" ? prefix || "/" : prefix + path;
 const paths = new Set(locales.flatMap(({ prefix }) => [
   ...pages.map(path => localPath(prefix, path)), prefix + "/png-to-jpg",
@@ -84,7 +104,7 @@ export function validMetadata(data, locale, path, origin) {
   alternate.push(["x-default", origin + localPath("", path)]);
   const actual = data.alternates.map(([code, href]) => [code, cleanRoot(href, origin)]);
   const graphLocale = { en: "en_US", vi: "vi_VN", de: "de_DE" }[locale.code];
-  return data.graphLocale.length === 1 && data.graphLocale[0] === graphLocale && data.titleCount === 1 && !!data.title.trim() &&
+  return data.lang === locale.code && data.graphLocale.length === 1 && data.graphLocale[0] === graphLocale && data.titleCount === 1 && !!data.title.trim() &&
     data.description.length === 1 && !!data.description[0].trim() &&
     data.canonical.length === 1 && cleanRoot(data.canonical[0], origin) === expected &&
     JSON.stringify(actual.sort()) === JSON.stringify(alternate.sort()) &&
@@ -103,7 +123,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     acceptDownloads: true, viewport: { width: 390, height: 844 },
   });
   const results = [];
-  const denied = { external: 0, sameOrigin: 0, mutation: 0, prefetch: 0, redirect: 0 };
+  const denied = { external: 0, sameOrigin: 0, mutation: 0, prefetch: 0, redirect: 0, httpError: 0 };
   let runtimeErrors = 0;
   let stage = "setup";
   let probe;
@@ -156,7 +176,13 @@ export async function runSmoke(browser, { origin, expectedSha }) {
             denied.redirect++;
             if (redirects.length < 8) redirects.push(redirectEvidence(request.url(), response.headers().location, response.status(), origin));
             await route.abort("blockedbyclient");
-          } else await route.fulfill({ response });
+          } else {
+            if (response.status() >= 400) {
+              denied.httpError++;
+              recordBlocked(url, request.method(), "http-error");
+            }
+            await route.fulfill({ response });
+          }
         } catch { denied.sameOrigin++; recordBlocked(url, request.method(), "fetch-error"); await route.abort("failed").catch(() => {}); }
       } else {
         if (!["GET", "HEAD"].includes(request.method())) denied.mutation++;
@@ -194,6 +220,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
           const doc = new DOMParser().parseFromString(source, "text/html");
           const attrs = (selector, attribute) => [...doc.querySelectorAll(selector)].map(n => n.getAttribute(attribute) ?? "");
           return {
+            lang: doc.documentElement.getAttribute("lang"),
             graphLocale: attrs('meta[property="og:locale"]', "content"), title: doc.title, titleCount: doc.querySelectorAll("title").length,
             description: attrs('meta[name="description"]', "content"),
             canonical: attrs('link[rel="canonical"]', "href"),
@@ -217,17 +244,10 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     check(sitemap.status() === 200, "sitemap-http");
     const urls = await page.evaluate(source => {
       const doc = new DOMParser().parseFromString(source, "application/xml");
+      if (doc.querySelector("parsererror")) return [];
       return [...doc.getElementsByTagName("loc")].map(node => node.textContent?.trim());
     }, await sitemap.text());
-    check(urls.length === 138 && new Set(urls).size === 138, "sitemap-inventory-count");
-    check(urls.every(value => {
-      const url = new URL(value);
-      return url.origin === origin && !url.search && !url.hash && !url.pathname.endsWith("/workspace") &&
-        !url.pathname.startsWith("/api/") && !url.pathname.endsWith("/png-to-jpg");
-    }), "sitemap-origin-or-exclusions");
-    for (const locale of locales) for (const path of pages.filter(p => p !== "/workspace")) {
-      check(urls.includes(origin + localPath(locale.prefix, path)), "sitemap-missing-route");
-    }
+    check(validSitemapInventory(urls, origin), "sitemap-inventory");
     results.push({ check: stage, status: "PASS", count: urls.length });
     await sitemap.dispose();
     stage = "robots";
@@ -277,7 +297,7 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     await download.delete();
     resizeStep = "complete";
     stage = "browser-network-safety";
-    check(denied.mutation === 0 && denied.sameOrigin === 0 && denied.redirect === 0 && runtimeErrors === 0, "unexpected-request-or-runtime-error");
+    check(denied.mutation === 0 && denied.sameOrigin === 0 && denied.redirect === 0 && denied.httpError === 0 && runtimeErrors === 0, "unexpected-request-or-runtime-error");
     results.push({ check: stage, status: "PASS" });
     await health("final-health");
     return { ...report(), status: "PASS" };

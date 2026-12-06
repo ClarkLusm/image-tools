@@ -29,3 +29,8 @@ All three browser engines failed at local resize browser navigation, including r
 ## Merged result
 
 Final #37 CI 47526407629: 152 unit / 432 E2E all passed, packaged health PASS, local performance report 30/30 PASS. #37 merged; latest audited main 539a55e82d2b05904f22170a41ea6ba2b516ba75 includes all P3 work. These smoke runs used localhost, not optimges.com. Production run remains BLOCKED until operator can perform the approved CLI against exact deployed SHA. See [P3 final integration audit](optimges-p3-final-integration-audit.md).
+
+
+## Post-#52 acceptance hardening
+
+The same 27 named checks now require raw HTML `lang` for every probed locale, exact 138 canonical sitemap URLs (not just count and a representative subset), well-formed sitemap XML, and zero HTTP errors (4xx/5xx) on allowed browser requests. The browser guard still refuses redirects, mutations, unapproved same-origin paths and third-party requests; no production run or new backend access. Reports record only bounded sanitized path categories, not response bodies or arbitrary URLs. CI exercises the unchanged operator scope on loopback only. Existing resize download validation remains.

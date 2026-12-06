@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareLab, productionOptions, requestDecision, validateHealth, PROD_ORIGIN } from "./performance-evidence.mjs";
+import { compareLab, comparePairedLab, productionOptions, requestDecision, validateHealth, PROD_ORIGIN } from "./performance-evidence.mjs";
 const sha = "a".repeat(40);
 const profiles = [{ name: "desktop", cpu: 1 }, { name: "mobile-emulated", cpu: 4 }];
 const routes = ["/", "/compress-image", "/resize-image", "/crop-image", "/upscale-image"];
@@ -68,5 +68,32 @@ describe("P3.5 performance evidence", () => {
     expect(c.groups[0].metrics.lcpMs.status).toBe("MISSING");
     expect(c.groups[1].metrics.searchMs).toBeUndefined();
     expect(compareLab(report(), report()).status).toBe("WITHIN_BUDGET");
+  });
+});
+
+
+describe("paired local performance evidence", () => {
+  const candidate = "b".repeat(40);
+  const capture = (commit, minute) => ({ ...report(), commit, date: new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString() });
+  const pair = () => ({ before1: capture(sha, 0), after1: capture(candidate, 1), after2: capture(candidate, 2), before2: capture(sha, 3) });
+  it("validates all four comparisons and intended revisions", () => {
+    const result = comparePairedLab(pair(), sha, candidate);
+    expect(result.status).toBe("WITHIN_BUDGET");
+    expect(Object.keys(result.comparisons)).toHaveLength(4);
+    expect(comparePairedLab(pair(), sha, sha).status).toBe("BLOCKED");
+  });
+  it("rejects stale, duplicate, reversed or mismatched captures", () => {
+    const p = pair();
+    expect(comparePairedLab({ ...p, after2: p.after1 }, sha, candidate).reason).toBe("paired-capture-order");
+    expect(comparePairedLab({ ...p, before2: p.after2 }, sha, candidate).reason).toBe("paired-revision-mismatch");
+    expect(comparePairedLab({ ...p, before1: p.before2 }, sha, candidate).reason).toBe("paired-capture-order");
+  });
+  it("propagates missing metrics and repeat noise, not just before/after verdicts", () => {
+    const p = pair();
+    p.after2.samples[0].metrics.lcpMs = null;
+    expect(comparePairedLab(p, sha, candidate).status).toBe("BLOCKED");
+    const q = pair();
+    for (const row of q.before2.samples) row.metrics.lcpMs = 1500;
+    expect(comparePairedLab(q, sha, candidate).status).toBe("REVIEW");
   });
 });
