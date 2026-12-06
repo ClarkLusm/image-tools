@@ -11,7 +11,11 @@ test("production smoke contract runs against local build only", async ({ browser
   const result = await runSmoke(browser, { origin: url.origin, expectedSha: sha });
   await test.info().attach("local-production-smoke-report", { body: JSON.stringify(result, null, 2), contentType: "application/json" });
   expect(result.status, JSON.stringify(result)).toBe("PASS");
-  expect(result.results).toHaveLength(27);
+  expect(result.results).toHaveLength(29);
+  expect(result.results).toEqual(expect.arrayContaining([
+    expect.objectContaining({ check: "public asset /opengraph-image", status: "PASS" }),
+    expect.objectContaining({ check: "public asset /favicon.ico", status: "PASS" }),
+  ]));
   expect(result.browserCookieCountBeforeNavigation).toBe(0);
   expect(result.redirects).toEqual([]);
   expect(result.denied.redirect).toBe(0);

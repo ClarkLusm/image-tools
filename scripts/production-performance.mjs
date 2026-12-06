@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { PROFILES, ROUTES, SAMPLES, installObservers, captureInitial, exercise, summarize, median, failureKind } from "./performance-baseline.mjs";
-import { productionOptions, requestDecision, validateHealth } from "./performance-evidence.mjs";
+import { productionOptions, requestDecision, validateHealth, resourceFailureKind } from "./performance-evidence.mjs";
 
 function installExtraObservers() {
   const state = { events: [], supported: PerformanceObserver.supportedEntryTypes.includes("event") };
@@ -52,7 +52,7 @@ async function sample(browser, options, profile, route, index) {
     isMobile: profile.mobile, hasTouch: profile.mobile, locale: "en-US", serviceWorkers: "block",
   });
   const result = { profile: profile.name, route, sample: index, status: "FAIL", metrics: {},
-    blocked: { external: 0, mutation: 0, unexpected: 0, prefetch: 0 }, runtimeErrors: 0, guardErrors: 0, workers: 0 };
+    blocked: { external: 0, mutation: 0, unexpected: 0, prefetch: 0 }, resourceFailures: { http: 0, redirect: 0, transport: 0 }, runtimeErrors: 0, guardErrors: 0, workers: 0 };
   try {
     await context.addInitScript(installObservers);
     await context.addInitScript(installExtraObservers);
@@ -60,6 +60,13 @@ async function sample(browser, options, profile, route, index) {
     page.setDefaultTimeout(10000);
     page.on("pageerror", () => { result.runtimeErrors++; });
     page.on("worker", () => { result.workers++; });
+    function observeResource(request, status) {
+      const decision = requestDecision(request.url(), request.method(), request.headers(), options.origin);
+      const kind = resourceFailureKind(decision, status);
+      if (kind) result.resourceFailures[kind]++;
+    }
+    page.on("response", response => observeResource(response.request(), response.status()));
+    page.on("requestfailed", request => observeResource(request, null));
     const cdp = await context.newCDPSession(page);
     result.stage = "guard-and-profile";
     // Page-target interception includes redirected requests, without replacing
@@ -104,7 +111,8 @@ async function sample(browser, options, profile, route, index) {
     result.metrics.observedInteractionCount = extra.observedInteractionCount;
     result.metrics.eventTimingSupported = extra.eventTimingSupported;
     result.metrics.jsHeapAfterBytes = extra.jsHeapUsedBytes;
-    if (result.blocked.mutation || result.blocked.unexpected || result.guardErrors || result.runtimeErrors || result.workers) {
+    if (result.blocked.mutation || result.blocked.unexpected || result.guardErrors || result.runtimeErrors || result.workers ||
+        Object.values(result.resourceFailures).some(count => count > 0)) {
       throw new Error("Unexpected network, runtime or worker activity.");
     }
     if (!["ttfbMs", "fcpMs", "lcpMs", "cls"].every(key => Number.isFinite(result.metrics[key]))) throw new Error("Missing core lab measurements.");

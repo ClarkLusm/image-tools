@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareLab, comparePairedLab, productionOptions, requestDecision, validateHealth, PROD_ORIGIN } from "./performance-evidence.mjs";
+import { compareLab, comparePairedLab, productionOptions, requestDecision, validateHealth, resourceFailureKind, PROD_ORIGIN } from "./performance-evidence.mjs";
 const sha = "a".repeat(40);
 const profiles = [{ name: "desktop", cpu: 1 }, { name: "mobile-emulated", cpu: 4 }];
 const routes = ["/", "/compress-image", "/resize-image", "/crop-image", "/upscale-image"];
@@ -30,7 +30,7 @@ describe("P3.5 performance evidence", () => {
     expect(requestDecision("https://api.optimges.com/v1", "GET")).toBe("external");
   });
   it("checks release identity, response status and no-store", () => {
-    const headers = new Headers({ "content-type": "application/json", "cache-control": "no-store" });
+    const headers = new Headers({ "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" });
     const body = { service: "optimges-web", status: "ok", releaseSha: sha };
     expect(validateHealth(200, headers, body, sha)).toBe(true);
     expect(validateHealth(200, headers, { ...body, token: "secret" }, sha)).toBe(false);
@@ -95,5 +95,18 @@ describe("paired local performance evidence", () => {
     const q = pair();
     for (const row of q.before2.samples) row.metrics.lcpMs = 1500;
     expect(comparePairedLab(q, sha, candidate).status).toBe("REVIEW");
+  });
+});
+
+
+describe("production lab resource failure classification", () => {
+  it("fails allowed HTTP errors, redirects and transport errors but not deliberate blocks", () => {
+    for (const status of [400, 404, 500, 503]) expect(resourceFailureKind("allow", status)).toBe("http");
+    expect(resourceFailureKind("allow", 302)).toBe("redirect");
+    expect(resourceFailureKind("allow", null)).toBe("transport");
+    for (const status of [200, 206, 304]) expect(resourceFailureKind("allow", status)).toBeNull();
+    for (const decision of ["external", "prefetch", "unexpected", "mutation"]) {
+      expect(resourceFailureKind(decision, null)).toBeNull();
+    }
   });
 });

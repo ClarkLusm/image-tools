@@ -1,4 +1,5 @@
 // Pure helpers: no browser, production network, or filesystem access.
+import { validImageProxyQuery, validReleaseHealth } from "./public-probe-contract.mjs";
 export const PROD_ORIGIN = "https://optimges.com";
 const SHA = /^[0-9a-f]{40}$/;
 const ROUTES = ["/", "/compress-image", "/resize-image", "/crop-image", "/upscale-image"];
@@ -27,18 +28,14 @@ export function requestDecision(value, method, headers = {}, origin = PROD_ORIGI
     if (ROUTES.includes(url.pathname) && !url.search) return "allow";
     if (url.pathname.startsWith("/_next/static/") && !url.pathname.includes("..")) return "allow";
     if (url.pathname === "/_next/image") {
-      const image = url.searchParams.get("url");
-      return PUBLIC_ASSETS.has(image) ? "allow" : "unexpected";
+      return validImageProxyQuery(url.searchParams, PUBLIC_ASSETS) ? "allow" : "unexpected";
     }
     if (!url.search && PUBLIC_ASSETS.has(url.pathname)) return "allow";
     return "unexpected";
   } catch { return "unexpected"; }
 }
 export function validateHealth(status, headers, body, sha) {
-  return status === 200 && (headers.get("content-type") ?? "").includes("application/json") &&
-    (headers.get("cache-control") ?? "").includes("no-store") &&
-    body?.service === "optimges-web" && body.status === "ok" && body.releaseSha === sha &&
-    Object.keys(body).sort().join(",") === "releaseSha,service,status";
+  return validReleaseHealth(status, headers, body, sha);
 }
 
 const BUDGETS = {
@@ -137,4 +134,15 @@ export function comparePairedLab(reports, baseline, candidate) {
   const statuses = Object.values(comparisons).map(comparison => comparison.status);
   return { status: statuses.includes("BLOCKED") ? "BLOCKED" : statuses.includes("REVIEW") ? "REVIEW" : "WITHIN_BUDGET",
     baseline, candidate, comparisons, scope: "ABBA capture identity and local regression screening; timestamps do not attest same runner or field performance" };
+}
+
+
+// Only evaluate requests accepted by the existing read-only guard. Expected
+// prefetch/third-party aborts are not resource failures. Never record raw URLs.
+export function resourceFailureKind(decision, status) {
+  if (decision !== "allow") return null;
+  if (status === null) return "transport";
+  if (status >= 400 && status <= 599) return "http";
+  if (status >= 300 && status < 400 && status !== 304) return "redirect";
+  return null;
 }

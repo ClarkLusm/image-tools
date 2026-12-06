@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { request as apiRequest } from "@playwright/test";
+import { validImageProxyQuery, validReleaseHealth, publicImageContract } from "./public-probe-contract.mjs";
 
 export const PRODUCTION_ORIGIN = "https://optimges.com";
 const locales = [{ code: "en", prefix: "" }, { code: "vi", prefix: "/vi" }, { code: "de", prefix: "/de" }];
@@ -30,7 +31,7 @@ const localPath = (prefix, path) => path === "/" ? prefix || "/" : prefix + path
 const paths = new Set(locales.flatMap(({ prefix }) => [
   ...pages.map(path => localPath(prefix, path)), prefix + "/png-to-jpg",
 ]));
-const httpPaths = new Set([...paths, "/api/health", "/robots.txt", "/sitemap.xml"]);
+const httpPaths = new Set([...paths, "/api/health", "/robots.txt", "/sitemap.xml", "/opengraph-image", "/favicon.ico"]);
 const shaPattern = /^[0-9a-f]{40}$/;
 const publicAssets = new Set(["/logo.webp", "/no-image.svg", "/favicon.ico", ...["background.png","cn.svg","de.svg","demo-portrait.jpg","en.svg","es.svg","fr.svg","hero-raster-to-svg.webp","jp.svg","ko.svg","raster-vs-vector-zoom.webp","svg-use-cases.webp","transparent-bg.jpg","uk.svg","vi.svg"].map(name => "/images/" + name)]);
 
@@ -66,8 +67,7 @@ export function permittedRequest(value, method, origin) {
     if (url.pathname.startsWith("/_next/static/")) return true;
     if (url.pathname === "/_next/image") {
       // Only same-origin relative image assets, never an arbitrary remote image proxy.
-      const image = url.searchParams.get("url") ?? "";
-      return publicAssets.has(image);
+      return validImageProxyQuery(url.searchParams, publicAssets);
     }
     return !url.search && publicAssets.has(url.pathname);
   } catch { return false; }
@@ -92,11 +92,7 @@ export function redirectEvidence(requestUrl, location, status, origin) {
 function cleanRoot(value, origin) { return value === origin ? origin + "/" : value; }
 
 export function validHealth(body, headers, status, sha) {
-  return status === 200 && (headers["content-type"] ?? "").includes("application/json") &&
-    (headers["cache-control"] ?? "").includes("no-store") &&
-    (headers["x-robots-tag"] ?? "").includes("noindex") &&
-    body?.service === "optimges-web" && body?.status === "ok" && body?.releaseSha === sha &&
-    Object.keys(body).sort().join(",") === "releaseSha,service,status";
+  return validReleaseHealth(status, headers, body, sha);
 }
 export function validMetadata(data, locale, path, origin) {
   const expected = origin + localPath(locale.prefix, path);
@@ -255,6 +251,16 @@ export async function runSmoke(browser, { origin, expectedSha }) {
     check(robots.status() === 200 && (await robots.text()).split(/\r?\n/).some(line => line.trim() === "Sitemap: " + origin + "/sitemap.xml"), "robots-contract");
     results.push({ check: stage, status: "PASS" });
     await robots.dispose();
+
+    for (const path of ["/opengraph-image", "/favicon.ico"]) {
+      stage = "public asset " + path;
+      const response = await get(path);
+      try {
+        const bytes = await response.body();
+        check(publicImageContract(path, response.status(), response.headers()["content-type"], bytes), "public-image-contract");
+        results.push({ check: stage, status: "PASS", bytes: bytes.length });
+      } finally { await response.dispose(); }
+    }
 
     stage = "local resize browser";
     resizeStep = "navigation";

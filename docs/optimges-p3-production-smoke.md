@@ -34,3 +34,8 @@ Final #37 CI 47526407629: 152 unit / 432 E2E all passed, packaged health PASS, l
 ## Post-#52 acceptance hardening
 
 The same 27 named checks now require raw HTML `lang` for every probed locale, exact 138 canonical sitemap URLs (not just count and a representative subset), well-formed sitemap XML, and zero HTTP errors (4xx/5xx) on allowed browser requests. The browser guard still refuses redirects, mutations, unapproved same-origin paths and third-party requests; no production run or new backend access. Reports record only bounded sanitized path categories, not response bodies or arbitrary URLs. CI exercises the unchanged operator scope on loopback only. Existing resize download validation remains.
+
+
+## Post-#53 public asset and shared HTTP contract
+
+Current operator smoke has 29 named checks (previous 27 plus exact unlocalized Open Graph PNG 1200×630 and favicon ICO header/directory). Fixed public GET probes only, no redirects, no new uploads/jobs, no raw bodies saved. Both production guards now require one each of url/w/q for Next image proxy and allowlisted relative asset, positive integer width and quality 1–100. Both health adapters require exact JSON media type, no-store and noindex directives and exact release SHA/body schema. These checks validate basic asset signatures/dimensions and header contracts, not complete decoding, indexing or production acceptance. CI runs the smoke on loopback. Operator live execution remains deferred.
