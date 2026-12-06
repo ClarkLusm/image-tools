@@ -76,3 +76,23 @@ for (const [locale, title, close] of [
     await expect(button).toBeFocused();
   });
 }
+
+test("queue opens from a fresh route, restores focus and reopens with loaded details", async ({ page }) => {
+  await page.goto("/resize-image");
+  const trigger = page.getByRole("button", { name: "Processing queue", exact: true });
+  const queue = page.getByRole("dialog", { name: "Processing queue", exact: true });
+  await expect(queue).toHaveCount(0);
+  await trigger.click();
+  await expect(queue).toBeVisible();
+  const close = queue.getByRole("button", { name: "Close queue", exact: true });
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(queue).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.press("Enter");
+  await expect(queue.getByText("No tasks yet.", { exact: true })).toBeVisible();
+  await expect(queue.getByRole("button", { name: "Clear finished", exact: true })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(queue).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
