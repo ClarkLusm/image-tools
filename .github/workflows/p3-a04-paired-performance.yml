@@ -13,13 +13,13 @@ concurrency:
 jobs:
   paired-lab:
     # Temporary, scoped experiment. No production network or jobs.
-    if: github.head_ref == 'perf/p3-a04-shared-queue' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.head_ref == 'perf/p3-a04-workspace-boundary' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     env:
       NEXT_PUBLIC_IMAGE_TOOLS_API_URL: http://localhost:3000/v1
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
-      BASELINE_SHA: a5329db695f38a2a256618e831cf00345703c17d
+      BASELINE_SHA: 5bd34fd46fcad116044cb5cb0112507d2d50b2ae
     steps:
       - uses: actions/checkout@v4
         with:
@@ -95,58 +95,6 @@ jobs:
             console.log(labels[i], comparisons[i].status);
           }
           if (comparisons.some(c => c.status === "BLOCKED")) process.exitCode = 1;
-          NODE
-      - name: Attribute baseline chunks in isolated source-map build
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Do not alter the measured builds or production config. Rebuild only
-          # the disposable baseline worktree after ABBA; never upload maps.
-          cd "$RUNNER_TEMP/perf-before"
-          node --input-type=module <<'NODE'
-          import { readFile, writeFile } from "node:fs/promises";
-          const file = "next.config.ts";
-          const old = await readFile(file, "utf8");
-          const marker = 'output: "standalone",';
-          if (!old.includes(marker)) throw new Error("Expected config missing");
-          await writeFile(file, old.replace(marker, marker + "\n  productionBrowserSourceMaps: true,"));
-          NODE
-          rm -rf .next
-          GITHUB_SHA="$BASELINE_SHA" pnpm build
-          node --input-type=module <<'NODE'
-          import { readdir, readFile, writeFile } from "node:fs/promises";
-          import { join } from "node:path";
-          const dir = ".next/static/chunks";
-          const root = join(process.env.RUNNER_TEMP, "perf-paired");
-          const report = JSON.parse(await readFile(join(root, "before-1.json"), "utf8"));
-          const measured = new Set(report.samples.flatMap(row => (row.metrics.jsChunks ?? []).map(chunk => chunk.name)));
-          const results = [];
-          function sources(map) {
-            return [...(Array.isArray(map.sources) ? map.sources : []), ...(map.sections ?? []).flatMap(section => section.map ? sources(section.map) : [])];
-          }
-          function label(value) {
-            if (typeof value !== "string") return null;
-            const clean = value.replaceAll("\\", "/").split(/[?#]/)[0];
-            const app = clean.match(/(?:^|\/)src\/(?:app|i18n|messages)\/[a-zA-Z0-9_./()\[\]@-]+$/);
-            if (app && !app[0].split("/").includes("..")) return app[0].replace(/^\//, "");
-            const packages = [...clean.matchAll(/(?:^|\/)node_modules\/((?:@[a-zA-Z0-9_.-]+\/)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)/g)];
-            return packages.length ? "package:" + packages.at(-1)[1] : null;
-          }
-          for (const name of (await readdir(dir)).filter(n => /^[a-zA-Z0-9._~-]+\.js\.map$/.test(n))) {
-            const map = JSON.parse(await readFile(join(dir, name), "utf8"));
-            const src = sources(map);
-            const chunk = name.slice(0, -4);
-            results.push({ chunk, exactMeasuredName: measured.has(chunk), sourceCount: src.length,
-              modules: [...new Set(src.map(label).filter(Boolean))].sort() });
-          }
-          const matched = results.filter(row => row.exactMeasuredName).length;
-          await writeFile(join(root, "baseline-module-membership.json"), JSON.stringify({
-            note: "Separate diagnostic build; names may differ from measured chunks. Source membership only, not per-module transfer size. No source maps or source contents exported.",
-            mapCount: results.length, exactMeasuredMatches: matched, chunks: results
-          }, null, 2));
-          if (!results.length) throw new Error("No browser source maps found");
-          console.log("Source map chunks:", results.length, "exact measured names:", matched);
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
