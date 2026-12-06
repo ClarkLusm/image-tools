@@ -100,3 +100,42 @@ OPTIMGES_PRODUCTION_SMOKE=yes OPTIMGES_EXPECTED_SHA=479efcdc76f139057dfb8cbe67eb
 ```
 
 Capture sanitized report and exact SHA/time. If public SHA differs or is missing, investigate release routing/CDN/cache and health before continuing; do not purge caches, redeploy or rollback merely on web extraction evidence. Complete synthetic local-only crop, JPG conversion, metadata removal and background removal with actual output validation and no server job submissions; independently inspect VPS current symlink/PM2 status if authorized. Check current UI on mobile/desktop and EN/VI/DE. P3-A02 and P4-A06 remain open. No app code, production configuration, deployment or backend mutations performed during this audit. Documentation-only PR is for evidence review; merging into main automatically triggers a new deployment and SHA, so recheck release identity on the next operator run.
+
+
+## 7. Owner direction and P3-A04 baseline refresh — 2026-12-06
+
+Owner requested closing P3-A02 and moving on after #47 merged. **P3-A02 CLOSED / DEFERRED by owner decision, not PASS.** The missing independent public SHA, 27-check smoke, local-only production journeys, browser UX and independent VPS inspection in section 6 remain unverified risks for final sign-off. No new production checks or uploads in this follow-up. P4-A06 remains conditional. Main at inspection: `12c725f46277055365cc3d0db0c48eda59ad1cce`.
+
+**P3-A03 BLOCKED / deferred:** repository provides a harness and example localhost endpoint, not a confirmed authorized non-production service, quota, CORS or controlled fixtures. No backend jobs attempted. Proceed with independent P3-A04 while prerequisites are missing.
+
+**P3-A04 IN PROGRESS:** inspected raw JSON in four downloaded GitHub artifacts, each 30/30 PASS; identical recorded schema, Node v22.23.5, Linux, Chromium 159.0.8154.6, profiles, localhost origin, cache, sample count and settle. These are distinct runner measurements, not same-host controlled experiments or live field data.
+
+| Source | Run | Artifact | Measured commit |
+| --- | --- | --- | --- |
+| pre-P4 | 47323320625 | 15835262111 | 6e6d98afc4fb53c7c7814f4793f37e434f1f1d5e |
+| #37 | 47526407629 | 15935074874 | b3126c5de3dd7d446df6db3ef712fd4e2a0cba88 |
+| #46 | 47547306142 | 15944708146 | 8c54755222bc739802aad04175c7bcc17048d9e1 |
+| #47 | 47596930734 | 15965297563 | cdbce1f887b2fff55663961aa3bb143dc4fdbf0c |
+
+#46 and #47 CI each passed 468 E2E. Recomputed raw medians (JS in bytes, time in ms):
+
+| Metric | pre-P4 | #37 | #46 | #47 |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop home JS | 253081 | 284230 | 225853 | 225853 |
+| Desktop compress JS | 282131 | 318349 | 355142 | 355142 |
+| Desktop resize JS | 254649 | 293062 | 329262 | 329262 |
+| Desktop crop/upscale JS (each) | 267175 | 306319 | 342208 | 342208 |
+| Mobile home LCP | 796 | 652 | 660 | 644 |
+| Mobile home blocking | 38 | 98 | 85 | 44 |
+| Mobile resize blocking | 44 | 100 | 89 | 51 |
+| Mobile resize upload ready | 94.609 | 159.523 | 143.406 | 120.254 |
+| Mobile resize processing | 496.803 | 534.928 | 527.090 | 578.377 |
+| Mobile resize live blob URLs after reset | 1 | 1 | 1 | 1 |
+
+Using the existing comparator margins independently on raw samples: pre-P4→#47 9 REVIEW metric/route/profile pairs (8 JS transfer pairs on four tool routes, mobile resize upload); #37→#47 8 (the same JS pairs); #46→#47 zero; no missing applicable metrics. Desktop home JS is down ~10.8% vs pre-P4, while tool routes are up ~26–29%. #46/#47 have identical desktop JS counts in bytes but notably different timing, consistent with runner noise; causality not established. Initial settled-window resource transfer is not total session cost or necessarily the same set of loaded chunks; do not attribute changes to the home redesign without tracing.
+
+Source review identifies candidates, not proven root causes: shared locale layout mounts WorkspaceTracker, navbar includes processing queue/theme controls, and compact compressor imports shared batch/export/API code. Investigate which chunks are actually loaded before changing lazy boundaries. This PR adds local-only per-sample `metrics.jsChunks` diagnostics (known static chunk basename, transfer/encoded/decoded bytes and request count; bounded 100, no URL/query). Existing summary/comparison metrics and production guard unchanged; no app runtime changes. Unit coverage for aggregation/filter/boundary. CI pending; local pnpm/Playwright unavailable.
+
+### Controlled next experiment
+
+On an approved machine use two clean detached Git worktrees with the verified pre-change and candidate commits. Build both with identical Node/pnpm/browser, lockfile, localhost environment variables (see CI); install Chromium once, no live API. Run `pnpm perf:lab` sequentially in ABBA order (baseline, candidate, candidate, baseline) on port 3100; copy each `performance-report.json` outside the worktree before the next run overwrites it. Record CPU/OS/load, exact SHA and all raw reports. For chunk diagnostics on both revisions use the identical reviewed diagnostic runner change without modifying the app code, and record that harness revision separately. Compare matched raw reports with `node scripts/compare-performance.mjs <before> <after>`; REVIEW is advisory. Use chunk names/decoded sizes and browser CPU profiling to select a single optimization, then repeat the same experiment and existing functional matrix. Do not claim an optimization or production CWV gain until measured. No workflow, production, dependency or deployment changes authorized by this PR.

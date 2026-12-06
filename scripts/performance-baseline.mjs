@@ -186,8 +186,28 @@ export function installObservers() {
   };
 }
 
-export async function captureInitial(page) {
-  return page.evaluate(() => {
+// Diagnostic only: keep known local Next chunk filenames and numeric sizes,
+// never raw URLs, queries, response bodies or third-party resources.
+export function summarizeLocalChunks(entries) {
+  const chunks = new Map();
+  for (const entry of entries) {
+    try {
+      const url = new URL(entry.name);
+      if (url.origin !== ORIGIN || url.search || url.hash || url.username || url.password ||
+          !/^\/_next\/static\/chunks\/[a-zA-Z0-9._~-]+\.js$/.test(url.pathname)) continue;
+      const sizes = [entry.transferSize, entry.encodedBodySize, entry.decodedBodySize];
+      if (!sizes.every(value => Number.isFinite(value) && value >= 0)) continue;
+      const name = url.pathname.split("/").pop();
+      const row = chunks.get(name) ?? { name, transferBytes: 0, encodedBytes: 0, decodedBytes: 0, requests: 0 };
+      row.transferBytes += sizes[0]; row.encodedBytes += sizes[1]; row.decodedBytes += sizes[2]; row.requests++;
+      chunks.set(name, row);
+    } catch { /* Ignore unrecognized resources. */ }
+  }
+  return [...chunks.values()].sort((a, b) => b.transferBytes - a.transferBytes || a.name.localeCompare(b.name)).slice(0, 100);
+}
+
+export async function captureInitial(page, includeLocalChunks = false) {
+  const { chunkTimings, ...metrics } = await page.evaluate(includeChunks => {
     const state = window.__optimgesPerf;
     const nav = performance.getEntriesByType("navigation")[0];
     const resources = performance.getEntriesByType("resource");
@@ -211,11 +231,13 @@ export async function captureInitial(page) {
       documentTransferBytes: nav?.transferSize ?? null,
       jsTransferBytes: js.reduce((sum, entry) => sum + entry.transferSize, 0),
       jsResourceCount: js.length,
+      chunkTimings: includeChunks ? js.map(entry => ({ name: entry.name, transferSize: entry.transferSize, encodedBodySize: entry.encodedBodySize, decodedBodySize: entry.decodedBodySize })) : [],
       fontTransferBytes: fonts.reduce((sum, entry) => sum + entry.transferSize, 0),
       fontResourceCount: fonts.length,
       observedUntilMs: performance.now(),
     };
-  });
+  }, includeLocalChunks);
+  return includeLocalChunks ? { ...metrics, jsChunks: summarizeLocalChunks(chunkTimings) } : metrics;
 }
 
 export async function exercise(page, route, metrics) {
@@ -299,7 +321,7 @@ async function sample(browser, profile, route, index) {
     await page.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" });
     await delay(1500);
     result.stage = "initial-metrics";
-    result.metrics = await captureInitial(page);
+    result.metrics = await captureInitial(page, true);
     result.metrics.workerCountBefore = workers;
     result.stage = "interaction";
     await exercise(page, route, result.metrics);
