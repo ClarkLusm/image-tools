@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { normalizeWorkspace, toolPath, PRESET_SLOTS } from "./personal-workspace";
+import { normalizeWorkspace, toolPath } from "./personal-workspace";
+import { PRESET_SLOTS } from "./workflow-preset-storage";
 
 describe("personal workspace privacy and validation", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
@@ -56,12 +57,13 @@ describe("personal workspace privacy and validation", () => {
     expect(data.get(w.WORKSPACE_KEY)).not.toContain("private-token");
     w.setTracking(false);
     expect(w.readWorkspace()).toEqual({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] });
-    w.savePresetSlot(PRESET_SLOTS[0], [{ kind: "resize", width: 320 }]);
-    w.savePresetSlot(PRESET_SLOTS[1], [{ kind: "metadata" }]);
-    expect(w.readPresetSlot(PRESET_SLOTS[0])).toEqual([{ kind: "resize", width: 320 }]);
-    expect(w.readPresetSlot(PRESET_SLOTS[1])).toEqual([{ kind: "metadata" }]);
-    w.deletePresetSlot(PRESET_SLOTS[1]);
-    expect(w.readPresetSlot(PRESET_SLOTS[1])).toBeNull();
+    const presets = await import("./workflow-preset-storage");
+    presets.savePresetSlot(PRESET_SLOTS[0], [{ kind: "resize", width: 320 }]);
+    presets.savePresetSlot(PRESET_SLOTS[1], [{ kind: "metadata" }]);
+    expect(presets.readPresetSlot(PRESET_SLOTS[0])).toEqual([{ kind: "resize", width: 320 }]);
+    expect(presets.readPresetSlot(PRESET_SLOTS[1])).toEqual([{ kind: "metadata" }]);
+    presets.deletePresetSlot(PRESET_SLOTS[1]);
+    expect(presets.readPresetSlot(PRESET_SLOTS[1])).toBeNull();
   });
 });
 
@@ -71,7 +73,7 @@ describe("workspace storage failure safeguards", () => {
     vi.resetModules();
     const w = await import("./personal-workspace");
     const original = JSON.stringify({ tracking: true, favorites: ["/resize-image"], recent: ["/crop-image"], history: [{ kind: "local", operation: "crop", status: "completed", at: Date.now() }] });
-    const data = new Map([[w.WORKSPACE_KEY, original], [w.PRESET_SLOTS[0], '[{"kind":"metadata"}]'], ["optimges.theme.v1", "dark"]]);
+    const data = new Map([[w.WORKSPACE_KEY, original], [PRESET_SLOTS[0], '[{"kind":"metadata"}]'], ["optimges.theme.v1", "dark"]]);
     const policy = { read: true, write: true, remove: true };
     vi.stubGlobal("window", new EventTarget());
     vi.stubGlobal("localStorage", {
@@ -107,7 +109,7 @@ describe("workspace storage failure safeguards", () => {
     expect(w.readWorkspaceStorageIssue()).toBe("privacy-removed");
     expect(w.readWorkspace()).toEqual({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] });
     expect(data.has(w.WORKSPACE_KEY)).toBe(false);
-    expect(data.get(w.PRESET_SLOTS[0])).toBe('[{"kind":"metadata"}]');
+    expect(data.get(PRESET_SLOTS[0])).toBe('[{"kind":"metadata"}]');
     expect(data.get("optimges.theme.v1")).toBe("dark");
     vi.resetModules();
     const fresh = await import("./personal-workspace");
