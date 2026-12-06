@@ -13,7 +13,7 @@ export function Footer() {
     <footer className="bg-surface border-t border-border/50 py-12 mt-auto">
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row md:flex-wrap justify-between items-center gap-6">
-          <Link href="/" aria-label={SITE_NAME} className="opacity-90">
+          <Link href="/" prefetch={false} aria-label={SITE_NAME} className="opacity-90">
             <BrandLogo
               iconClassName="h-10"
               textClassName="[&>span:first-child]:text-[1.6rem]"
