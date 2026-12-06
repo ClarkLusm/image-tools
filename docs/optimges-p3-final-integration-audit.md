@@ -72,3 +72,31 @@ Separate issue P3.6 noted: root layout initial html lang=en; locale layout chang
 - **P3-A06 — manual closure:** real device/AT matrix, actual zoom/native file dialog, storage-denial and peak memory tests, Search Console owner exports and actual indexing/CWV evidence. Retain physical evidence limitations and record dates/versions/expected vs actual. Final P0–P4 sign-off only when gates evidenced or owner explicitly accepts documented risk. These workstreams may proceed independently where prerequisites are met; no new product phase until acceptance/owner decision.
 
 See [handoff](optimges-v2-agent-handoff.md), [P4 audit](optimges-p4-final-integration-audit.md), [deployment](optimges-p3-deploy-safety.md), [smoke](optimges-p3-production-smoke.md), [backend](optimges-p3-backend-integration.md), [performance](optimges-p3-performance.md), [device/GSC](optimges-p3-device-search-console.md). Audit changes docs/QA guard/unit tests only; no app code, secrets, dependencies, deployment workflow, API/SEO routes or worker change. Revert this PR if necessary; no migration. No actual production or live backend run performed in this task.
+
+
+## 6. P3-A02 — 2026-12-06 verification attempt (PARTIAL / BLOCKED)
+
+Latest main at inspection: `479efcdc76f139057dfb8cbe67eb049401febd49` (PR #46 merged after #42–45). PR #46 [CI 47547306142](https://github.com/ClarkLusm/image-tools/actions/runs/47547306142) succeeded with 468 E2E executions. [Deployment 47592456329](https://github.com/ClarkLusm/image-tools/actions/runs/47592456329), build-release job 145901733859 and deploy job 145902028117, both success. Actual log inspection: packaged standalone health PASS for exact full SHA at 01:20:06 UTC; previous release health PASS (83b834e..., attempt 1), candidate health PASS (479efcd..., attempt 2), final candidate health PASS (attempt 1); release `71-1-479efcdc76f139057dfb8cbe67eb049401febd49` reported live at 01:20:50 UTC. This is deployment/loopback evidence, not independent public verification.
+
+| Check | Result / evidence |
+| --- | --- |
+| Exact packaged SHA and guarded activation | PASS, deployment logs above |
+| Direct public GET /api/health | BLOCKED: local curl exits 6, DNS resolution failure in execution environment |
+| Public web content | PARTIAL: indexed/extracted EN/VI/DE home and EN resize/crop/JPG/metadata/background pages accessible through web retrieval; EN home still shows legacy Start with Compress rather than latest quick-compress layout, VI/DE also legacy. Retrieval can be cached; no direct HTTP status, headers or release SHA. Possible stale index/cache or live mismatch, not established outage or confirmed wrong deployment. |
+| robots.txt, sitemap.xml | BLOCKED: web retrieval could not access them; no direct HTTP evidence |
+| 27-check guarded production smoke | NOT RUN: no verified public release SHA; direct DNS blocked and pnpm unavailable in execution environment |
+| Independent VPS symlink / PM2 | NOT RUN: no authorized shell access in this session |
+| Local-only production resize/crop/format/metadata/background download journeys | NOT RUN: no reachable live browser environment |
+| Header flag/theme/shortcut UI and mobile / SEO canonical/hreflang | NOT RUN on latest public release |
+| Server compression, target compression, SVG, upscale | OUT OF SCOPE: no production backend POST, jobs or uploads attempted |
+
+Operator continuation from approved network, in checkout of the release under test (install repository dependencies and Chromium if needed):
+
+```bash
+curl --fail --silent --show-error --max-time 10 https://optimges.com/api/health
+# Only proceed if public health says status ok, service optimges-web and full SHA
+# matches the currently deployed release. Recheck main/deploy if a newer release exists.
+OPTIMGES_PRODUCTION_SMOKE=yes OPTIMGES_EXPECTED_SHA=479efcdc76f139057dfb8cbe67eb049401febd49 pnpm test:production:smoke
+```
+
+Capture sanitized report and exact SHA/time. If public SHA differs or is missing, investigate release routing/CDN/cache and health before continuing; do not purge caches, redeploy or rollback merely on web extraction evidence. Complete synthetic local-only crop, JPG conversion, metadata removal and background removal with actual output validation and no server job submissions; independently inspect VPS current symlink/PM2 status if authorized. Check current UI on mobile/desktop and EN/VI/DE. P3-A02 and P4-A06 remain open. No app code, production configuration, deployment or backend mutations performed during this audit. Documentation-only PR is for evidence review; merging into main automatically triggers a new deployment and SHA, so recheck release identity on the next operator run.
