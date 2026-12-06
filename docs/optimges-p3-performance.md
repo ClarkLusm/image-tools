@@ -41,3 +41,8 @@ Exact https://optimges.com only; initial/final exact health SHA, 5 routes × 2 p
 ## Final audit update
 
 Final #37 local lab artifact 15935074874 (run 47526407629, synthetic merge b3126c5de3dd7d446df6db3ef712fd4e2a0cba88, 2026-12-05T13:52:36.841Z): 30/30 PASS, same reported environment/profiles as prior reports. Pre-P4 comparison flags 12 pairs, vs #38 6 pairs. Desktop JS transfer unchanged vs #38 and remains +12–15% vs #21; mobile blocking median home 38→68→98ms; upload 94.609→126.960→159.523ms; resize 496.803→645.386→534.928ms (latest within proposed margin vs #21). This supports investigating common bundle/main-thread work and upload readiness; timing differences across runners are not causal. The guard in production-performance also lacked the exact versioned favicon exception that #37 traces confirmed. Audit PR aligns this exception and HTTP protocol boundary, adds shared regression cases; it does not run the production lab or change runtime code. See [P3 final integration audit](optimges-p3-final-integration-audit.md).
+
+
+## Post-#53 production lab failure accounting
+
+The opt-in production lab now counts HTTP 4xx/5xx, non-304 redirects and transport failures of allowed page requests as sample failures. Intentional blocked external/prefetch traffic is excluded from these counters; existing unexpected/mutation, guard, worker and runtime-error rules remain. Only aggregate counts are emitted, no raw URLs. This is page-target observation during the sample, not proof of worker/network isolation. Shared health/image proxy checks are aligned with smoke. Local lab methodology, comparison budgets and production opt-in remain unchanged; no production lab was executed.

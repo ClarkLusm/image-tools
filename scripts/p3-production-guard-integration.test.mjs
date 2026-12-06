@@ -30,3 +30,25 @@ describe("P3 integrated production request boundaries", () => {
     });
   }
 });
+
+
+describe("shared public image proxy and health boundaries", () => {
+  it("rejects ambiguous, malformed or extra proxy parameters in both guards", () => {
+    const origin = PRODUCTION_ORIGIN;
+    for (const query of [
+      "url=%2Flogo.webp&url=%2Fapi%2Fjobs&w=256&q=75",
+      "url=%2Flogo.webp&w=256&w=512&q=75",
+      "url=%2Flogo.webp&w=256&q=75&q=80",
+      "url=%2Flogo.webp&w=0&q=75", "url=%2Flogo.webp&w=256&q=101",
+      "url=%2Flogo.webp&w=256&q=75&token=private",
+      "url=%2Flogo.webp&w=256", "url=%2Flogo.webp&w=1e3&q=75",
+    ]) {
+      const url = origin + "/_next/image?" + query;
+      expect(permittedRequest(url, "GET", origin)).toBe(false);
+      expect(requestDecision(url, "GET", {}, origin)).toBe("unexpected");
+    }
+    const valid = origin + "/_next/image?q=75&url=%2Flogo.webp&w=256";
+    expect(permittedRequest(valid, "GET", origin)).toBe(true);
+    expect(requestDecision(valid, "GET", {}, origin)).toBe("allow");
+  });
+});

@@ -204,3 +204,19 @@ The ordered plan has no five new product tasks after A06. Owner requested a furt
 5. Root route regression: avoid locale rewrite of exact /opengraph-image in proxy; verify actual PNG bytes and 1200×630 dimensions, favicon content and localized unknown route 404 under German Accept-Language. Existing 138 route suite/health checks retained.
 
 No live operator smoke, production performance run, authorized backend, physical device/AT or GSC export was available in this session. A02 remains owner-deferred, A03/A06 BLOCKED and P4-A06 CONDITIONAL. New batch pending actual CI; no test pass or live endpoint claim from code inspection alone. No dependencies or deploy workflow changed, no direct main push. Revert the focused commit if needed.
+
+
+## 12. Post-#53 evidence and final operator-probe hardening
+
+Owner merged #53, baseline main `fb89ee81786798d68ea7d729ce6e6e9d1706dda6`. [CI 47627750933](https://github.com/ClarkLusm/image-tools/actions/runs/47627750933): inspected job 146013005809, 177 unit tests (32 files), 480 E2E passed. [Deployment 47633329284](https://github.com/ClarkLusm/image-tools/actions/runs/47633329284): build-release 177 unit and packaged exact SHA health PASS; previous release, candidate and final candidate health PASS; release 78-1-fb89ee81786798d68ea7d729ce6e6e9d1706dda6 live at 09:30:42 UTC on 2026-12-06. Not independent public smoke.
+
+Downloaded actual #53 performance artifact 15979076100: 30/30 PASS, measured synthetic commit a4b890173ba4aad4b600415081b04c8f9634bd3b, 2026-12-06T08:33:47.109Z. Matched recorded Node 22.23.5, Chromium 159.0.8154.6, Linux, profiles, cache and settle vs #52 after-1. Recomputed medians: JS transfer identical across all ten route/profile groups; desktop home 222338, compress 315334, resize 290061, crop/upscale 302028 bytes; mobile home 216860, compress 215745, resize 259575, crop 261602, upscale 214022. Mobile home LCP 648→644ms, observed blocking 85→51ms; resize upload ready 126.73→102.07ms, processing 579.89→539.73ms. No metric crossed existing review margins against #52 after-1 in this cross-runner screening. No causal improvement claim. #53 metadata route regression and smoke tests passed in CI, not live public verification.
+
+Five follow-ups chosen under the existing P3 acceptance scope, not a new P5:
+1. Align both image proxy request guards: reject duplicate/missing/extra parameters and invalid widths/qualities, keep exact public asset allowlists; no wider network access.
+2. Align smoke and production lab release health checks: exact JSON media type, no-store and noindex directives, exact SHA and body schema. Preserve localhost null SHA for local smoke.
+3. Production lab resource failure accounting: allowed HTTP errors, redirects and transport failures count toward failed sample; no URL logging, intentional external/prefetch blocks excluded. No live run.
+4. Extend existing opt-in smoke to 29 checks with direct public Open Graph/favicons, PNG IHDR and ICO directory validation; no other uploads or API requests. Loopback regression required.
+5. Refresh the handoff current queue and acceptance record using verified #53 evidence. No automatic or indefinite expansion of audit work; next real acceptance work needs operator access/owner evidence, not additional synthetic passes.
+
+No runtime, dependencies, deployment workflow or backend contracts changed. Full CI pending; no local pnpm/Playwright installed. A02 remains owner-deferred, A03/A06 BLOCKED, P4-A06 CONDITIONAL; no P5 authorized. No real production probe, device/AT, Search Console or backend test executed by this batch. Revert the single commit if necessary.

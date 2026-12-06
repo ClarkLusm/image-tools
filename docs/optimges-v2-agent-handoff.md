@@ -1,8 +1,8 @@
 # Optimges V2 — Agent Handoff & Follow-up Plan
 
-**Last updated:** 2026-12-05  
+**Last updated:** 2026-12-06  
 **Repository:** `ClarkLusm/image-tools`  
-**Audited baseline:** `main` — `539a55e82d2b05904f22170a41ea6ba2b516ba75` (2026-12-05; recheck main before work)  
+**Audited baseline:** `main` — `fb89ee81786798d68ea7d729ce6e6e9d1706dda6` (2026-12-06; recheck main before work)  
 **Product direction:** Modern Minimal Utility SaaS — “Less noise. More utility.”
 
 > This is the handoff plan for the next agents. The planned V2 implementation phases are merged. The work below is post-merge verification, quality hardening and carefully scoped follow-up—not a request to redesign or rewrite the completed phases.
@@ -11,9 +11,9 @@
 
 ### Current execution queue — supersedes historical next-work recommendations below
 
-- [P3 Final Integration Audit and acceptance register](optimges-p3-final-integration-audit.md) is the current source of truth. All P1/P2 follow-up implementation, initial P4.1–P4.8 and A01–A05 automated follow-ups, and P3.1–P3.6 PRs #35–40 are merged; individual final PR CI passed. Main deployment run 47532097828 passed 164 unit tests, packaged SHA and previous/candidate/final loopback health. Full combined 441-execution browser matrix and 30-sample local lab need this integration PR's CI. No independent public smoke or actual live backend/device/Search Console sign-off.
-- Next: P3-A01 combined CI/evidence; P3-A02 independently run public production smoke and remaining P0 local-tool journey coverage with operator authorization; P3-A03 approved non-production backend acceptance; P3-A04 controlled performance regression analysis and focused optimization; P3-A05 localized SSR language/accessibility follow-up; P3-A06 real device, field CWV, Search Console/manual acceptance. These are audit workstreams, not new product phases. See detailed ordering/dependencies in audit. Do not open P5 or expand P4 scope without owner priority.
-- Current CI runs Chromium, Firefox and WebKit. The earlier baseline and P1–P2 task descriptions below are retained as historical requirements, not the current state or instructions to repeat merged work.
+- [P3 Final Integration Audit and acceptance register](optimges-p3-final-integration-audit.md) is the current source of truth. #53 merged, CI 47627750933 passed 177 unit / 480 E2E / 30 local lab samples. Deployment 47633329284 activated exact main SHA with guarded health. P3-A01 combined automation and A05 SSR fix verified; A04 local paired lab screening completed, not production/field acceptance.
+- P3-A02 owner-deferred (not PASS); A03 approved non-production service and A06 physical devices/AT/Search Console remain BLOCKED. P4-A06 conditional. Existing operator smoke/performance/QA harnesses are available; run only with documented authorized environment and exact deployed SHA. Do not create speculative tasks solely to fill a batch or mark blocked gates PASS. Before opening P5 or broader product scope, obtain owner priority.
+- This follow-up hardens public probe contracts and updates evidence. CI on this candidate remains pending. Once reviewed, next substantive work is actual authorized independent evidence or owner-prioritized new scope, not repeated mock-only sign-off.
 
 ### Historical V2 implementation evidence
 
