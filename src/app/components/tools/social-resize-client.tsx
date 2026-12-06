@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useDraftHistory } from "@/app/components/shared/use-draft-history";
 import { useLocale } from "next-intl";
 import type { PercentCrop } from "react-image-crop";
 import { Button } from "@/app/components/ui/button";
@@ -26,21 +26,20 @@ export default function SocialResizeClient({ presets, defaultPresetIndex = 0, ou
     pickText(locale, { en: "Resize failed. Try again.", vi: "Đổi kích thước thất bại. Hãy thử lại.", de: "Größenänderung fehlgeschlagen. Versuche es erneut." }),
   );
   const { processImage } = useImageWorker();
-  const [index, setIndex] = useState(defaultPresetIndex);
-  const [autoOptimize, setAutoOptimize] = useState(instagramOptimization);
-  const [selection, setSelection] = useState<PercentCrop>();
+  const edits = useDraftHistory<{ index: number; autoOptimize: boolean; selection?: PercentCrop }>({ index: defaultPresetIndex, autoOptimize: instagramOptimization });
+  const { index, autoOptimize, selection } = edits.value;
   const preset = presets[Math.max(0, Math.min(index, presets.length - 1))];
   const aspect = preset ? preset.width / preset.height : 1;
   const size = editor.source?.dimensions ?? null;
   const crop = selection ?? (size ? centeredPercentCrop(size, aspect) : undefined);
   const pixels = toSourceCrop(crop, size);
-  const changePreset = (value: number) => { setIndex(value); setSelection(undefined); };
+  const changePreset = (value: number) => edits.update(current => ({ ...current, index: value, selection: undefined }));
   const presetLabel = pickText(locale, { en: "Choose Format", vi: "Chọn định dạng", de: "Format wählen" });
-  return <ImageEditorWorkspace {...editor} interactive accept={ACCEPT}
-    onSelect={(file) => { if (editor.select(file)) setSelection(undefined); }}
-    onEdit={editor.edit} onReset={() => { editor.reset(); setSelection(undefined); }}
+  return <ImageEditorWorkspace {...editor} draftControls={edits} interactive accept={ACCEPT}
+    onSelect={(file) => { if (editor.select(file)) edits.reset({ index, autoOptimize }); }}
+    onEdit={editor.edit} onReset={() => { editor.reset(); edits.reset({ index, autoOptimize }); }}
     resetLabel={pickText(locale, { en: "Resize Another", vi: "Đổi ảnh khác", de: "Weiteres Bild anpassen" })}
-    canvas={editor.source && size && preset ? <CropCanvas url={editor.source.url} crop={crop} onChange={setSelection} aspect={aspect} disabled={editor.busy}
+    canvas={editor.source && size && preset ? <CropCanvas url={editor.source.url} crop={crop} onChange={selection => edits.update(current => ({ ...current, selection }), "crop")} onComplete={edits.finish} aspect={aspect} disabled={editor.busy}
       label={pickText(locale, { en: "Crop preview", vi: "Xem trước vùng cắt", de: "Zuschnittvorschau" })} /> : undefined}
     settings={<>
       <h2 className="text-base font-semibold">{presetLabel}</h2>
@@ -59,13 +58,13 @@ export default function SocialResizeClient({ presets, defaultPresetIndex = 0, ou
       {preset && <EditorDimensions label={pickText(locale, { en: "Output size", vi: "Kích thước đầu ra", de: "Ausgabegröße" })} size={preset} />}
       {pixels && <EditorDimensions label={pickText(locale, { en: "Crop area", vi: "Vùng cắt", de: "Zuschnittbereich" })} size={pixels} />}
       {instagramOptimization && <label className="flex min-h-11 items-start gap-3 rounded-ui-md border border-border p-3 text-sm">
-        <input type="checkbox" checked={autoOptimize} disabled={editor.busy} onChange={(event) => setAutoOptimize(event.target.checked)} className="mt-1 size-4 shrink-0 accent-primary" />
+        <input type="checkbox" checked={autoOptimize} disabled={editor.busy} onChange={(event) => { const autoOptimize = event.target.checked; edits.update(current => ({ ...current, autoOptimize })); }} className="mt-1 size-4 shrink-0 accent-primary" />
         <span><span className="font-medium">{pickText(locale, { en: "Instagram Optimization Engine", vi: "Bộ tối ưu Instagram", de: "Instagram-Optimierung" })}</span>
         <span className="mt-1 block text-xs text-muted-foreground">{pickText(locale, { en: "Export JPEG with quality tuning after crop and resize.", vi: "Xuất JPEG với tinh chỉnh chất lượng sau khi cắt và đổi kích thước.", de: "JPEG nach Zuschnitt und Skalierung mit angepasster Qualität exportieren." })}</span></span>
       </label>}
     </>}
     actions={<>
-      <Button variant="secondary" disabled={!size || editor.busy} onClick={() => setSelection(undefined)}>{pickText(locale, { en: "Reset Crop", vi: "Đặt lại vùng cắt", de: "Zuschnitt zurücksetzen" })}</Button>
+      <Button variant="secondary" disabled={!size || editor.busy} onClick={() => edits.update(current => ({ ...current, selection: undefined }))}>{pickText(locale, { en: "Reset Crop", vi: "Đặt lại vùng cắt", de: "Zuschnitt zurücksetzen" })}</Button>
       <Button disabled={!pixels || !preset} loading={editor.busy} onClick={() => {
         if (!pixels || !preset) return;
         void editor.run(async (file) => {

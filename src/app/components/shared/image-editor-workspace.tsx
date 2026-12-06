@@ -11,6 +11,7 @@ import { ToolWorkspace } from "./tool-workspace";
 import { ToolActionBar } from "./tool-action-bar";
 import { ToolFeedback } from "./tool-feedback";
 import { ZoomableImage } from "./preview-viewport";
+import { DraftHistoryControls, type DraftControls } from "./draft-history-controls";
 import { EditorHistoryPanel, type HistoryControls } from "./editor-history-panel";
 import { SingleExportSettings, useSingleExportName } from "./export-settings";
 import { ExportFormatSettings, type ConvertExport } from "./export-format-settings";
@@ -30,12 +31,12 @@ export function EditorImage({ url, alt }: { url: string; alt: string }) {
   );
 }
 
-export function CropCanvas({ url, crop, onChange, aspect, disabled, label }: {
+export function CropCanvas({ url, crop, onChange, onComplete, aspect, disabled, label }: {
   url: string; crop?: PercentCrop; onChange: (crop: PercentCrop) => void;
-  aspect?: number; disabled: boolean; label: string;
+  aspect?: number; disabled: boolean; label: string; onComplete?: () => void;
 }) {
   return (
-    <ReactCrop key={url} crop={crop} onChange={(_, percent) => onChange(percent)}
+    <ReactCrop key={url} crop={crop} onChange={(_, percent) => onChange(percent)} onComplete={onComplete}
       aspect={aspect || undefined} disabled={disabled} keepSelection
       className="max-w-full [&>.ReactCrop__child-wrapper]:max-w-full">
       <EditorImage url={url} alt={label} />
@@ -51,13 +52,13 @@ export function EditorDimensions({ label, size }: { label: string; size: ImageDi
 }
 
 export function ImageEditorWorkspace({ source, result, busy, error, resetKey, onSelect, onEdit, onReset,
-  settings, canvas, actions, accept, interactive = false, downloadLabel, editLabel, resetLabel, history, goToHistory, restoreOriginal, convertExport,
+  settings, canvas, actions, accept, interactive = false, downloadLabel, editLabel, resetLabel, history, goToHistory, restoreOriginal, convertExport, draftControls,
 }: {
   source: EditorSource | null; result: EditorResult | null; busy: boolean; error: string | null;
   resetKey: number; onSelect: (file: File) => void; onEdit: () => void; onReset: () => void;
   settings?: ReactNode; canvas?: ReactNode; actions?: ReactNode; accept?: Record<string, string[]>;
   interactive?: boolean; downloadLabel?: string; editLabel?: string; resetLabel?: string;
-  convertExport?: ConvertExport;
+  convertExport?: ConvertExport; draftControls?: DraftControls;
 } & HistoryControls) {
   const locale = useLocale();
   const exportName = useSingleExportName(result);
@@ -74,7 +75,7 @@ export function ImageEditorWorkspace({ source, result, busy, error, resetKey, on
             <SingleExportSettings filename={result.filename} blob={result.blob} dimensions={result.dimensions} draft={exportName.draft} onChange={exportName.setDraft} disabled={busy} />
             {convertExport && <ExportFormatSettings key={result.url} result={result} busy={busy} convert={convertExport} />}
             {result.note && <ToolFeedback tone="info">{result.note}</ToolFeedback>}
-          </> : settings}
+          </> : <>{settings}{draftControls && <DraftHistoryControls controls={draftControls} busy={busy || !source.dimensions} />}</>}
         </Card>
       ) : undefined} actions={source ? (
         <ToolActionBar className="sm:flex-wrap">

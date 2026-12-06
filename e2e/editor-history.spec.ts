@@ -83,3 +83,42 @@ for (const [locale, title, undo, redo, original] of [
     await expect(panel.getByRole("button", { name: original, exact: true })).toBeDisabled();
   });
 }
+
+
+test("settings undo/redo restores resize dimensions and lock atomically without processing", async ({ page }) => {
+  await page.goto("/resize-image");
+  await upload(page, "draft.png");
+  const width = page.getByRole("spinbutton", { name: "Width", exact: true });
+  const height = page.getByRole("spinbutton", { name: "Height", exact: true });
+  const controls = page.getByRole("group", { name: "Settings history" });
+  await expect(width).toHaveValue("320");
+  await width.fill("160");
+  await height.focus();
+  await expect(height).toHaveValue("80");
+  await controls.getByRole("button", { name: "Undo settings" }).click();
+  await expect(width).toHaveValue("320");
+  await expect(height).toHaveValue("160");
+  await controls.getByRole("button", { name: "Redo settings" }).click();
+  await expect(width).toHaveValue("160");
+  await page.getByRole("button", { name: "Lock aspect ratio" }).click();
+  await controls.getByRole("button", { name: "Undo settings" }).click();
+  await expect(page.getByRole("button", { name: "Lock aspect ratio" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("region", { name: "Edit history" }).getByRole("listitem")).toHaveCount(1);
+  await upload(page, "new.png");
+  await expect(controls.getByRole("button", { name: "Undo settings" })).toBeDisabled();
+});
+
+test("crop settings undo and redo restore aspect ratio and crop area", async ({ page }) => {
+  await page.goto("/crop-image");
+  await upload(page, "crop.png");
+  const controls = page.getByRole("group", { name: "Settings history" });
+  const square = page.getByRole("button", { name: "1:1", exact: true });
+  await expect(controls).toBeVisible();
+  await square.click();
+  await expect(square).toHaveAttribute("aria-pressed", "true");
+  await controls.getByRole("button", { name: "Undo settings" }).click();
+  await expect(page.getByRole("button", { name: "Free", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await controls.getByRole("button", { name: "Redo settings" }).click();
+  await expect(square).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("160 × 160 px", { exact: true })).toBeVisible();
+});

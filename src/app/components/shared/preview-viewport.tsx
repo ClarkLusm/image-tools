@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useLocale } from "next-intl";
+import { useDraftHistory } from "./use-draft-history";
 import { Minus, Plus, Maximize, X } from "lucide-react";
 import { Button, IconButton } from "@/app/components/ui/button";
 import { pickText } from "@/lib/localized-text";
@@ -22,7 +23,8 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
   fitOnly?: boolean;
 }) {
   const locale = useLocale();
-  const [zoom, setZoom] = useState<PreviewZoom>(null);
+  const zoomEdits = useDraftHistory<PreviewZoom>(null);
+  const zoom = zoomEdits.value;
   const [expanded, setExpanded] = useState(false);
   // Explicit image gesture mode: normal page pinch/scroll remains available
   // outside the viewport and whenever this mode is off.
@@ -80,7 +82,8 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
     if (previous) {
       touches.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (pinch.current && touches.current.size === 2) {
-        setZoom(pinchPreviewZoom(pinch.current.zoom, pinch.current.distance, touchDistance()));
+        const next = pinchPreviewZoom(pinch.current.zoom, pinch.current.distance, touchDistance());
+        zoomEdits.update(() => next, "pinch");
       } else if (touches.current.size === 1) {
         event.currentTarget.scrollLeft += previous.x - event.clientX;
         event.currentTarget.scrollTop += previous.y - event.clientY;
@@ -97,20 +100,24 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
     drag.current = null;
     if (event) touches.current.delete(event.pointerId);
     else touches.current.clear();
-    if (touches.current.size < 2) pinch.current = null;
+    if (touches.current.size < 2 && pinch.current) { pinch.current = null; zoomEdits.finish(); }
   }
 
   function toolbar() {
     return <div role="group" aria-label={controlsLabel} className="flex min-w-0 flex-wrap items-center gap-1">
-      <Button variant="secondary" size="compact" aria-pressed={fit} onClick={() => setZoom(null)}>{fitLabel}</Button>
-      <Button variant="secondary" size="compact" aria-pressed={actualZoom === 100} disabled={fitOnly} onClick={() => setZoom(100)}>{actualLabel}</Button>
-      <IconButton aria-label={zoomOut} disabled={fitOnly || actualZoom === MIN_PREVIEW_ZOOM} onClick={() => setZoom(current => stepPreviewZoom(current, -1))}><Minus aria-hidden="true" className="size-4" /></IconButton>
+      <Button variant="secondary" size="compact" aria-pressed={fit} onClick={() => zoomEdits.update(() => null)}>{fitLabel}</Button>
+      <Button variant="secondary" size="compact" aria-pressed={actualZoom === 100} disabled={fitOnly} onClick={() => zoomEdits.update(() => 100)}>{actualLabel}</Button>
+      <IconButton aria-label={zoomOut} disabled={fitOnly || actualZoom === MIN_PREVIEW_ZOOM} onClick={() => zoomEdits.update(current => stepPreviewZoom(current, -1))}><Minus aria-hidden="true" className="size-4" /></IconButton>
       <span role="status" className="min-w-12 text-center text-sm font-semibold tabular-nums">{fit ? fitLabel : actualZoom + "%"}</span>
+      {!fitOnly && <>
+        <Button variant="ghost" size="compact" disabled={!zoomEdits.canUndo} onClick={zoomEdits.undo}>{pickText(locale, { en: "Undo zoom", vi: "Hoàn tác zoom", de: "Zoom rückgängig" })}</Button>
+        <Button variant="ghost" size="compact" disabled={!zoomEdits.canRedo} onClick={zoomEdits.redo}>{pickText(locale, { en: "Redo zoom", vi: "Làm lại zoom", de: "Zoom wiederholen" })}</Button>
+      </>}
       {!fitOnly && <Button variant="secondary" size="compact" aria-pressed={gestures}
         onClick={() => { stopDrag(); setGestures(value => !value); }}>
         {pickText(locale, { en: "Touch zoom", vi: "Thu phóng cảm ứng", de: "Touch-Zoom" })}
       </Button>}
-      <IconButton aria-label={zoomIn} disabled={fitOnly || actualZoom === MAX_PREVIEW_ZOOM} onClick={() => setZoom(current => stepPreviewZoom(current, 1))}><Plus aria-hidden="true" className="size-4" /></IconButton>
+      <IconButton aria-label={zoomIn} disabled={fitOnly || actualZoom === MAX_PREVIEW_ZOOM} onClick={() => zoomEdits.update(current => stepPreviewZoom(current, 1))}><Plus aria-hidden="true" className="size-4" /></IconButton>
     </div>;
   }
 

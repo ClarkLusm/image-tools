@@ -9,6 +9,7 @@ import { ToolActionBar } from "./tool-action-bar";
 import { ToolFeedback } from "./tool-feedback";
 import { ComparisonCanvas } from "./comparison-canvas";
 import { ZoomableImage } from "./preview-viewport";
+import { DraftHistoryControls, type DraftControls } from "./draft-history-controls";
 import { EditorHistoryPanel, type HistoryControls } from "./editor-history-panel";
 import { SingleExportSettings, useSingleExportName } from "./export-settings";
 import { ExportFormatSettings, type ConvertExport } from "./export-format-settings";
@@ -30,13 +31,13 @@ function SizeDetails({ label, dimensions, bytes }: { label: string; dimensions: 
 }
 
 export function ImageComparisonWorkspace({ source, result, busy, error, resetKey, onSelect, onReset,
-  settings, actions, processingLocation, maxSizeMB = 20, progressContent, downloadLabel, history, goToHistory, restoreOriginal, convertExport,
+  settings, actions, processingLocation, maxSizeMB = 20, progressContent, downloadLabel, history, goToHistory, restoreOriginal, convertExport, draftControls,
 }: {
   source: EditorSource | null; result: EditorResult | null; busy: boolean; error: string | null;
   resetKey: number; onSelect: (file: File) => void; onReset: () => void;
   settings: ReactNode; actions: ReactNode; processingLocation: "local" | "server";
   maxSizeMB?: number; progressContent?: ReactNode; downloadLabel?: string;
-  convertExport?: ConvertExport;
+  convertExport?: ConvertExport; draftControls?: DraftControls;
 } & HistoryControls) {
   const locale = useLocale();
   const exportName = useSingleExportName(result);
@@ -46,6 +47,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
     <div data-tool-active-image={source ? "true" : undefined}>
       <ToolWorkspace settings={<Card className="space-y-4">
         {settings}
+        {source?.dimensions && draftControls && <DraftHistoryControls controls={draftControls} busy={busy} />}
         {source?.dimensions && <div className="space-y-2 border-t border-border pt-4">
           <SizeDetails label={originalLabel} dimensions={source.dimensions} bytes={source.file.size} />
           {result && <>

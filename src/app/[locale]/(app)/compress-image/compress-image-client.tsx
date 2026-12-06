@@ -21,6 +21,7 @@ import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
 import { BatchFileRow, FileStatus } from "@/app/components/shared/batch-file-row";
 import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } from "@/app/components/shared/batch-manager";
+import { VirtualBatchList } from "@/app/components/shared/virtual-batch-list";
 import { BatchExportSettings, ExportNameDetails, useBatchExportNames } from "@/app/components/shared/export-settings";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { Download, RefreshCcw, Settings, X } from "lucide-react";
@@ -770,7 +771,7 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
           ]} />}
           {!compact && <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} />}
           <section aria-label={pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" })} className="min-w-0 rounded-ui-lg border border-border bg-surface">
-            {(compact ? jobs : manager.visible).map((job) => (
+            <VirtualBatchList entries={compact ? jobs : manager.visible} renderRow={job => (
               <BatchFileRow key={job.id} name={job.file.name} selection={compact ? undefined : <BatchRowControls entry={job} manager={manager} disabled={isPending || zipBusy} />}
                 preview={
                   // eslint-disable-next-line @next/next/no-img-element -- Local blob URL.
@@ -788,7 +789,7 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
                     <Button variant="secondary" size="compact" onClick={() => retryJobs([job])}>{job.status === "failed" ? retryLabel : recompressLabel}</Button>}
                   <IconButton disabled={isPending || zipBusy} aria-label={pickText(locale, { en: `Remove ${job.file.name}`, vi: `Xóa ${job.file.name}`, de: `${job.file.name} entfernen` })} onClick={() => handleRemoveJob(job.id)}><X aria-hidden="true" className="size-4" /></IconButton>
                 </>} />
-            ))}
+            )} />
           </section>
         </>}
       </div>
