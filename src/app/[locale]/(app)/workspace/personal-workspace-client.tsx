@@ -65,7 +65,7 @@ export default function PersonalWorkspaceClient() {
       <Card className="space-y-3">
         <section aria-label={tr("Favorite tools", "Công cụ yêu thích", "Favoriten")} className="space-y-3">
           <h2 className="text-lg font-semibold">{tr("Favorite tools", "Công cụ yêu thích", "Favoriten")}</h2>
-          {workspace.favorites.length ? list(workspace.favorites, true) : <p className="text-sm text-muted-foreground">{tr("Add favorites from a tool page.", "Thêm yêu thích từ trang công cụ.", "Favoriten auf Werkzeugseiten hinzufügen.")}</p>}
+          {workspace.favorites.length ? list(workspace.favorites, true) : <p className="text-sm text-muted-foreground">{tr("No favorite tools saved.", "Chưa lưu công cụ yêu thích.", "Keine Favoriten gespeichert.")}</p>}
           {workspace.favorites.length > 0 && <Button variant="secondary" size="compact" onClick={clearFavorites}>{tr("Clear favorites", "Xóa yêu thích", "Favoriten löschen")}</Button>}
           <Link href="/" className={buttonVariants({ variant: "secondary", size: "compact" })}>{tr("Browse tools", "Khám phá công cụ", "Werkzeuge durchsuchen")}</Link>
         </section>
