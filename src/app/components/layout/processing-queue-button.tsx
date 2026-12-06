@@ -55,7 +55,7 @@ export function ProcessingQueueButton() {
         {Content ? <Content entries={entries} finished={finished} locale={locale} closeButton={closeButton} /> :
           loadFailed ? <div className="space-y-2">
             <p role="alert" className="text-sm text-body">{tr("Could not load queue details. Your tasks are unaffected.", "Không tải được chi tiết hàng đợi. Tác vụ vẫn không bị ảnh hưởng.", "Warteschlangendetails konnten nicht geladen werden. Deine Aufgaben bleiben unverändert.")}</p>
-            <Button variant="secondary" size="compact" onClick={loadContent}>{tr("Try again", "Thử lại", "Erneut versuchen")}</Button>
+            <Button variant="secondary" size="compact" onClick={() => { closeButton.current?.focus(); loadContent(); }}>{tr("Try again", "Thử lại", "Erneut versuchen")}</Button>
           </div> : <p role="status" className="text-sm text-body">{tr("Loading queue…", "Đang tải hàng đợi…", "Warteschlange wird geladen…")}</p>}
       </div>
     </dialog>}
