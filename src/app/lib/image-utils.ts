@@ -2,6 +2,14 @@
  * Client-side image processing utilities using HTML5 Canvas
  */
 
+// Load a caller-owned preview URL without allocating or revoking another URL.
+export const loadImageFromUrl = (url: string): Promise<HTMLImageElement> => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => reject(new Error("Failed to load image"));
+  img.src = url;
+});
+
 // Helper to load an image file into an HTMLImageElement
 export const loadImage = (file: File | Blob): Promise<HTMLImageElement> => {
   return new Promise((resolve, reject) => {

@@ -13,13 +13,13 @@ concurrency:
 jobs:
   paired-lab:
     # Temporary, scoped experiment. No production network or jobs.
-    if: github.head_ref == 'perf/p3-a04-workspace-boundary' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.head_ref == 'perf/p3-final-batch' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       NEXT_PUBLIC_IMAGE_TOOLS_API_URL: http://localhost:3000/v1
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
-      BASELINE_SHA: 5bd34fd46fcad116044cb5cb0112507d2d50b2ae
+      BASELINE_SHA: 6d7caf0b13b15dc832d665cfaee21aa6c541ed8c
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,6 +55,22 @@ jobs:
             lscpu | grep -E '^(Architecture|CPU\(s\)|Model name|Thread\(s\) per core):' || true
             printf 'baseline=%s\ncandidate=%s\n' "$BASELINE_SHA" "$GITHUB_SHA"
           } > "$RUNNER_TEMP/perf-paired/environment.txt"
+      - name: Preserve prerendered localized routes
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          import { join } from "node:path";
+          const read = async root => JSON.parse(await readFile(join(root, ".next/prerender-manifest.json"), "utf8"));
+          const before = await read(join(process.env.RUNNER_TEMP, "perf-before"));
+          const after = await read(process.cwd());
+          const localized = Object.keys(before.routes).filter(route => /^\/(en|vi|de)(\/|$)/.test(route));
+          const missing = localized.filter(route => !Object.hasOwn(after.routes, route));
+          const result = { baselineLocalizedPrerendered: localized.length, missing };
+          await writeFile(join(process.env.RUNNER_TEMP, "perf-paired", "prerender-check.json"), JSON.stringify(result, null, 2));
+          console.log(JSON.stringify(result));
+          if (!localized.length || missing.length) process.exitCode = 1;
+          NODE
       - name: ABBA paired measurements on one runner
         shell: bash
         run: |

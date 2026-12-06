@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { Eye } from "lucide-react";
 import { Button, IconButton } from "@/app/components/ui/button";
@@ -25,10 +25,10 @@ export function useBatchManager<T extends ManagedImage>(entries: readonly T[]) {
   const controlId = useId();
   const filterControlId = controlId + "-filter";
   const inspectControlId = (id: BatchId) => controlId + "-inspect-" + typeof id + "-" + encodeURIComponent(String(id));
-  const visible = batchView(entries, filter, sort, locale);
-  const selected = selectedEntries(entries, ids);
-  const selectedIds = new Set(selected.map(entry => entry.id));
-  const visibleIds = new Set(visible.map(entry => entry.id));
+  const visible = useMemo(() => batchView(entries, filter, sort, locale), [entries, filter, sort, locale]);
+  const selected = useMemo(() => selectedEntries(entries, ids), [entries, ids]);
+  const selectedIds = useMemo(() => new Set(selected.map(entry => entry.id)), [selected]);
+  const visibleIds = useMemo(() => new Set(visible.map(entry => entry.id)), [visible]);
   const inspected = entries.find(entry => entry.id === inspectedId);
   function forget(id: BatchId) {
     setIds(current => { const next = new Set(current); next.delete(id); return next; });

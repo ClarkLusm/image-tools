@@ -13,6 +13,15 @@ describe("batch manager view and selection", () => {
     expect(batchView(entries, "all", "name", "en").map(item => item.id)).toEqual([2, 3, 1]);
     expect(entries.map(item => item.id)).toEqual([1, 2, 3]);
   });
+  it("preserves numeric, accented and duplicate-name order in all supported locales", () => {
+    const names = ["photo10.png", "photo2.png", "Ảnh2.png", "anh10.png", "Äpfel.png", "apfel.png", "photo2.png"];
+    const rows: BatchEntry[] = names.map((name, id) => ({ id, file: { name, size: 1 }, status: "done" }));
+    for (const locale of ["en", "vi", "de"]) {
+      const expected = [...rows].sort((a, b) => a.file.name.localeCompare(b.file.name, locale, { numeric: true, sensitivity: "base" }));
+      expect(batchView(rows, "all", "name", locale)).toEqual(expected);
+    }
+    expect(rows.map(row => row.file.name)).toEqual(names);
+  });
   it("selects by identity instead of duplicate filenames and ignores removed entries", () => {
     expect(selectedEntries(entries, new Set([3, 99])).map(item => item.id)).toEqual([3]);
   });

@@ -142,9 +142,11 @@ test("editor releases replaced, edited and reset image URLs over repeated large-
   const large = Buffer.from(base64, "base64");
   const width = page.getByRole("spinbutton", { name: "Width", exact: true });
   for (let cycle = 0; cycle < 2; cycle++) {
+    const createdBeforeUpload = (await snapshot(page)).created;
     await upload(page, ["large-" + cycle + ".png"], large);
     await expect(width).toHaveValue("2048");
-    await count(page, 2); // uploader preview + session source; decode URL released
+    await count(page, 2); // uploader preview + session source reused for dimensions
+    expect((await snapshot(page)).created - createdBeforeUpload).toBe(2);
     const first = (await snapshot(page)).live;
     await upload(page, ["replacement-" + cycle + ".png"], large);
     await expect(page.getByRole("img", { name: "replacement-" + cycle + ".png", exact: true })).toBeVisible();

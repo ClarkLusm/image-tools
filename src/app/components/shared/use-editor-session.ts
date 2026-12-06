@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { loadImage } from "@/lib/image-utils";
+import { loadImageFromUrl } from "@/lib/image-utils";
 import type { ImageDimensions } from "./editor-geometry";
 import { appendHistory, initialHistory, navigateHistory, type EditorHistoryState } from "./editor-history-state";
 
@@ -69,7 +69,8 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
     const next: EditorSource = { file, url: URL.createObjectURL(file), dimensions: null };
     sourceRef.current = next;
     setSource(next);
-    void loadImage(file).then((image) => {
+    // Reuse the session-owned preview URL. Replacement/reset still revoke it.
+    void loadImageFromUrl(next.url).then((image) => {
       if (sourceRef.current !== next) return;
       const decoded = { ...next, dimensions: { width: image.naturalWidth, height: image.naturalHeight } };
       sourceRef.current = decoded;

@@ -7,7 +7,11 @@ export type BatchEntry = { id: BatchId; file: Pick<File, "name" | "size">; statu
 
 export function batchView<T extends BatchEntry>(entries: readonly T[], filter: BatchFilter, sort: BatchSort, locale: string): T[] {
   const visible = entries.filter(entry => filter === "all" || entry.status === filter);
-  if (sort === "name") visible.sort((a, b) => a.file.name.localeCompare(b.file.name, locale, { numeric: true, sensitivity: "base" }));
+  if (sort === "name" && visible.length > 1) {
+    // Reuse the locale-aware comparator for this sort.
+    const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
+    visible.sort((a, b) => collator.compare(a.file.name, b.file.name));
+  }
   if (sort === "size") visible.sort((a, b) => b.file.size - a.file.size);
   return visible;
 }
