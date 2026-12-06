@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import {ReactNode} from "react";
+import {Suspense, type ReactNode} from "react";
+import { Inter } from "next/font/google";
+import { GoogleAnalytics } from "@/app/components/analytics/google-analytics";
+import { THEME_BOOTSTRAP } from "@/app/lib/theme-preference";
+import "../globals.css";
 import {hasLocale, NextIntlClientProvider} from "next-intl";
 import {getMessages, setRequestLocale} from "next-intl/server";
 import {notFound} from "next/navigation";
@@ -11,6 +15,8 @@ import { HtmlLangSync } from "@/app/components/layout/html-lang-sync";
 import { createPageMetadata, type LocaleMetadataParams, resolveSupportedLanguage } from "@/app/lib/metadata";
 import { SITE_NAME } from "@/app/lib/site";
 import { pickText } from "@/lib/localized-text";
+
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({locale}));
@@ -66,17 +72,25 @@ export default async function LocaleLayout({
   const messages = (await getMessages()) as {common: unknown};
 
   return (
-    <NextIntlClientProvider locale={locale} messages={{common: messages.common}}>
-      <HtmlLangSync locale={locale} />
-      <WorkspaceTracker />
-      <div className="flex min-h-screen flex-col">
-        <a href="#page-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-[60] focus:rounded-ui-md focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary focus:shadow-ui-popover">
-          {pickText(locale, { en: "Skip to main content", vi: "Chuyển đến nội dung chính", de: "Zum Hauptinhalt springen" })}
-        </a>
-        <Navbar />
-        <div id="page-content" tabIndex={-1} className="flex-1">{children}</div>
-        <Footer />
-      </div>
-    </NextIntlClientProvider>
+    <html lang={locale} suppressHydrationWarning>
+      <head><script id="optimges-theme-init" dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} /></head>
+      <body className={`${inter.variable} ${inter.className} antialiased`}>
+        <Suspense fallback={null}>
+          <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
+        </Suspense>
+        <NextIntlClientProvider locale={locale} messages={{common: messages.common}}>
+          <HtmlLangSync locale={locale} />
+          <WorkspaceTracker />
+          <div className="flex min-h-screen flex-col">
+            <a href="#page-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-[60] focus:rounded-ui-md focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-primary focus:shadow-ui-popover">
+              {pickText(locale, { en: "Skip to main content", vi: "Chuyển đến nội dung chính", de: "Zum Hauptinhalt springen" })}
+            </a>
+            <Navbar />
+            <div id="page-content" tabIndex={-1} className="flex-1">{children}</div>
+            <Footer />
+          </div>
+        </NextIntlClientProvider>
+      </body>
+    </html>
   );
 }

@@ -43,6 +43,7 @@ async function readHtml(page: Page, html: string) {
     const meta = (name: string) => attributes('meta[name="' + name + '"]', "content");
     const graph = (property: string) => attributes('meta[property="' + property + '"]', "content");
     return {
+      lang: doc.documentElement.getAttribute("lang"),
       titles: [...doc.querySelectorAll("title")].map(node => node.textContent?.trim() || ""),
       description: meta("description"),
       canonical: attributes('link[rel="canonical"]', "href"),
@@ -71,6 +72,7 @@ for (const locale of locales) {
         expect.soft(response.status(), route + " HTTP").toBe(200);
         if (response.status() !== 200) return;
         const data = await readHtml(page, await response.text());
+        expect.soft(data.lang, route + " initial HTML lang").toBe(locale.code);
         expect.soft(data.canonical.map(value => normalizeRootUrl(value, origin)), route + " canonical").toEqual([origin + route]);
         expect.soft(data.alternates.map(([language, href]) => [language, normalizeRootUrl(href, origin)]).sort(), route + " hreflang").toEqual([
           ...locales.map(item => [item.code, origin + localized(item.prefix, path)]),
@@ -110,11 +112,13 @@ for (const locale of locales) {
     const placeholder = await request.get(locale.prefix + "/coming-soon", { maxRedirects: 0, headers });
     expect(placeholder.status()).toBe(200);
     const meta = await readHtml(page, await placeholder.text());
+    expect(meta.lang).toBe(locale.code);
     expect(meta.robots.join(",").toLowerCase()).toContain("noindex");
     expect(meta.robots.join(",").toLowerCase()).toContain("nofollow");
     const workspace = await request.get(locale.prefix + "/workspace", { maxRedirects: 0, headers });
     expect(workspace.status()).toBe(200);
     const privateMeta = await readHtml(page, await workspace.text());
+    expect(privateMeta.lang).toBe(locale.code);
     expect(privateMeta.robots.join(",").toLowerCase()).toContain("noindex");
     expect(privateMeta.canonical).toEqual([origin + locale.prefix + "/workspace"]);
   });
@@ -179,4 +183,22 @@ test("sitemap and robots expose exactly the canonical route inventory", async ({
   expect(text).toContain("User-Agent: *");
   expect(text).toContain("Allow: /");
   expect(text).toContain("Sitemap: " + origin + "/sitemap.xml");
+});
+
+
+test("locale root renders correct language without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, locale: "en-US" });
+  try {
+    const page = await context.newPage();
+    for (const locale of locales) {
+      for (const path of ["/", "/resize-image"]) {
+        const response = await page.goto(localized(locale.prefix, path));
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("lang", locale.code);
+        await expect(page.locator("h1").first()).toBeVisible();
+      }
+    }
+  } finally {
+    await context.close();
+  }
 });
