@@ -13,7 +13,6 @@ import {
 } from "@/lib/image-tools-api";
 import { downloadZip } from "@/lib/zip-utils";
 import { Button, IconButton } from "@/app/components/ui/button";
-import { Slider } from "@/app/components/ui/slider";
 import { Card } from "@/app/components/ui/card";
 import { ToolWorkspace } from "@/app/components/shared/tool-workspace";
 import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
@@ -24,60 +23,25 @@ import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } 
 import { VirtualBatchList } from "@/app/components/shared/virtual-batch-list";
 import { BatchExportSettings, ExportNameDetails, useBatchExportNames } from "@/app/components/shared/export-settings";
 import { ResultSummary } from "@/app/components/shared/result-summary";
-import { Download, RefreshCcw, Settings, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { pickText } from "@/lib/localized-text";
-
-const COMPRESS_ACCEPT: Record<string, string[]> = {
-  "image/jpeg": [".jpg", ".jpeg"],
-  "image/png": [".png"],
-  "image/webp": [".webp"],
-  "image/avif": [".avif"],
-};
-
-const SUPPORTED_COMPRESS_EXTENSIONS = [
-  ".jpg",
-  ".jpeg",
-  ".png",
-  ".webp",
-  ".avif",
-];
-const NO_IMAGE_PREVIEW_URL = "/no-image.svg";
-const COMPRESS_MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
-const COMPRESS_MAX_TOTAL_SIZE_BYTES = 50 * 1024 * 1024;
-const COMPRESS_API_BATCH_UPLOAD_LIMIT = 20;
-
-type PreviewSource = "local" | "fallback";
-
-type FileJob = {
-  id: string;
-  file: File;
-  status: "pending" | "processing" | "done" | "failed";
-  progress: number;
-  blob?: Blob;
-  downloadUrl?: string;
-  error?: string;
-  previewUrl: string;
-  previewSource: PreviewSource;
-  appliedQuality?: number;
-  retryable?: boolean;
-};
-
-const COMPRESSION_PROFILES = [
-  {
-    id: "balanced",
-    label: "Balanced",
-    description: "Better quality for most uploads",
-    quality: 82,
-  },
-  {
-    id: "smaller",
-    label: "Smaller File",
-    description: "More aggressive size reduction",
-    quality: 68,
-  },
-] as const;
-
-type CompressionProfile = (typeof COMPRESSION_PROFILES)[number]["id"];
+import {
+  canDecodeImageFile,
+  COMPRESS_ACCEPT,
+  COMPRESS_API_BATCH_UPLOAD_LIMIT,
+  COMPRESS_MAX_FILE_SIZE_BYTES,
+  COMPRESS_MAX_TOTAL_SIZE_BYTES,
+  COMPRESSION_PROFILES,
+  computeAggregateStats,
+  computeOverallProgress,
+  createJobId,
+  createPendingJob,
+  isSupportedCompressFile,
+  NO_IMAGE_PREVIEW_URL,
+  type CompressionProfile,
+  type FileJob,
+} from "./compress-image-utils";
+import { CompressionSettingsPanel } from "./compression-settings-panel";
 
 // The homepage uses the same automatic upload, validation, processing and
 // downloads. Compact mode has no controls that can change the default quality.
@@ -116,63 +80,6 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
       if (item.previewSource === "local") {
         releasePreviewUrl(item.previewUrl);
       }
-    });
-  };
-
-  const createJobId = () => {
-    if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-      return crypto.randomUUID();
-    }
-
-    return `job-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  };
-
-  const createPendingJob = (
-    file: File,
-    previewUrl: string,
-    previewSource: PreviewSource,
-  ): FileJob => ({
-    id: createJobId(),
-    file,
-    status: "pending",
-    progress: 0,
-    previewUrl,
-    previewSource,
-  });
-
-  const canDecodeImageFile = async (file: File, objectUrl: string) => {
-    if (typeof window === "undefined") {
-      return true;
-    }
-
-    if ("createImageBitmap" in window) {
-      try {
-        const bitmap = await createImageBitmap(file);
-        bitmap.close();
-        return true;
-      } catch {
-        // Fall back to HTMLImageElement decode below for broader browser support.
-      }
-    }
-
-    return new Promise<boolean>((resolve) => {
-      const image = new Image();
-      const cleanup = () => {
-        image.onload = null;
-        image.onerror = null;
-      };
-
-      image.onload = () => {
-        cleanup();
-        resolve(true);
-      };
-
-      image.onerror = () => {
-        cleanup();
-        resolve(false);
-      };
-
-      image.src = objectUrl;
     });
   };
 
@@ -268,8 +175,7 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
     const initialJobs: FileJob[] = filesToCompress.map((file) =>
       ({ ...createPendingJob(file, createPreviewUrl(file), "local"), appliedQuality: requestedQuality, retryable: true }),
     );
-    const initialJobIds = initialJobs.map((job) => job.id);
-    const initialJobIdSet = new Set(initialJobIds);
+    const initialJobIdSet = new Set(initialJobs.map((job) => job.id));
 
     if (options?.replaceIds) {
       const replacements = new Map(options.replaceIds.map((id, index) => [id, initialJobs[index]]));
@@ -341,9 +247,7 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
           compressionResults.map(async (result) => {
             const localJobId = jobIdByResultIndex.get(result.index);
 
-            if (
-              !localJobId || abortController.signal.aborted
-            ) {
+            if (!localJobId || abortController.signal.aborted) {
               return result;
             }
 
@@ -362,10 +266,10 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
                   downloadError instanceof Error
                     ? downloadError.message
                     : pickText(locale, {
-                      en: "Failed to download compressed image.",
-                      vi: "Không thể tải tệp ảnh đã nén.",
-                      de: "Das komprimierte Bild konnte nicht heruntergeladen werden.",
-                    }),
+                        en: "Failed to download compressed image.",
+                        vi: "Không thể tải tệp ảnh đã nén.",
+                        de: "Das komprimierte Bild konnte nicht heruntergeladen werden.",
+                      }),
               };
             }
           }),
@@ -373,7 +277,6 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
         const resultsByJobId = new Map(
           resolvedResults.flatMap((result) => {
             const localJobId = jobIdByResultIndex.get(result.index);
-
             return localJobId ? [[localJobId, result] as const] : [];
           }),
         );
@@ -381,12 +284,9 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
         if (abortController.signal.aborted) return;
         setJobs((prev) =>
           prev.map((job) => {
-            if (!chunkJobIdSet.has(job.id)) {
-              return job;
-            }
+            if (!chunkJobIdSet.has(job.id)) return job;
 
             const result = resultsByJobId.get(job.id);
-
             if (!result) {
               return {
                 ...job,
@@ -400,11 +300,7 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
               };
             }
 
-            if (
-              result.status === "completed" &&
-              "blob" in result &&
-              result.blob
-            ) {
+            if (result.status === "completed" && "blob" in result && result.blob) {
               return {
                 ...job,
                 status: "done",
@@ -421,11 +317,11 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
               progress: 100,
               error:
                 result.error ??
-                (pickText(locale, {
+                pickText(locale, {
                   en: "Compression failed for this file.",
                   vi: "Nén thất bại cho tệp này.",
                   de: "Die Komprimierung dieser Datei ist fehlgeschlagen.",
-                })),
+                }),
             };
           }),
         );
@@ -455,26 +351,12 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
     }
   };
 
-  const isSupportedCompressFile = (file: File) => {
-    const mimeType = file.type.toLowerCase();
-
-    if (mimeType && mimeType in COMPRESS_ACCEPT) {
-      return true;
-    }
-
-    const lowerName = file.name.toLowerCase();
-    return SUPPORTED_COMPRESS_EXTENSIONS.some((extension) =>
-      lowerName.endsWith(extension),
-    );
-  };
-
   const startCompressionForFiles = async (files: File[], append = false) => {
     if (activeRequestRef.current) return;
     setError(null);
     setIsPending(true);
 
     const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
-
     if (totalBytes > COMPRESS_MAX_TOTAL_SIZE_BYTES) {
       setError(
         pickText(locale, {
@@ -494,15 +376,13 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
       files.map((file) => validateFileForCompression(file)),
     );
     if (validation.signal.aborted || activeRequestRef.current !== validation) return;
+
     const validFiles: File[] = [];
     const invalidJobs: FileJob[] = [];
 
     validatedFiles.forEach((validatedFile, index) => {
       const file = files[index];
-
-      if (!file) {
-        return;
-      }
+      if (!file) return;
 
       if (validatedFile.isValid) {
         if (validatedFile.previewSource === "local") {
@@ -561,17 +441,13 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      return;
     }
   };
 
   const handleRemoveJob = (jobId: string) => {
     if (isPending || zipBusy) return;
     const jobToRemove = jobsRef.current.find((job) => job.id === jobId);
-
-    if (!jobToRemove) {
-      return;
-    }
+    if (!jobToRemove) return;
 
     if (jobToRemove.previewSource === "local") {
       releasePreviewUrl(jobToRemove.previewUrl);
@@ -581,82 +457,39 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
     manager.forget(jobId);
   };
 
-  const handleDownloadAll = async (selected = jobs) => {
-    const items = selected
-      .filter((job) => job.blob)
-      .map((job) => ({
-        blob: job.blob as Blob,
-        filename: buildFilename(job),
-      }));
-    if (items.length <= 1) return;
-    await downloadZip(items, exportNames.archiveFilename);
-  };
-
   const downloadGroup = async (selected: FileJob[]) => {
     if (isPending || zipBusy || !selected.length) return;
-    if (selected.length === 1) { handleDownload(selected[0]); return; }
+    if (selected.length === 1) {
+      handleDownload(selected[0]);
+      return;
+    }
     setZipBusy(true);
-    try { await handleDownloadAll(selected); }
-    catch { setError(pickText(locale, { en: "Could not create ZIP. Try individual downloads.", vi: "Không thể tạo ZIP. Hãy tải từng ảnh.", de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter." })); }
-    finally { setZipBusy(false); }
+    try {
+      const items = selected
+        .filter((job) => job.blob)
+        .map((job) => ({
+          blob: job.blob as Blob,
+          filename: buildFilename(job),
+        }));
+      if (items.length > 1) {
+        await downloadZip(items, exportNames.archiveFilename);
+      }
+    } catch {
+      setError(pickText(locale, {
+        en: "Could not create ZIP. Try individual downloads.",
+        vi: "Không thể tạo ZIP. Hãy tải từng ảnh.",
+        de: "ZIP konnte nicht erstellt werden. Lade einzelne Bilder herunter.",
+      }));
+    } finally {
+      setZipBusy(false);
+    }
   };
 
-  const aggregateStats = useMemo(() => {
-    const completed = jobs.filter((job) => job.blob);
-    if (completed.length === 0) {
-      return {
-        originalBytes: 0,
-        compressedBytes: 0,
-        savedBytes: 0,
-        savingsPercent: 0,
-      };
-    }
-
-    const original = completed.reduce((sum, job) => sum + job.file.size, 0);
-    const compressed = completed.reduce(
-      (sum, job) => sum + (job.blob?.size ?? 0),
-      0,
-    );
-    const savedBytes = original - compressed;
-
-    if (!original) {
-      return {
-        originalBytes: original,
-        compressedBytes: compressed,
-        savedBytes,
-        savingsPercent: 0,
-      };
-    }
-
-    const rawPercent = (savedBytes / original) * 100;
-
-    return {
-      originalBytes: original,
-      compressedBytes: compressed,
-      savedBytes,
-      savingsPercent:
-        compressed > 0 ? Math.min(99.9, rawPercent) : 100,
-    };
-  }, [jobs]);
-
+  const aggregateStats = useMemo(() => computeAggregateStats(jobs), [jobs]);
   const completedJobs = jobs.filter((job) => job.blob);
   const isBatchComplete = jobs.length > 0 && !isPending;
   const completedCount = completedJobs.length;
-  const overallProgress = jobs.length
-    ? Math.round(
-        jobs.reduce((sum, job) => {
-          if (job.status === "done" || job.status === "failed") {
-            return sum + 100;
-          }
-
-          if (job.status === "processing") {
-            return sum + job.progress;
-          }
-
-          return sum;
-        }, 0) / jobs.length,
-      )
-    : 0;
+  const overallProgress = computeOverallProgress(jobs);
   const totalSavingsLabel = `${aggregateStats.savingsPercent.toFixed(
     aggregateStats.savingsPercent >= 10 ? 0 : 1,
   )}%`;
@@ -670,10 +503,9 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
   const failedCount = jobs.filter((job) => job.status === "failed").length;
   const retryableJobs = jobs.filter((job) => job.status === "failed" && job.retryable);
   const changedJobs = jobs.filter((job) => job.status === "done" && job.appliedQuality !== quality);
+
   const retryJobs = (items: FileJob[]) => {
     if (isPending || zipBusy || activeRequestRef.current || !items.length) return;
-    // Each new request retains the existing 50 MB per-upload limit.
-    // Users can retry one file at a time if the accumulated batch is larger.
     if (items.reduce((sum, job) => sum + job.file.size, 0) > COMPRESS_MAX_TOTAL_SIZE_BYTES) {
       setError(pickText(locale, {
         en: "This selection exceeds 50 MB. Retry or recompress a single file instead.",
@@ -684,52 +516,35 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
     }
     void handleProcess(items.map((job) => job.file), { replaceIds: items.map((job) => job.id), quality });
   };
-  const selectedDone = completedJobs.filter(entry => manager.selectedIds.has(entry.id));
-  const selectedRetry = retryableJobs.filter(entry => manager.selectedIds.has(entry.id));
-  const selectedChanged = changedJobs.filter(entry => manager.selectedIds.has(entry.id));
+
+  const selectedDone = completedJobs.filter((entry) => manager.selectedIds.has(entry.id));
+  const selectedRetry = retryableJobs.filter((entry) => manager.selectedIds.has(entry.id));
+  const selectedChanged = changedJobs.filter((entry) => manager.selectedIds.has(entry.id));
   const progressLabel = pickText(locale, { en: "Batch Progress", vi: "Tiến trình hàng loạt", de: "Fortschritt des Stapels" });
   const retryLabel = pickText(locale, { en: "Retry", vi: "Thử lại", de: "Erneut versuchen" });
   const recompressLabel = pickText(locale, { en: "Recompress", vi: "Nén lại", de: "Erneut komprimieren" });
+
   const settings = compact ? undefined : (
-    <Card className="space-y-5">
-      <h2 className="flex items-center gap-2 text-base font-semibold">
-        <Settings aria-hidden="true" className="size-5 text-primary" />
-        {pickText(locale, { en: "Compression Settings", vi: "Cài đặt nén", de: "Komprimierungseinstellungen" })}
-      </h2>
-      <fieldset disabled={isPending} className="space-y-3 disabled:opacity-60">
-        <legend className="text-sm font-medium text-body">{pickText(locale, { en: "Method", vi: "Chế độ", de: "Methode" })}</legend>
-        {COMPRESSION_PROFILES.map((profile) => (
-          <button key={profile.id} type="button" aria-pressed={compressionProfile === profile.id}
-            onClick={() => { setCompressionProfile(profile.id); setQuality(profile.quality); }}
-            className={`ui-control flex w-full items-center justify-between rounded-ui-md border px-3 text-left text-sm font-medium transition-colors ${compressionProfile === profile.id ? "border-primary bg-primary-soft text-primary" : "border-control-border bg-surface hover:bg-muted"}`}>
-            {pickText(locale, { en: profile.label, vi: profile.id === "balanced" ? "Cân bằng" : "Tệp nhỏ hơn", de: profile.id === "balanced" ? "Ausgewogen" : "Kleinere Datei" })}
-            <span>{profile.quality}%</span>
-          </button>
-        ))}
-      </fieldset>
-      <div>
-        <label htmlFor="compression-quality" className="flex items-center justify-between gap-2 text-sm font-medium">
-          {pickText(locale, { en: "Compression quality", vi: "Chất lượng nén", de: "Komprimierungsqualität" })}
-          <span className="font-semibold tabular-nums text-primary">{quality}%</span>
-        </label>
-        <Slider id="compression-quality" min={45} max={95} step={1} value={quality} disabled={isPending}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            setQuality(next);
-            setCompressionProfile(COMPRESSION_PROFILES.find((profile) => profile.quality === next)?.id ?? "custom");
-          }} />
-        <p className="text-xs text-muted-foreground">{pickText(locale, {
-          en: "New uploads use this setting automatically. Existing results keep their applied quality until recompressed.",
-          vi: "Ảnh mới tự động dùng thiết lập này. Kết quả hiện có giữ chất lượng đã áp dụng cho đến khi nén lại.",
-          de: "Neue Bilder verwenden diese Einstellung automatisch. Vorhandene Ergebnisse behalten ihre Qualität bis zur erneuten Komprimierung.",
-        })}</p>
-      </div>
-      {changedJobs.length > 0 && <Button variant="secondary" className="w-full" disabled={isPending}
-        onClick={() => retryJobs(changedJobs)}><RefreshCcw aria-hidden="true" className="size-4" />{recompressLabel} ({changedJobs.length})</Button>}
-      {retryableJobs.length > 0 && <Button variant="secondary" className="w-full" disabled={isPending}
-        onClick={() => retryJobs(retryableJobs)}>{retryLabel} ({retryableJobs.length})</Button>}
-      <p className="text-xs text-muted-foreground">{pickText(locale, { en: "Retry and recompress upload the selected originals again.", vi: "Thử lại và nén lại sẽ tải ảnh gốc đã chọn lên máy chủ lần nữa.", de: "Beim erneuten Versuch oder Komprimieren werden die ausgewählten Originale erneut hochgeladen." })}</p>
-    </Card>
+    <CompressionSettingsPanel
+      locale={locale}
+      isPending={isPending}
+      compressionProfile={compressionProfile}
+      quality={quality}
+      changedCount={changedJobs.length}
+      retryableCount={retryableJobs.length}
+      retryLabel={retryLabel}
+      recompressLabel={recompressLabel}
+      onSelectProfile={(profile, nextQuality) => {
+        setCompressionProfile(profile);
+        setQuality(nextQuality);
+      }}
+      onQualityChange={(next) => {
+        setQuality(next);
+        setCompressionProfile(COMPRESSION_PROFILES.find((profile) => profile.quality === next)?.id ?? "custom");
+      }}
+      onRecompressAll={() => retryJobs(changedJobs)}
+      onRetryAll={() => retryJobs(retryableJobs)}
+    />
   );
 
   return (

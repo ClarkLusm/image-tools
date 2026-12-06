@@ -1,48 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Optimges (`image-tools`)
 
-## Project Notes
+Frontend web application for **Optimges** — a fast, privacy-focused online image optimization suite built with Next.js 16 (App Router), React 19, Tailwind CSS 4, and `next-intl` (`en`, `vi`, `de`).
 
-- Frontend app: `image-tools`
-- Required build env (copy `.env.example` to `.env`):
-  - `NEXT_PUBLIC_IMAGE_TOOLS_API_URL`
-  - `NEXT_PUBLIC_SITE_URL`
-  - `next build` fails if either is missing or not an absolute http(s) URL (`next dev` only warns).
-- Checks: `pnpm lint`, `pnpm typecheck`, `pnpm i18n:check`, `pnpm test` (Vitest), `pnpm test:e2e` (Playwright smoke tests against a production build; first run `pnpm exec playwright install chromium`).
-- Translation coverage: build, `pnpm start -p 3011`, then `pnpm i18n:report http://localhost:3011` lists English text still shown on `/vi` and `/de` pages.
-- Gitflow/deploy guide: [docs/gitflow-deploy.md](./docs/gitflow-deploy.md)
-- VPS CI/CD guide: [docs/vps-cicd.md](./docs/vps-cicd.md)
+## Features
 
-## Getting Started
+- **Client-side tools (Web Worker / OffscreenCanvas):** Resize, Crop, Format Convert (PNG / JPG / WebP), Remove EXIF Metadata, Background Removal, Social Media Presets (Instagram, TikTok, YouTube, Facebook), and multi-step **Image Workflow** pipelines.
+- **Server-side tools (via `image-tools-api`):** Batch Deep Compression, Target-Size Compression (`10 KB` – `2 MB`), Vector SVG Tracing, and AI Upscaling.
+- **Personal Workspace (`/workspace`):** Local-only favorites, saved workflow presets, and opt-in processing activity history.
+- **Multilingual (`en`, `vi`, `de`):** Automatic locale routing with `next-intl` and static/runtime i18n verification scripts.
 
-First, run the development server:
+## Prerequisites
+
+- **Node.js** 22+
+- **pnpm** 10+
+- Running backend [`image-tools-api`](../image-tools-api) (default: `http://localhost:3000/v1`) for server-processed tools.
+
+## Environment Setup
+
+Copy `.env.example` to `.env` and configure the required build-time variables:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_IMAGE_TOOLS_API_URL` | Yes | Base URL of `image-tools-api`, e.g. `http://localhost:3000/v1` |
+| `NEXT_PUBLIC_SITE_URL` | Yes | Canonical public URL of the frontend, e.g. `http://localhost:3001` |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | No | Optional Google Analytics 4 measurement ID |
+| `DEBUG_IMAGE_TOOLS` | No | Set to `1` to enable debug logging |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Note: `next build` fails if `NEXT_PUBLIC_IMAGE_TOOLS_API_URL` or `NEXT_PUBLIC_SITE_URL` is missing or not a valid `http(s)` URL (`next dev` only logs a warning).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Inter](https://fonts.google.com/specimen/Inter) for the primary UI font.
+## Running Locally
 
-## Learn More
+Start the backend API on port `3000`, then run the frontend on port `3001`:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm install
+pnpm dev -- -p 3001
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open [http://localhost:3001](http://localhost:3001) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Available Scripts
 
-## Deploy on Vercel
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start Next.js development server |
+| `pnpm dev:debug` | Start dev server with `DEBUG_IMAGE_TOOLS=1` |
+| `pnpm lint` | Run ESLint across the codebase |
+| `pnpm typecheck` | Run TypeScript strict type checking (`tsc --noEmit`) |
+| `pnpm i18n:check` | Verify message key, placeholder, and link parity across `en`, `vi`, `de` |
+| `pnpm i18n:report <url>` | Scan a running production build for untranslated English strings on `/vi` and `/de` |
+| `pnpm test` | Run Vitest unit tests (`src/**/*.test.ts(x)`, `scripts/*.test.mjs`) |
+| `pnpm build` | Create production standalone Next.js build |
+| `pnpm test:e2e` | Run Playwright smoke tests against a built server (first run `pnpm exec playwright install chromium`) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Documentation & Deployment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Gitflow & release process: [docs/gitflow-deploy.md](./docs/gitflow-deploy.md)
+- VPS CI/CD & Nginx setup: [docs/vps-cicd.md](./docs/vps-cicd.md)

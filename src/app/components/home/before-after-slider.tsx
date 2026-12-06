@@ -62,6 +62,7 @@ export default function BeforeAfterSlider({
       onPointerLeave={() => setIsDragging(false)}
     >
       {resolvedAfterSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Supports dynamic and blob preview URLs.
         <img
           src={resolvedAfterSrc}
           alt={alt}
@@ -82,6 +83,7 @@ export default function BeforeAfterSlider({
         }}
       >
         {useGeneratedAfter && resolvedBeforeSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Supports dynamic and blob preview URLs.
           <img
             src={resolvedBeforeSrc}
             alt=""
@@ -89,6 +91,7 @@ export default function BeforeAfterSlider({
             className={`${imageClassName} blur-[1px] brightness-95`}
           />
         ) : resolvedBeforeSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Supports dynamic and blob preview URLs.
           <img
             src={resolvedBeforeSrc}
             alt=""

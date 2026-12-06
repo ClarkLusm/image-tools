@@ -10,6 +10,5 @@ export const isDebugEnabled =
 
 export function debugLog(scope: string, ...parts: unknown[]) {
   if (!isDebugEnabled) return;
-  // eslint-disable-next-line no-console
   console.log(`[image-tools][${scope}]`, ...parts);
 }
