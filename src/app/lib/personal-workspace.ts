@@ -140,6 +140,39 @@ function write(next: Workspace, privacyDeletion = false) {
   }
   window.dispatchEvent(new Event(eventName));
 }
+// Explicit maintenance outside React's read-only snapshot. Do not create a
+// storage key for non-users or delete unrelated keys when a write is denied.
+export function pruneExpiredActivity(now = Date.now()) {
+  if (typeof window === "undefined" || sessionOnly) return;
+  try {
+    const raw = localStorage.getItem(WORKSPACE_KEY);
+    if (!raw) return;
+    let value;
+    try { value = JSON.parse(raw); } catch { return; }
+    if (!value || !Array.isArray(value.history) || !value.history.some((entry: HistoryRecord | null) =>
+      entry && typeof entry.at === "number" && entry.at < now - MAX_AGE)) return;
+    const normalized = normalizeWorkspace(value, now);
+    const nextRaw = JSON.stringify(normalized);
+    try {
+      localStorage.setItem(WORKSPACE_KEY, nextRaw);
+      cached = normalized;
+      rawCache = nextRaw;
+      storageIssue = null;
+    } catch {
+      // No automatic removal of favorites or unrelated preferences. Warn and
+      // stop recording in this tab until explicit privacy retry.
+      cached = withoutActivity(normalized);
+      sessionOnly = true;
+      storageIssue = "privacy-removal-failed";
+    }
+    window.dispatchEvent(new Event(eventName));
+  } catch {
+    // Existing readWorkspace path handles unavailable storage.
+    readWorkspace();
+    window.dispatchEvent(new Event(eventName));
+  }
+}
+
 export function subscribeWorkspace(listener: () => void) {
   const sync = (event: StorageEvent) => { if (event.key === WORKSPACE_KEY || event.key === null) listener(); };
   window.addEventListener(eventName, listener);

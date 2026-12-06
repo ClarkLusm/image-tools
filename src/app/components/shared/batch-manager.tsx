@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { Eye } from "lucide-react";
 import { Button, IconButton } from "@/app/components/ui/button";
@@ -142,6 +142,36 @@ function InspectorImage({ entry }: { entry: ManagedImage }) {
   </>;
 }
 
+// Only the open inspector owns a result URL. Never create URLs for every row.
+function InspectorResultImage({ blob, name }: { blob: Blob; name: string }) {
+  const locale = useLocale();
+  const ref = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState<{ blob: Blob; dimensions: string } | null>(null);
+  const [failed, setFailed] = useState<Blob | null>(null);
+  useEffect(() => {
+    const image = ref.current;
+    if (!image) return;
+    const url = URL.createObjectURL(blob);
+    image.src = url;
+    return () => {
+      image.removeAttribute("src");
+      URL.revokeObjectURL(url);
+    };
+  }, [blob]);
+  return <div className="min-w-0 space-y-1">
+    <h3 className="text-sm font-medium">{pickText(locale, { en: "Result", vi: "Kết quả", de: "Ergebnis" })}</h3>
+    <div className="flex min-h-28 items-center justify-center rounded-ui-md bg-muted p-2">
+      {/* eslint-disable-next-line @next/next/no-img-element -- Inspector-owned local object URL. */}
+      <img ref={ref} alt={pickText(locale, { en: "Result preview: " + name, vi: "Xem trước kết quả: " + name, de: "Ergebnisvorschau: " + name })}
+        className={failed === blob ? "hidden" : "max-h-48 max-w-full object-contain"}
+        onLoad={event => setLoaded({ blob, dimensions: event.currentTarget.naturalWidth + " × " + event.currentTarget.naturalHeight + " px" })}
+        onError={() => setFailed(blob)} />
+      {failed === blob && <p className="text-sm text-body">{pickText(locale, { en: "Preview unavailable. The file is still downloadable.", vi: "Không xem trước được. Vẫn có thể tải tệp xuống.", de: "Vorschau nicht verfügbar. Die Datei kann weiterhin heruntergeladen werden." })}</p>}
+    </div>
+    {loaded?.blob === blob && failed !== blob && <p className="text-sm text-body">{pickText(locale, { en: "Result dimensions", vi: "Kích thước kết quả", de: "Ergebnisabmessungen" })}: {loaded.dimensions}</p>}
+  </div>;
+}
+
 export function BatchInspector({ entry, onClose, qualityScale = 1 }: {
   entry: ManagedImage | undefined; onClose: () => void; qualityScale?: number;
 }) {
@@ -155,7 +185,13 @@ export function BatchInspector({ entry, onClose, qualityScale = 1 }: {
         <Button variant="secondary" size="compact" onClick={onClose}>{pickText(locale, { en: "Close details", vi: "Đóng chi tiết", de: "Details schließen" })}</Button>
       </div>
       <p className="break-all text-sm font-medium">{pickText(locale, { en: "Source", vi: "Ảnh nguồn", de: "Quelle" })}: {entry.file.name}</p>
-      <InspectorImage key={String(entry.id)} entry={entry} />
+      <div className={entry.blob && entry.status === "done" ? "grid min-w-0 gap-3 sm:grid-cols-2" : "space-y-1"}>
+        <div className="min-w-0 space-y-1">
+          <h3 className="text-sm font-medium">{pickText(locale, { en: "Original", vi: "Ảnh gốc", de: "Original" })}</h3>
+          <InspectorImage key={String(entry.id)} entry={entry} />
+        </div>
+        {entry.blob && entry.status === "done" && <InspectorResultImage key={String(entry.id)} blob={entry.blob} name={entry.file.name} />}
+      </div>
       <dl className="space-y-2 text-sm">
         <div><dt className="text-muted-foreground">{pickText(locale, { en: "Original file", vi: "Tệp gốc", de: "Originaldatei" })}</dt><dd className="break-all">{formatBytes(entry.file.size)} · {entry.file.type || "—"}</dd></div>
         <div><dt className="text-muted-foreground">{pickText(locale, { en: "Status", vi: "Trạng thái", de: "Status" })}</dt><dd>{batchStatusLabel(locale, entry.status)}</dd></div>

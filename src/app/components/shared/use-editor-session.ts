@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadImageFromUrl } from "@/lib/image-utils";
+import type { ExportFormat } from "@/lib/editor-export-format";
+import { exportFilename } from "@/lib/export-filename";
 import type { ImageDimensions } from "./editor-geometry";
 import { appendHistory, initialHistory, navigateHistory, type EditorHistoryState } from "./editor-history-state";
 
@@ -112,5 +114,30 @@ export function useEditorSession(decodeMessage: string, processingMessage: strin
     }
   }
 
-  return { source, result, busy, error, resetKey, select, edit, reset, run, history, goToHistory: goTo, restoreOriginal: edit };
+  async function convertExport(mime: ExportFormat, failureMessage: string) {
+    const current = resultRef.current;
+    if (!current || activeRef.current || current.blob.type === mime) return;
+    const token = new AbortController();
+    activeRef.current = token;
+    setBusy(true);
+    setError(null);
+    try {
+      const { reencodeResult } = await import("@/lib/editor-export-format");
+      if (activeRef.current !== token) return;
+      const blob = await reencodeResult(current.url, current.dimensions.width, current.dimensions.height, mime);
+      if (activeRef.current !== token) return;
+      commitHistory(appendHistory(historyRef.current, {
+        blob, dimensions: current.dimensions, filename: exportFilename(current.filename, "", blob.type), note: current.note,
+      }));
+    } catch {
+      if (activeRef.current === token) setError(failureMessage);
+    } finally {
+      if (activeRef.current === token) {
+        activeRef.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  return { source, result, busy, error, resetKey, select, edit, reset, run, history, goToHistory: goTo, restoreOriginal: edit, convertExport };
 }

@@ -136,3 +136,37 @@ describe("workspace storage failure safeguards", () => {
     expect(w.readWorkspaceStorageIssue()).toBeNull();
   });
 });
+
+
+describe("automatic expiry cleanup", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+  it("physically removes expired activity only when needed, preserving favorites and other keys", async () => {
+    vi.resetModules();
+    const w = await import("./personal-workspace");
+    const now = Date.now();
+    const fresh = { kind: "local", operation: "resize", status: "completed", at: now };
+    const original = { tracking: true, favorites: ["/resize-image"], recent: ["/crop-image"], history: [{ ...fresh, at: now - 31 * 86400000 }, fresh] };
+    const data = new Map([[w.WORKSPACE_KEY, JSON.stringify(original)], ["optimges.theme.v1", "dark"], [PRESET_SLOTS[0], "preset"]]);
+    const setItem = vi.fn((key: string, value: string) => { data.set(key, value); });
+    vi.stubGlobal("window", new EventTarget());
+    vi.stubGlobal("localStorage", { getItem: (key: string) => data.get(key) ?? null, setItem });
+    w.pruneExpiredActivity(now);
+    expect(JSON.parse(data.get(w.WORKSPACE_KEY)!)).toEqual({ ...original, history: [fresh] });
+    expect(data.get("optimges.theme.v1")).toBe("dark");
+    expect(data.get(PRESET_SLOTS[0])).toBe("preset");
+    w.pruneExpiredActivity(now);
+    expect(setItem).toHaveBeenCalledTimes(1);
+  });
+  it("does not delete favorites or claim expiry success if storage refuses writes", async () => {
+    vi.resetModules();
+    const w = await import("./personal-workspace");
+    const raw = JSON.stringify({ tracking: true, favorites: ["/resize-image"], history: [{ kind: "local", operation: "resize", status: "completed", at: Date.now() - 31 * 86400000 }] });
+    const removeItem = vi.fn();
+    vi.stubGlobal("window", new EventTarget());
+    vi.stubGlobal("localStorage", { getItem: () => raw, setItem: () => { throw new Error("denied"); }, removeItem });
+    w.pruneExpiredActivity();
+    expect(removeItem).not.toHaveBeenCalled();
+    expect(w.readWorkspaceStorageIssue()).toBe("privacy-removal-failed");
+    expect(w.readWorkspace()).toEqual({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] });
+  });
+});
