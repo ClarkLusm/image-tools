@@ -78,3 +78,20 @@ for (const [locale, label, prefixLabel, zipLabel] of [
     await expect(panel.getByText("ZIP: local-archive.zip", { exact: true })).toBeVisible();
   });
 }
+
+
+test("editor converts the actual result locally and keeps prior bytes in history", async ({ page }) => {
+  await page.goto("/resize-image");
+  await page.locator('input[type="file"]').setInputFiles(image("format.png"));
+  await expect(page.getByRole("spinbutton", { name: "Width", exact: true })).toHaveValue("8");
+  await page.getByRole("button", { name: "Resize Image", exact: true }).click();
+  const original = await download(page, "Download Image");
+  await page.getByRole("combobox", { name: "Output format", exact: true }).selectOption("image/jpeg");
+  await page.getByRole("button", { name: "Convert result", exact: true }).click();
+  await expect(page.getByText("Download as: format_8x8.jpg", { exact: true })).toBeVisible();
+  const jpg = await download(page, "Download Image");
+  expect(jpg.name).toBe("format_8x8.jpg");
+  expect([...jpg.bytes.subarray(0, 3)]).toEqual([255, 216, 255]);
+  await page.getByRole("region", { name: "Edit history" }).getByRole("button", { name: "Undo", exact: true }).click();
+  expect((await download(page, "Download Image")).bytes.equals(original.bytes)).toBe(true);
+});

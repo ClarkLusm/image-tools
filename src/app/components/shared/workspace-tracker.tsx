@@ -6,7 +6,7 @@ import { Star } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
 import { Button } from "@/app/components/ui/button";
 import { pickText } from "@/lib/localized-text";
-import { readWorkspace, serverWorkspace, readWorkspaceStorageIssue, serverWorkspaceStorageIssue, subscribeWorkspace, toggleFavorite, toolPath, visitTool } from "@/lib/personal-workspace";
+import { readWorkspace, serverWorkspace, readWorkspaceStorageIssue, serverWorkspaceStorageIssue, subscribeWorkspace, toggleFavorite, toolPath, visitTool, pruneExpiredActivity } from "@/lib/personal-workspace";
 
 export function useWorkspace() {
   return useSyncExternalStore(subscribeWorkspace, readWorkspace, serverWorkspace);
@@ -27,6 +27,19 @@ export function WorkspaceTracker() {
     const tool = toolPath(path);
     if (tracking && tool) visitTool(tool);
   }, [path, tracking]);
+  useEffect(() => {
+    const prune = () => pruneExpiredActivity();
+    const visible = () => { if (document.visibilityState === "visible") prune(); };
+    prune();
+    const interval = window.setInterval(visible, 60 * 60 * 1000);
+    window.addEventListener("focus", prune);
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", prune);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, []);
   return null;
 }
 

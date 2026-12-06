@@ -11,6 +11,7 @@ import { ComparisonCanvas } from "./comparison-canvas";
 import { ZoomableImage } from "./preview-viewport";
 import { EditorHistoryPanel, type HistoryControls } from "./editor-history-panel";
 import { SingleExportSettings, useSingleExportName } from "./export-settings";
+import { ExportFormatSettings, type ConvertExport } from "./export-format-settings";
 import { Button } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
@@ -29,12 +30,13 @@ function SizeDetails({ label, dimensions, bytes }: { label: string; dimensions: 
 }
 
 export function ImageComparisonWorkspace({ source, result, busy, error, resetKey, onSelect, onReset,
-  settings, actions, processingLocation, maxSizeMB = 20, progressContent, downloadLabel, history, goToHistory, restoreOriginal,
+  settings, actions, processingLocation, maxSizeMB = 20, progressContent, downloadLabel, history, goToHistory, restoreOriginal, convertExport,
 }: {
   source: EditorSource | null; result: EditorResult | null; busy: boolean; error: string | null;
   resetKey: number; onSelect: (file: File) => void; onReset: () => void;
   settings: ReactNode; actions: ReactNode; processingLocation: "local" | "server";
   maxSizeMB?: number; progressContent?: ReactNode; downloadLabel?: string;
+  convertExport?: ConvertExport;
 } & HistoryControls) {
   const locale = useLocale();
   const exportName = useSingleExportName(result);
@@ -50,6 +52,7 @@ export function ImageComparisonWorkspace({ source, result, busy, error, resetKey
             <h2 role="status" className="text-sm font-semibold">{pickText(locale, { en: "Result ready", vi: "Kết quả đã sẵn sàng", de: "Ergebnis ist fertig" })}</h2>
             <SizeDetails label={outputLabel} dimensions={result.dimensions} bytes={result.blob.size} />
             <SingleExportSettings filename={result.filename} blob={result.blob} dimensions={result.dimensions} draft={exportName.draft} onChange={exportName.setDraft} disabled={busy} />
+            {convertExport && <ExportFormatSettings key={result.url} result={result} busy={busy} convert={convertExport} />}
             {result.note && <p className="break-words text-xs text-muted-foreground">{result.note}</p>}
             <p className="text-xs text-muted-foreground">{pickText(locale, { en: "The preview and download show the selected successful export. Apply settings again to process the original.", vi: "Xem trước và tải xuống dùng kết quả thành công đã chọn. Áp dụng lại thiết lập để xử lý ảnh gốc.", de: "Vorschau und Download zeigen den ausgewählten erfolgreichen Export. Wende die Einstellungen erneut auf das Original an." })}</p>
           </>}

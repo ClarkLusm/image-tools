@@ -6,7 +6,7 @@ import { Minus, Plus, Maximize, X } from "lucide-react";
 import { Button, IconButton } from "@/app/components/ui/button";
 import { pickText } from "@/lib/localized-text";
 import type { ImageDimensions } from "./editor-geometry";
-import { MAX_PREVIEW_ZOOM, MIN_PREVIEW_ZOOM, scaledPreviewSize, stepPreviewZoom, type PreviewZoom } from "./preview-geometry";
+import { MAX_PREVIEW_ZOOM, MIN_PREVIEW_ZOOM, scaledPreviewSize, stepPreviewZoom, pinchPreviewZoom, type PreviewZoom } from "./preview-geometry";
 
 const checkerboard = {
   backgroundColor: "#fff",
@@ -24,6 +24,11 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
   const locale = useLocale();
   const [zoom, setZoom] = useState<PreviewZoom>(null);
   const [expanded, setExpanded] = useState(false);
+  // Explicit image gesture mode: normal page pinch/scroll remains available
+  // outside the viewport and whenever this mode is off.
+  const [gestures, setGestures] = useState(false);
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ pointer: number; x: number; y: number; left: number; top: number } | null>(null);
@@ -43,7 +48,22 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
     if (expanded && dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
   }, [expanded]);
 
+  function touchDistance() {
+    const [a, b] = [...touches.current.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  }
   function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (gestures && !fitOnly && event.pointerType === "touch") {
+      if (touches.current.size >= 2) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      touches.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (touches.current.size === 2) {
+        const frame = event.currentTarget.querySelector("[data-preview-frame]");
+        const fitPercent = frame ? frame.getBoundingClientRect().width / dimensions.width * 100 : 100;
+        pinch.current = { distance: touchDistance(), zoom: actualZoom ?? fitPercent };
+      }
+      return;
+    }
     const element = event.currentTarget;
     if (fit || event.pointerType !== "mouse" || event.button !== 0 ||
         (element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight)) return;
@@ -56,14 +76,28 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
   }
 
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    const previous = touches.current.get(event.pointerId);
+    if (previous) {
+      touches.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pinch.current && touches.current.size === 2) {
+        setZoom(pinchPreviewZoom(pinch.current.zoom, pinch.current.distance, touchDistance()));
+      } else if (touches.current.size === 1) {
+        event.currentTarget.scrollLeft += previous.x - event.clientX;
+        event.currentTarget.scrollTop += previous.y - event.clientY;
+      }
+      return;
+    }
     const start = drag.current;
     if (!start || start.pointer !== event.pointerId) return;
     event.currentTarget.scrollLeft = start.left + start.x - event.clientX;
     event.currentTarget.scrollTop = start.top + start.y - event.clientY;
   }
 
-  function stopDrag() {
+  function stopDrag(event?: PointerEvent<HTMLDivElement>) {
     drag.current = null;
+    if (event) touches.current.delete(event.pointerId);
+    else touches.current.clear();
+    if (touches.current.size < 2) pinch.current = null;
   }
 
   function toolbar() {
@@ -72,6 +106,10 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
       <Button variant="secondary" size="compact" aria-pressed={actualZoom === 100} disabled={fitOnly} onClick={() => setZoom(100)}>{actualLabel}</Button>
       <IconButton aria-label={zoomOut} disabled={fitOnly || actualZoom === MIN_PREVIEW_ZOOM} onClick={() => setZoom(current => stepPreviewZoom(current, -1))}><Minus aria-hidden="true" className="size-4" /></IconButton>
       <span role="status" className="min-w-12 text-center text-sm font-semibold tabular-nums">{fit ? fitLabel : actualZoom + "%"}</span>
+      {!fitOnly && <Button variant="secondary" size="compact" aria-pressed={gestures}
+        onClick={() => { stopDrag(); setGestures(value => !value); }}>
+        {pickText(locale, { en: "Touch zoom", vi: "Thu phóng cảm ứng", de: "Touch-Zoom" })}
+      </Button>}
       <IconButton aria-label={zoomIn} disabled={fitOnly || actualZoom === MAX_PREVIEW_ZOOM} onClick={() => setZoom(current => stepPreviewZoom(current, 1))}><Plus aria-hidden="true" className="size-4" /></IconButton>
     </div>;
   }
@@ -80,11 +118,10 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
     const limit = isExpanded ? "min(72dvh, 1100px)" : "min(55dvh, 520px)";
     const size = fit ? null : scaledPreviewSize(dimensions, actualZoom);
     return <div
-      key={fit ? "fit" : "zoom"}
       role="region" aria-label={viewportLabel} tabIndex={0}
       data-preview-viewport=""
       className={"min-w-0 w-full overflow-auto rounded-ui-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-primary " + (fit ? "" : "cursor-grab active:cursor-grabbing")}
-      style={{ maxHeight: limit }}
+      style={{ maxHeight: limit, touchAction: gestures && !fitOnly ? "none" : undefined }}
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag}
       onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}>
       <div className={fit ? "flex w-full justify-center" : "flex w-max min-w-full justify-center"}>

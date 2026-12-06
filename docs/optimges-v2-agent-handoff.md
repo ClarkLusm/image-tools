@@ -15,6 +15,10 @@
 - P3-A02 owner-deferred (not PASS); A03 approved non-production service and A06 physical devices/AT/Search Console remain BLOCKED. P4-A06 conditional. Existing operator smoke/performance/QA harnesses are available; run only with documented authorized environment and exact deployed SHA. Do not create speculative tasks solely to fill a batch or mark blocked gates PASS. Before opening P5 or broader product scope, obtain owner priority.
 - This follow-up hardens public probe contracts and updates evidence. CI on this candidate remains pending. Once reviewed, next substantive work is actual authorized independent evidence or owner-prioritized new scope, not repeated mock-only sign-off.
 
+### Owner-selected frontend follow-up
+
+See [selected frontend backlog](optimges-frontend-followup.md). Owner selected FE01, FE04, FE06, FE07, FE08, FE10 and explicitly dropped FE02/03/05/09. This authorizes only those six follow-ups; do not add other features. Candidate CI and manual review required; external acceptance gates are unchanged.
+
 ### Historical V2 implementation evidence
 
 ### V2 implementation: merged

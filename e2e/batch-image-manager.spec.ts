@@ -27,6 +27,18 @@ test("batch manager sorts, inspects, downloads selected files and removes only s
   const inspector = page.getByRole("region", { name: "Image details" });
   await expect(inspector.getByRole("img", { name: "Original preview: photo2.png" })).toBeVisible();
   await expect(inspector.getByText("Original dimensions: 8 × 8 px")).toBeVisible();
+  const outputPreview = inspector.getByRole("img", { name: "Result preview: photo2.png" });
+  await expect(outputPreview).toBeVisible();
+  await expect(inspector.getByText("Result dimensions: 8 × 8 px")).toBeVisible();
+  const outputUrl = await outputPreview.getAttribute("src");
+  expect(outputUrl).toMatch(/^blob:/);
+  await inspector.getByRole("button", { name: "Close details" }).click();
+  await expect(inspector).toHaveCount(0);
+  expect(await page.evaluate(async url => {
+    try { await fetch(url!); return false; } catch { return true; }
+  }, outputUrl)).toBe(true);
+  await row(page, "photo2.png").getByRole("button", { name: "Inspect photo2.png" }).click();
+  await expect(inspector.getByRole("img", { name: "Result preview: photo2.png" })).toBeVisible();
   await expect(inspector.getByText(/image\/jpeg/)).toBeVisible();
   await row(page, "photo2.png").getByRole("checkbox").check();
   await row(page, "photo10.png").getByRole("checkbox").check();
