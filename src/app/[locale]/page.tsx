@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { ArrowRight, CheckCircle2, ShieldCheck, Zap, Layers, Minimize, Maximize, Crop, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Zap, Layers, SlidersHorizontal, Maximize, ArrowLeftRight, Crop, Sparkles } from "lucide-react";
 import CompressImageClient from "./(app)/compress-image/compress-image-client";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/app/components/ui/button";
@@ -14,8 +14,9 @@ import { createMessageTranslator, getNamespaceMessages } from "@/app/lib/namespa
 import { pickText } from "@/lib/localized-text";
 
 const quickTools = [
-  { path: "/compress-image", icon: Minimize, label: { en: "Compress", vi: "Nén ảnh", de: "Komprimieren" } },
+  { path: "/compress-image", icon: SlidersHorizontal, label: { en: "Advanced Compress", vi: "Nén nâng cao", de: "Erweitert komprimieren" } },
   { path: "/resize-image", icon: Maximize, label: { en: "Resize", vi: "Đổi kích thước", de: "Skalieren" } },
+  { path: "#convert-tools", icon: ArrowLeftRight, label: { en: "Convert", vi: "Chuyển đổi", de: "Konvertieren" } },
   { path: "/crop-image", icon: Crop, label: { en: "Crop", vi: "Cắt ảnh", de: "Zuschneiden" } },
   { path: "/upscale-image", icon: Sparkles, label: { en: "Upscale", vi: "Tăng độ nét", de: "Hochskalieren" } },
 ] as const;
@@ -100,23 +101,24 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             {pickText(locale, { en: "Compress Image", vi: "Nén ảnh", de: "Bilder komprimieren" })}
           </h1>
           <p className="text-base leading-relaxed text-body">
-            {pickText(locale, { en: "Reduce image file sizes for free, right from the homepage.", vi: "Giảm dung lượng ảnh miễn phí ngay trên trang chủ.", de: "Bilddateien kostenlos direkt auf der Startseite verkleinern." })}
+            {pickText(locale, { en: "Compress images online, free and fast.", vi: "Nén ảnh trực tuyến, miễn phí và nhanh chóng.", de: "Bilder online komprimieren – kostenlos und schnell." })}
           </p>
         </div>
         <CompressImageClient compact />
-        <nav aria-label={pickText(locale, { en: "Quick image tools", vi: "Công cụ ảnh nhanh", de: "Schnelle Bildtools" })} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {quickTools.map(({ path, icon: Icon, label }) => (
-            <Link key={path} href={path} prefetch={false}
-              className={`flex min-w-0 flex-col items-center justify-center gap-2 rounded-ui-lg border p-3 text-center text-sm font-semibold transition-colors hover:border-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-4 ${path === "/compress-image" ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface text-foreground"}`}>
-              <Icon aria-hidden="true" className="size-6 text-primary" />
-              {pickText(locale, label)}
-            </Link>
-          ))}
+        <nav aria-label={pickText(locale, { en: "Quick image tools", vi: "Công cụ ảnh nhanh", de: "Schnelle Bildtools" })} className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          {quickTools.map(({ path, icon: Icon, label }) => {
+            const className = "flex min-w-0 flex-col items-center justify-center gap-2 rounded-ui-lg border border-border bg-surface p-3 text-center text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-4 last:col-span-2 md:last:col-span-1";
+            const content = <><Icon aria-hidden="true" className="size-6 shrink-0 text-primary" /><span className="max-w-full break-words">{pickText(locale, label)}</span></>;
+            return path === "#convert-tools"
+              ? <a key={path} href={path} className={className}>{content}</a>
+              : <Link key={path} href={path} prefetch={false} className={className}>{content}</Link>;
+          })}
         </nav>
         <div className="flex flex-wrap justify-center gap-2">
           <a href="#tools" className={buttonVariants({ variant: "secondary" })}>{pickText(locale, { en: "Browse tools", vi: "Khám phá công cụ", de: "Tools entdecken" })}</a>
         </div>
       </section>
+      <ToolDirectory entries={entries} title={pickText(locale, { en: "All image tools", vi: "Tất cả công cụ ảnh", de: "Alle Bildtools" })} description={tHome("toolGrid.description")} />
       <section aria-labelledby="home-toolkit-heading" className="max-w-4xl space-y-2">
         <h2 id="home-toolkit-heading" className="text-2xl font-semibold tracking-tight">
           {pickText(locale, { en: "Free image tools for everyday work", vi: "Bộ công cụ ảnh miễn phí mỗi ngày", de: "Kostenlose Bildtools für jeden Tag" })}
@@ -128,14 +130,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <Link href="/crop-image" className="font-medium text-primary hover:underline">{tHome("hero.cropPictures")}</Link>{" "}{tHome("hero.introTail")}
         </p>
       </section>
-      <ToolDirectory entries={entries} title={pickText(locale, { en: "All image tools", vi: "Tất cả công cụ ảnh", de: "Alle Bildtools" })} description={tHome("toolGrid.description")} />
       <section aria-label={targetLabel(locale)} className="grid gap-3 md:grid-cols-3">
         <article className="rounded-ui-lg border border-border bg-surface p-4 space-y-3">
           <h2 className="text-lg font-semibold">{tHome("popular.compressBySizeTitle")}</h2>
           <p className="text-sm text-body">{tHome("popular.compressBySizeDescription")}</p>
           <div className="flex flex-wrap gap-2">{targetLinks.map((item) => <Link key={item.path} href={item.path} className={buttonVariants({ variant: "secondary", size: "compact" })}>{item.label}</Link>)}</div>
         </article>
-        {(["convert", "social"] as const).map((category) => <article key={category} className="rounded-ui-lg border border-border bg-surface p-4 space-y-3">
+        {(["convert", "social"] as const).map((category) => <article key={category} id={category === "convert" ? "convert-tools" : undefined} tabIndex={category === "convert" ? -1 : undefined} className="scroll-mt-24 rounded-ui-lg border border-border bg-surface p-4 space-y-3">
           <h2 className="text-lg font-semibold">{tHome(category === "convert" ? "popular.convertFormatsTitle" : "popular.socialPresetsTitle")}</h2>
           <p className="text-sm text-body">{tHome(category === "convert" ? "popular.convertFormatsDescription" : "popular.socialPresetsDescription")}</p>
           <div className="flex flex-wrap gap-2">{entries.filter((entry) => entry.category === category).map((entry) => <Link key={entry.path} href={entry.path} className={buttonVariants({ variant: "secondary", size: "compact" })}>{entry.title}</Link>)}</div>
