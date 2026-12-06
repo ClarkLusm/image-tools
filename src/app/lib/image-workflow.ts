@@ -2,43 +2,18 @@ import type { WorkerRequest, WorkerTaskType } from "@/workers/image.worker";
 import { exportFilename, splitExportName } from "@/lib/export-filename";
 import { decodeBitmap } from "@/lib/bitmap-decoder";
 
-export const MAX_STEPS = 5;
+import { parsePreset, type WorkflowStep } from "./workflow-preset";
+export { MAX_STEPS, PRESET_KEY, defaultSteps, parsePreset, type Format, type WorkflowStep } from "./workflow-preset";
 export const MAX_PIXELS = 16_000_000;
 export const MAX_EDGE = 8192;
 export const MAX_BLOB_BYTES = 40 * 1024 * 1024;
 export const MAX_RESULTS_BYTES = 80 * 1024 * 1024;
-export const PRESET_KEY = "optimges.workflow.v1";
-export type Format = "png" | "jpg" | "webp";
-export type WorkflowStep =
-  | { kind: "resize"; width: number }
-  | { kind: "convert"; format: Format; quality: number }
-  | { kind: "metadata" };
 export type Size = { width: number; height: number };
 export type WorkflowResult = { blob: Blob; filename: string; size: Size };
 type Process = (type: WorkerTaskType, file: File, options: WorkerRequest["options"]) => Promise<Blob>;
 type ReadSize = (blob: Blob) => Promise<Size>;
 
-export function defaultSteps(): WorkflowStep[] {
-  return [{ kind: "resize", width: 1920 }, { kind: "convert", format: "webp", quality: 85 }];
-}
 const mime = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" } as const;
-const validWidth = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 4096;
-const validQuality = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 10 && value <= 100;
-
-export function parsePreset(value: unknown): WorkflowStep[] | null {
-  if (!Array.isArray(value) || !value.length || value.length > MAX_STEPS) return null;
-  const result: WorkflowStep[] = [];
-  for (const raw of value) {
-    if (typeof raw !== "object" || raw === null) return null;
-    if (raw.kind === "resize" && validWidth(raw.width)) result.push({ kind: "resize", width: raw.width });
-    else if (raw.kind === "convert" && (raw.format === "png" || raw.format === "jpg" || raw.format === "webp") && validQuality(raw.quality)) {
-      result.push({ kind: "convert", format: raw.format, quality: raw.quality });
-    } else if (raw.kind === "metadata") result.push({ kind: "metadata" });
-    else return null;
-  }
-  return result;
-}
-
 export function fitWidth(size: Size, maxWidth: number): Size {
   const width = Math.min(size.width, maxWidth);
   return { width, height: Math.max(1, Math.round(size.height * width / size.width)) };

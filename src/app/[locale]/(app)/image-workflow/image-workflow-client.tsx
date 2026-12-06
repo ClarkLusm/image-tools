@@ -14,7 +14,7 @@ import { imageWorkerClient } from "@/lib/image-worker-client";
 import { downloadBlob, formatBytes } from "@/lib/image-utils";
 import { downloadZip } from "@/lib/zip-utils";
 import { pickText } from "@/lib/localized-text";
-import { PRESET_SLOTS, readPresetSlot, savePresetSlot, type PresetSlot } from "@/lib/personal-workspace";
+import { PRESET_SLOTS, readPresetSlot, savePresetSlot, type PresetSlot } from "@/lib/workflow-preset-storage";
 import { defaultSteps, MAX_STEPS, MAX_RESULTS_BYTES, parsePreset, readBitmapSize, runWorkflow, type Format, type WorkflowResult, type WorkflowStep } from "@/lib/image-workflow";
 
 const ACCEPT = { "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"], "image/webp": [".webp"] };

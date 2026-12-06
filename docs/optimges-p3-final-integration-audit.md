@@ -148,3 +148,20 @@ Owner merged #48 and #49; base for the next experiment is main `a5329db695f38a2a
 A04.2 candidate: keep the queue store, live counts, trigger, modal shell, close and Escape/focus restoration synchronous. Move dialog-only translated details, operation labels, task list and controls into an interaction-loaded component. No queue scheduling, cancellation, tracking, storage, job, SEO, theme or dependency changes. During chunk loading the modal remains closable; failed loading shows a localized retry and does not alter tasks. Existing queue tests plus first-open/reopen/focus regression. This is a source-derived candidate, not attribution of either large measured hash to queue code.
 
 Reuse the branch-scoped ABBA workflow from #49, with exact merged baseline and unchanged measurement runner and lockfile. Capture four raw reports and comparisons. After measurement, in disposable baseline worktree only, enable browser source maps for a separate diagnostic build and export sanitized source membership (app-relative module paths or package names only; no raw source maps or source contents). Do not treat source membership as per-module transfer size. If chunk filenames differ from measured build or maps are unavailable, attribution remains unresolved. No deployment build configuration changed. Source-map diagnostics are best effort and separate from the benchmark verdict. Review first-open latency trade-off, byte savings and functional CI before merging; no measured benefit claimed yet. Remove or disable branch-specific workflow once the experiment is reviewed.
+
+
+## 9. P3-A04.2 measured result and A04.3 workspace dependency boundary
+
+Owner merged #50, current baseline `5bd34fd46fcad116044cb5cb0112507d2d50b2ae`. [Paired run 47607198171](https://github.com/ClarkLusm/image-tools/actions/runs/47607198171), artifact 15970395457: inspected four raw 30-sample reports, before commit a5329db695f38a2a256618e831cf00345703c17d, candidate 04495d6f3ee9e44c264b594a1ccd4b87fb5bb1e0. Both before/after and both repeat comparator statuses WITHIN_BUDGET. Median JS transfer bytes identical across repeats:
+
+| Route | Desktop before | Desktop after | Mobile before | Mobile after |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 225862 | 224779 | 220911 | 219828 |
+| Compress | 316891 | 315976 | 219789 | 218707 |
+| Resize | 291011 | 290419 | 261596 | 260701 |
+| Crop | 303957 | 303178 | 264780 | 263698 |
+| Upscale | 303957 | 303178 | 218143 | 217042 |
+
+Modest savings 592–1101 bytes; first-open queue latency not measured. Ordinary CI 47607198172 passed. Separate source-map report had 33 maps, zero exact measured chunk filename matches: cannot attribute measured shared hashes to specific modules or claim module-level transfer size. Do not repeat an unmatched diagnostic build as proof.
+
+A04.3 source-derived candidate: the globally imported activity store previously imported preset schema from image-workflow (which also imports bitmap decoding and filename/export logic). Move preset storage into workflow-preset-storage and pure schema into workflow-preset; workspace and workflow screens import those modules directly, with existing image-workflow schema re-exports maintained for compatibility. Keep existing three localStorage keys, validation, opt-in behavior, privacy deletion, storage failure handling, and queue recordOutcome unchanged. Global WorkspaceTracker now subscribes to the boolean tracking flag instead of the whole workspace snapshot, avoiding renders for favorites and activity changes when tracking is unchanged. No async storage transition, no dependency or backend changes. Tests preserve existing privacy cases and add legacy slot, invalid preset, independent keys, denial behavior. Reuse exact ABBA method with merged #50 baseline; remove unmatched map experiment from scoped workflow. No measured A04.3 benefit claimed until paired artifact and functional CI inspected. Production/field data remain unverified.

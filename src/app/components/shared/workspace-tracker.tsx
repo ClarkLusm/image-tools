@@ -16,9 +16,13 @@ export function useWorkspaceStorageIssue() {
   return useSyncExternalStore(subscribeWorkspace, readWorkspaceStorageIssue, serverWorkspaceStorageIssue);
 }
 
+// Track only the opt-in flag; favorites/history changes need not rerender the global tracker.
+const readTracking = () => readWorkspace().tracking;
+const serverTracking = () => serverWorkspace().tracking;
+
 export function WorkspaceTracker() {
   const path = usePathname();
-  const { tracking } = useWorkspace();
+  const tracking = useSyncExternalStore(subscribeWorkspace, readTracking, serverTracking);
   useEffect(() => {
     const tool = toolPath(path);
     if (tracking && tool) visitTool(tool);
