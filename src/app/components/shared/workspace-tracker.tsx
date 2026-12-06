@@ -1,12 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { useLocale } from "next-intl";
-import { Star } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
-import { Button } from "@/app/components/ui/button";
-import { pickText } from "@/lib/localized-text";
-import { readWorkspace, serverWorkspace, readWorkspaceStorageIssue, serverWorkspaceStorageIssue, subscribeWorkspace, toggleFavorite, toolPath, visitTool, pruneExpiredActivity } from "@/lib/personal-workspace";
+import { readWorkspace, serverWorkspace, readWorkspaceStorageIssue, serverWorkspaceStorageIssue, subscribeWorkspace, toolPath, visitTool, pruneExpiredActivity } from "@/lib/personal-workspace";
 
 export function useWorkspace() {
   return useSyncExternalStore(subscribeWorkspace, readWorkspace, serverWorkspace);
@@ -41,16 +37,4 @@ export function WorkspaceTracker() {
     };
   }, []);
   return null;
-}
-
-export function FavoriteToolButton({ path }: { path: string }) {
-  const locale = useLocale();
-  const { favorites } = useWorkspace();
-  const tool = toolPath(path);
-  if (!tool) return null;
-  const selected = favorites.includes(tool);
-  return <Button variant="secondary" size="compact" aria-pressed={selected} onClick={() => toggleFavorite(tool)}>
-    <Star aria-hidden="true" className={"size-4 " + (selected ? "fill-current" : "")} />
-    {pickText(locale, selected ? { en: "Remove from favorites", vi: "Bỏ yêu thích", de: "Aus Favoriten entfernen" } : { en: "Add to favorites", vi: "Thêm vào yêu thích", de: "Zu Favoriten hinzufügen" })}
-  </Button>;
 }

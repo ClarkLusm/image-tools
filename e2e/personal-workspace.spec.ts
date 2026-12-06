@@ -10,8 +10,12 @@ async function convert(page: Page, name: string) {
 test("workspace records no activity by default and stores only opt-in metadata", async ({ page }) => {
   await convert(page, "private-source.png");
   expect(await page.evaluate(k => localStorage.getItem(k), key)).toBeNull();
-  await page.getByRole("button", { name: "Add to favorites", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Remove from favorites", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Add to favorites", exact: true })).toHaveCount(0);
+  // Existing saved favorites remain available and removable in Workspace.
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ tracking: false, favorites: ["/convert-to-jpg"], recent: [], history: [] })), key);
+  await page.reload();
+  await expect(page.locator('input[type="file"]')).toBeAttached();
+  await expect(page.getByRole("button", { name: "Remove from favorites", exact: true })).toHaveCount(0);
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Workspace", exact: true }).click();
   const favorites = page.getByRole("region", { name: "Favorite tools" });
   await expect(favorites.getByRole("link", { name: "Convert to JPG", exact: true })).toBeVisible();
@@ -33,7 +37,7 @@ test("workspace records no activity by default and stores only opt-in metadata",
   await expect(page.getByText("No recent tools saved.", { exact: true })).toBeVisible();
   await expect(favorites.getByRole("link", { name: "Convert to JPG" })).toBeVisible();
   await favorites.getByRole("button", { name: "Clear favorites", exact: true }).click();
-  await expect(favorites.getByText("Add favorites from a tool page.")).toBeVisible();
+  await expect(favorites.getByText("No favorite tools saved.")).toBeVisible();
 });
 test("workflow preset slots preserve legacy slot and can be deleted from workspace", async ({ page }) => {
   await page.goto("/image-workflow");
@@ -66,25 +70,37 @@ test("activity clearing and preference synchronize across tabs", async ({ page, 
   await remember.check();
   const second = await context.newPage();
   await second.goto("/resize-image");
-  await second.getByRole("button", { name: "Add to favorites", exact: true }).click();
+  await expect(second.locator('input[type="file"]')).toBeAttached();
+  await expect(second.getByRole("button", { name: "Add to favorites", exact: true })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Recent tools" }).getByRole("link", { name: "Resize Image", exact: true })).toBeVisible();
+  // Simulate a saved legacy favorite changing in another tab.
+  await second.evaluate(k => {
+    const saved = JSON.parse(localStorage.getItem(k)!);
+    localStorage.setItem(k, JSON.stringify({ ...saved, favorites: ["/resize-image"] }));
+  }, key);
   await expect(page.getByRole("region", { name: "Favorite tools" }).getByRole("link", { name: "Resize Image", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Clear activity", exact: true }).click();
   await expect(page.getByText("No recent tools saved.", { exact: true })).toBeVisible();
   await remember.uncheck();
   await second.goto("/crop-image");
-  await expect(second.getByRole("button", { name: "Add to favorites", exact: true })).toBeVisible();
+  await expect(second.locator('input[type="file"]')).toBeAttached();
+  await expect(second.getByRole("button", { name: "Add to favorites", exact: true })).toHaveCount(0);
   await expect(page.getByText("No recent tools saved.", { exact: true })).toBeVisible();
   await second.close();
 });
-for (const [locale, heading, favorite, privacy] of [
-  ["vi", "Không gian cá nhân", "Thêm vào yêu thích", "Ghi nhớ công cụ gần đây và hoạt động xử lý"],
-  ["de", "Persönlicher Arbeitsbereich", "Zu Favoriten hinzufügen", "Letzte Werkzeuge und Verarbeitung speichern"],
+for (const [locale, heading, favorite, removeFavorite, privacy] of [
+  ["vi", "Không gian cá nhân", "Thêm vào yêu thích", "Bỏ yêu thích", "Ghi nhớ công cụ gần đây và hoạt động xử lý"],
+  ["de", "Persönlicher Arbeitsbereich", "Zu Favoriten hinzufügen", "Aus Favoriten entfernen", "Letzte Werkzeuge und Verarbeitung speichern"],
 ]) {
   test("localized workspace at mobile width: " + locale, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/" + locale + "/resize-image");
-    await page.getByRole("button", { name: favorite, exact: true }).click();
+    await expect(page.locator('input[type="file"]')).toBeAttached();
+    await expect(page.getByRole("button", { name: favorite, exact: true })).toHaveCount(0);
+    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ tracking: false, favorites: ["/resize-image"], recent: [], history: [] })), key);
+    await page.reload();
+    await expect(page.locator('input[type="file"]')).toBeAttached();
+    await expect(page.getByRole("button", { name: removeFavorite, exact: true })).toHaveCount(0);
     await page.goto("/" + locale + "/workspace");
     await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
     await expect(page.getByRole("checkbox", { name: privacy, exact: true })).not.toBeChecked();

@@ -1,6 +1,5 @@
 import { ReactNode } from "react";
 import Script from "next/script";
-import { FavoriteToolButton } from "@/app/components/shared/workspace-tracker";
 import { FAQAccordion } from "@/app/components/shared/faq-accordion";
 import ToolJsonLd from "@/app/components/seo/tool-jsonld";
 import { getRequestLanguage } from "@/app/lib/i18n-server";
@@ -114,7 +113,6 @@ export async function ToolLayout({
             <p className="mx-auto max-w-2xl text-base text-muted-foreground">
               {localizedDescription}
             </p>
-            {schemaPath && <div className="mt-3"><FavoriteToolButton path={schemaPath} /></div>}
           </div>
 
           {/* Main Tool Area */}

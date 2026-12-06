@@ -25,8 +25,8 @@ test("P4 integrated dark workflow uses saved slots, queued output, export naming
   await width.fill("20");
   await page.getByRole("button", { name: "Load preset", exact: true }).click();
   await expect(width).toHaveValue("40");
-  await page.getByRole("button", { name: "Add to favorites", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Remove from favorites", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Add to favorites", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove from favorites", exact: true })).toHaveCount(0);
   const png = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 80; canvas.height = 40;
@@ -56,7 +56,7 @@ test("P4 integrated dark workflow uses saved slots, queued output, export naming
   await expect(trigger).toBeFocused();
   await page.goto("/workspace");
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
-  await expect(page.getByRole("region", { name: "Favorite tools" }).getByRole("link", { name: "Image Workflow", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Favorite tools" }).getByText("No favorite tools saved.", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Recent tools" }).getByRole("link", { name: "Image Workflow", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Processing activity" }).getByText("Resize Image · Completed", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Processing activity" }).getByText("Convert to PNG · Completed", { exact: true })).toBeVisible();
