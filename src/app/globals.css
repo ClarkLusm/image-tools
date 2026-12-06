@@ -23,7 +23,7 @@
   --popover: 0 0% 100%;
   --popover-foreground: 222.2 47.4% 11.2%;
   --popover-border: 214.3 31.8% 91.4%;
-  --primary-foreground: 0 0% 100%;
+  --primary-foreground: #ffffff;
   --secondary: 193.3 56.3% 93.7%;
   --secondary-foreground: 222.2 47.4% 11.2%;
   --secondary-solid: 190 100% 42.4%;
@@ -79,7 +79,7 @@
   --popover: 220 40% 16%;
   --popover-foreground: 210 40% 96%;
   --popover-border: 215 25% 28%;
-  --primary-foreground: 222.2 47.4% 11.2%;
+  --primary-foreground: #0f172a;
   --secondary: 207 42% 22%;
   --secondary-foreground: 210 40% 96%;
   --secondary-solid: 190 85% 48%;
@@ -124,7 +124,7 @@
     --popover: 220 40% 16%;
     --popover-foreground: 210 40% 96%;
     --popover-border: 215 25% 28%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary-foreground: #0f172a;
     --secondary: 207 42% 22%;
     --secondary-foreground: 210 40% 96%;
     --secondary-solid: 190 85% 48%;
@@ -156,7 +156,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-brand-accent: var(--brand-accent);
-  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-foreground: var(--primary-foreground);
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-muted: hsl(var(--muted));

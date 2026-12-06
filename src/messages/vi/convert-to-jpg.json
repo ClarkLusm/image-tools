@@ -134,7 +134,7 @@
   "workflow": {
     "title": "Xây dựng workflow phát hành ảnh xoay quanh JPG",
     "paragraphs": [
-      "JPG phát huy giá trị nhất khi nằm trong một workflow ảnh rộng hơn. Có những tài sản bắt đầu bằng PNG để chỉnh sửa, chuyển qua JPG để chia sẻ, rồi kết thúc bằng WebP để tối ưu website. Do đó, liên kết nội bộ giữa [chuyển sang PNG](/convert-to-png), [chuyển sang WebP](/convert-to-webp), [đổi kích thước](/resize-image) và [nén ảnh](/compress-image) rất quan trọng cho cả SEO lẫn hành vi người dùng."
+      "JPG phát huy hiệu quả nhất trong một quy trình xử lý ảnh liền mạch: chỉnh sửa từ PNG, xuất sang JPG để chia sẻ nhanh hoặc chuyển sang WebP cho website bằng các công cụ [chuyển sang PNG](/convert-to-png), [chuyển sang WebP](/convert-to-webp), [đổi kích thước](/resize-image) và [nén ảnh](/compress-image)."
     ]
   }
 }

@@ -229,7 +229,11 @@ export default function FormatConvertClient({
               vi: `${done.length}/${items.length} hoàn tất · ${failed.length} thất bại`,
               de: `${done.length} von ${items.length} fertig · ${failed.length} fehlgeschlagen`,
             })}</p>
-            <ProgressBar value={(done.length + failed.length) * 100 / items.length} label={progressLabel} />
+            <ProgressBar
+              value={(done.length + failed.length) * 100 / items.length}
+              label={progressLabel}
+              tone={failed.length > 0 ? (done.length > 0 ? "warning" : "error") : "primary"}
+            />
           </Card>
           {done.length > 0 && <ResultSummary metrics={[
             { label: pickText(locale, { en: "Original", vi: "Gốc", de: "Original" }), value: formatBytes(done.reduce((sum, item) => sum + item.file.size, 0)) },

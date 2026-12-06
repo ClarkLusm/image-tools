@@ -130,7 +130,7 @@
   "workflow": {
     "title": "Baue einen Bildformat-Workflow auf, nicht nur eine Einmal-Konvertierung",
     "paragraphs": [
-      "Eine starke PNG-Konverter-Seite ist am nützlichsten, wenn sie mit einem größeren Bildformat-Hub verbunden ist. JPG, PNG und WebP lösen unterschiedliche Probleme, daher wechseln Nutzer oft innerhalb eines Workflows zwischen Konvertierung, Größenänderung und Komprimierung. Genau deshalb sind interne Links zwischen [JPG-Konvertierung](/convert-to-jpg), [WebP-Konvertierung](/convert-to-webp), [Größenänderung](/resize-image) und [Komprimierung](/compress-image) für SEO und echtes Nutzerverhalten so wichtig."
+      "JPG, PNG und WebP lösen jeweils eigene Aufgaben beim Veröffentlichen. Wechsle bei Bedarf nahtlos zwischen [JPG-Konvertierung](/convert-to-jpg), [WebP-Konvertierung](/convert-to-webp), [Größenänderung](/resize-image) und [Komprimierung](/compress-image) in einem praktischen Ablauf."
     ]
   }
 }

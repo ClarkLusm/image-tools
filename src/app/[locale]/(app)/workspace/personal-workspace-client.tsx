@@ -49,8 +49,8 @@ export default function PersonalWorkspaceClient() {
   return <div className="space-y-4">
     <Card className="space-y-3">
       <h2 className="text-lg font-semibold">{tr("Privacy controls", "Quyền riêng tư", "Datenschutzeinstellungen")}</h2>
-      <p className="text-sm text-body">{tr("Favorites and saved presets stay in this browser. Optional activity history is off by default. No images, file names, job IDs, tokens or download links are saved here.", "Công cụ yêu thích và preset được lưu trong trình duyệt này. Lịch sử mặc định tắt. Không lưu ảnh, tên tệp, ID job, token hoặc liên kết tải xuống.", "Favoriten und Voreinstellungen bleiben in diesem Browser. Der optionale Verlauf ist standardmäßig aus. Keine Bilder, Dateinamen, Job-IDs, Tokens oder Downloadlinks werden hier gespeichert.")}</p>
-      <label className="flex items-center gap-3 text-sm font-medium">
+      <p className="text-sm text-body">{tr("Favorites and saved presets stay in this browser. Optional activity history is off by default. No images, file names, job IDs, tokens or download links are saved here.", "Công cụ yêu thích và bộ thiết lập (preset) được lưu ngay trong trình duyệt này. Lịch sử hoạt động mặc định tắt. Chúng tôi không lưu ảnh, tên tệp, mã tác vụ hay liên kết tải xuống.", "Favoriten und Voreinstellungen bleiben in diesem Browser. Der optionale Verlauf ist standardmäßig aus. Keine Bilder, Dateinamen, Job-IDs, Tokens oder Downloadlinks werden hier gespeichert.")}</p>
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-sm font-medium">
         <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={workspace.tracking} disabled={storageIssue === "privacy-removal-failed"} onChange={event => setTracking(event.target.checked)} />
         {tr("Remember recent tools and processing activity", "Ghi nhớ công cụ gần đây và hoạt động xử lý", "Letzte Werkzeuge und Verarbeitung speichern")}
       </label>
@@ -80,7 +80,7 @@ export default function PersonalWorkspaceClient() {
     <Card className="space-y-3">
       <section aria-label={tr("Saved workflow presets", "Preset quy trình đã lưu", "Gespeicherte Workflow-Voreinstellungen")} className="space-y-3">
         <h2 className="text-lg font-semibold">{tr("Saved workflow presets", "Preset quy trình đã lưu", "Gespeicherte Workflow-Voreinstellungen")}</h2>
-        <p className="text-sm text-body">{tr("Save and load any of three slots in Image Workflow. Slot 1 is the existing workflow preset.", "Lưu và tải ba ô trong Image Workflow. Ô 1 là preset quy trình hiện có.", "Drei Speicherplätze in Bild-Workflow speichern und laden. Platz 1 ist die vorhandene Voreinstellung.")}</p>
+        <p className="text-sm text-body">{tr("Save and load any of three slots in Image Workflow. Slot 1 is the existing workflow preset.", "Lưu và tải tối đa ba bộ thiết lập trong Quy trình xử lý ảnh. Ô 1 tương ứng với bộ thiết lập mặc định hiện có.", "Drei Speicherplätze in Bild-Workflow speichern und laden. Platz 1 ist die vorhandene Voreinstellung.")}</p>
         {PRESET_SLOTS.map((slot, index) => <div key={slot} className="flex flex-wrap items-center justify-between gap-2 rounded-ui-md border border-border p-3">
           <div><p className="font-medium">{tr("Preset", "Preset", "Voreinstellung")} {index + 1}</p>
             <p className="text-sm text-muted-foreground">{presets[index] ? presets[index]!.length + " " + tr("steps", "bước", "Schritte") : tr("Empty", "Trống", "Leer")}</p></div>
@@ -96,7 +96,7 @@ export default function PersonalWorkspaceClient() {
     <Card className="space-y-3">
       <section aria-label={tr("Processing activity", "Hoạt động xử lý", "Verarbeitungsaktivität")} className="space-y-3">
         <h2 className="text-lg font-semibold">{tr("Processing activity", "Hoạt động xử lý", "Verarbeitungsaktivität")}</h2>
-        <p className="text-sm text-body">{tr("Up to 30 recent terminal worker operations and observed server jobs, within 30 days. This is not a file recovery history or proof that an artifact was downloaded.", "Tối đa 30 thao tác worker và job máy chủ đã kết thúc theo quan sát, trong 30 ngày. Đây không phải lịch sử khôi phục tệp hay xác nhận đã tải artifact.", "Bis zu 30 beendete Worker-Vorgänge und beobachtete Serverjobs innerhalb von 30 Tagen. Kein Dateiwiederherstellungsverlauf oder Nachweis eines Downloads.")}</p>
+        <p className="text-sm text-body">{tr("Up to 30 recent completed operations within 30 days. This records status only and does not store your files or download history.", "Lưu tối đa 30 hoạt động xử lý gần nhất trong 30 ngày. Mục này chỉ ghi nhận trạng thái, không lưu tệp ảnh hay khôi phục dữ liệu đã tải.", "Bis zu 30 abgeschlossene Vorgänge innerhalb von 30 Tagen. Gespeichert wird nur der Status, keine Dateien oder Download-Verläufe.")}</p>
         {workspace.history.length ? <ol className="space-y-2">{workspace.history.map((entry, index) => <li key={index} className="rounded-ui-md border border-border p-3 text-sm">
           <p className="font-medium">{operations[entry.operation]} · {statuses[entry.status]}</p>
           <p className="text-muted-foreground"><time dateTime={new Date(entry.at).toISOString()}>{new Date(entry.at).toLocaleString(locale)}</time></p>

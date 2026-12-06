@@ -127,11 +127,21 @@ async function submitImageToolsJob(
   formData: FormData,
   fallbackError: string,
 ) {
-  const response = await fetch(buildApiUrl(path), {
-    method: "POST",
-    body: formData,
-    headers: buildApiHeaders(),
-  });
+  let response: Response;
+  try {
+    response = await fetch(buildApiUrl(path), {
+      method: "POST",
+      body: formData,
+      headers: buildApiHeaders(),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw error;
+    }
+    throw new Error(
+      "Unable to reach the image processing server. Please check your connection or try a smaller file.",
+    );
+  }
 
   if (!response.ok) {
     throw new Error(await parseErrorMessage(response, fallbackError));
@@ -154,6 +164,10 @@ async function submitImageToolsJob(
 }
 
 async function parseErrorMessage(response: Response, fallback: string) {
+  if (response.status === 413) {
+    return "The uploaded file is too large for the server limit. Try a smaller file or upload fewer images at once.";
+  }
+
   const data = (await response.json().catch(() => null)) as {
     message?: string;
     error?: string;

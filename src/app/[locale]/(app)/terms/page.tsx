@@ -49,11 +49,8 @@ export default async function Page({
         </p>
       </div>
       <div
-        className="ProseMirror markdown prose dark:prose-invert w-full min-h-6 break-words focus:outline-none"
-        contentEditable="true"
-        aria-disabled="false"
+        className="markdown prose dark:prose-invert w-full min-h-6 break-words"
         dir="auto"
-        translate="no"
       >
         <p className="text-muted-foreground mb-4">
           <span>Last Modified:</span>

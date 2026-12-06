@@ -1,5 +1,4 @@
 import { SITE_NAME } from "@/lib/site";
-import { Sparkles } from "lucide-react";
 import {
   createPageMetadata,
   resolveSupportedLanguage,
@@ -42,9 +41,6 @@ export default async function Page({
   return localizeReactTree(
     <main className="mx-auto container max-w-[960px] px-4 py-16 text-muted-foreground">
       <div className="tool-layout-header mb-6 text-center md:mb-8">
-        <div className="mb-3 inline-flex items-center justify-center rounded-2xl bg-primary/10 p-2">
-          <Sparkles className="w-6 h-6 text-primary" />
-        </div>
         <h1 className="page-title-gradient mb-3 text-3xl font-display font-extrabold tracking-tight md:text-4xl">
           Privacy Policy
         </h1>
@@ -53,10 +49,8 @@ export default async function Page({
         </p>
       </div>
       <div
-        className="ProseMirror markdown prose dark:prose-invert w-full min-h-6 break-words focus:outline-none"
-        aria-disabled="false"
+        className="markdown prose dark:prose-invert w-full min-h-6 break-words"
         dir="auto"
-        translate="no"
       >
         <p className="text-muted-foreground mb-4">
           <span>Last Modified:</span>

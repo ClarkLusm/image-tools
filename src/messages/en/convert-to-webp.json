@@ -133,7 +133,7 @@
   "workflow": {
     "title": "Build a Web Performance Workflow Around WebP",
     "paragraphs": [
-      "WebP works best when it is part of a broader image optimization system. Teams often resize first, convert second, then compress or compare outputs before publishing. That is why internal links between [resizing](/resize-image), [compression](/compress-image), [JPG conversion](/convert-to-jpg), and [PNG conversion](/convert-to-png) matter so much for both SEO topical authority and real image production workflows."
+      "WebP works best when it is part of a complete image workflow. Teams often resize first, convert second, then compress or compare outputs before publishing—combining [resizing](/resize-image), [compression](/compress-image), [JPG conversion](/convert-to-jpg), and [PNG conversion](/convert-to-png) so every page loads quickly without sacrificing clarity."
     ]
   }
 }

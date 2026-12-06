@@ -306,12 +306,10 @@ export default async function Page({
                 image feel more balanced.
               </p>
               <p className="mt-3 leading-7 text-muted-foreground">
-                You can also think in terms of simple layout rules like
-                emphasizing the focal subject, trimming dead space, and using a
-                rough rule-of-thirds mindset when the crop should feel more
-                dynamic than a standard center crop. This kind of guidance is a
-                real differentiation opportunity because many crop tools ignore
-                it completely.
+                You can also apply simple layout rules like emphasizing the
+                focal subject, trimming dead space, and using a rule-of-thirds
+                mindset when the crop should feel more dynamic than a standard
+                center crop.
               </p>
             </article>
 
@@ -352,9 +350,8 @@ export default async function Page({
                 when you need a final social-ready asset.
               </p>
               <p className="mt-3 leading-7 text-muted-foreground">
-                That makes this page more than a one-off utility. It can act as
-                a quick-win long-tail entry point into the wider image editing
-                ecosystem across your site.
+                Starting with a clean crop ensures every downstream export looks
+                intentional across websites, stores, and social feeds.
               </p>
             </article>
           </section>

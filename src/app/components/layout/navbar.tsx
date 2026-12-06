@@ -22,7 +22,7 @@ export function Navbar() {
 }
 
 function NavbarContent({ pathname }: { pathname: string }) {
-  const { t, languageCode } = useI18n();
+  const { languageCode } = useI18n();
   const [open, setOpen] = useState<ToolCategory | null>(null);
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -43,9 +43,11 @@ function NavbarContent({ pathname }: { pathname: string }) {
         {toolCategories.map((category) => <NavToolGroup key={category} category={category} pathname={pathname}
           open={open === category} onToggle={() => setOpen((current) => current === category ? null : category)}
           onClose={() => setOpen((current) => current === category ? null : current)} onNavigate={() => setOpen(null)} />)}
-        <Link href="/blog" aria-current={pathname === "/blog" ? "page" : undefined} onClick={() => setOpen(null)}
-          className={cn("ui-control flex items-center rounded-ui-md px-3 text-sm font-medium hover:bg-muted", pathname.startsWith("/blog") ? "bg-primary-soft text-primary" : "text-body")}>{t("navItems.blog.name")}</Link>
-        <Link href="/workspace" aria-current={pathname === "/workspace" ? "page" : undefined} aria-label={pickText(languageCode, { en: "Workspace", vi: "Cá nhân", de: "Arbeitsbereich" })} title={pickText(languageCode, { en: "Workspace", vi: "Cá nhân", de: "Arbeitsbereich" })} className={cn("ui-control flex size-11 shrink-0 items-center justify-center rounded-ui-md hover:bg-muted", pathname === "/workspace" ? "bg-primary-soft text-primary" : "text-body")}><LayoutDashboard aria-hidden="true" className="size-5" /></Link>
+        <Link href="/workspace" aria-current={pathname === "/workspace" ? "page" : undefined} onClick={() => setOpen(null)}
+          className={cn("ui-control flex items-center gap-1.5 rounded-ui-md px-3 text-sm font-medium hover:bg-muted", pathname === "/workspace" ? "bg-primary-soft text-primary" : "text-body")}>
+          <LayoutDashboard aria-hidden="true" className="size-4 shrink-0" />
+          <span>{pickText(languageCode, { en: "Workspace", vi: "Cá nhân", de: "Arbeitsbereich" })}</span>
+        </Link>
       </nav>
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <ProcessingQueueButton />

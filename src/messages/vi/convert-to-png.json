@@ -130,7 +130,7 @@
   "workflow": {
     "title": "Xây dựng workflow định dạng ảnh, không chỉ là một lần chuyển đổi",
     "paragraphs": [
-      "Một page convert PNG mạnh sẽ giá trị hơn khi nó kết nối với một hub lớn hơn về định dạng ảnh. JPG, PNG và WebP giải quyết những bài toán khác nhau, nên người dùng thường đi qua cả chuyển đổi, resize và compression trong cùng một workflow. Vì thế, liên kết nội bộ giữa [chuyển sang JPG](/convert-to-jpg), [chuyển sang WebP](/convert-to-webp), [đổi kích thước](/resize-image) và [nén ảnh](/compress-image) rất quan trọng cho cả SEO lẫn hành vi người dùng thực tế."
+      "Mỗi định dạng JPG, PNG và WebP phù hợp với một nhu cầu xuất bản khác nhau. Bạn có thể kết hợp linh hoạt giữa [chuyển sang JPG](/convert-to-jpg), [chuyển sang WebP](/convert-to-webp), [đổi kích thước](/resize-image) và [nén ảnh](/compress-image) trong cùng một quy trình."
     ]
   }
 }

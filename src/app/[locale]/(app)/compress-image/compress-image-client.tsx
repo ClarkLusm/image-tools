@@ -755,7 +755,11 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
               vi: `${completedCount}/${jobs.length} hoàn tất · ${failedCount} thất bại`,
               de: `${completedCount} von ${jobs.length} fertig · ${failedCount} fehlgeschlagen`,
             })}</p>
-            <ProgressBar value={overallProgress} label={progressLabel} />
+            <ProgressBar
+              value={overallProgress}
+              label={progressLabel}
+              tone={failedCount > 0 ? (completedCount > 0 ? "warning" : "error") : "primary"}
+            />
           </Card>
           {completedCount > 0 && <ResultSummary metrics={[
             { label: pickText(locale, { en: "Original", vi: "Gốc", de: "Original" }), value: formatBytes(aggregateStats.originalBytes) },

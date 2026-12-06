@@ -127,7 +127,7 @@ export default async function Page({
                 <Link
                   key={item.slug}
                   href={`/compress-image-to/${item.slug}`}
-                  className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
                 >
                   {item.label}
                 </Link>
@@ -145,49 +145,49 @@ export default async function Page({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/compress-image/for/email-attachments"
-                className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 Email attachments
               </Link>
               <Link
                 href="/compress-image/for/gmail"
-                className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 Gmail
               </Link>
               <Link
                 href="/compress-image/for/whatsapp"
-                className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 WhatsApp
               </Link>
               <Link
                 href="/compress-image/for/telegram"
-                className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 Telegram
               </Link>
               <Link
                 href="/compress-image/for/shopify-product"
-                className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 Shopify product
               </Link>
               <Link
                 href="/compress-image/for/etsy-listing"
-                className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 Etsy listing
               </Link>
               <Link
                 href="/compress-image/for/wordpress"
-                className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 WordPress
               </Link>
               <Link
                 href="/compress-image/for/linkedin-banner"
-                className="rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 LinkedIn banner
               </Link>
@@ -263,13 +263,13 @@ export default async function Page({
                 context.
               </p>
               <p className="mt-3 leading-7 text-muted-foreground">
-                If your search intent is{" "}
+                When you want to{" "}
                 <span className="font-medium text-foreground">
                   reduce image size without losing quality
                 </span>
-                , the most useful workflow is usually: resize to a realistic
-                display size first, then compress just enough for delivery. That
-                avoids paying for pixels users will never see.
+                , the most reliable workflow is to resize to a realistic display
+                size first, then compress just enough for delivery. That avoids
+                sending pixels users will never see.
               </p>
             </article>
 
@@ -308,12 +308,9 @@ export default async function Page({
                 compression is tightly connected to technical SEO work.
               </p>
               <p className="mt-3 leading-7 text-muted-foreground">
-                This is also why a query like{" "}
-                <span className="font-medium text-foreground">
-                  optimize image
-                </span>{" "}
-                has more SEO depth than it first appears. Behind that query is a
-                real performance problem, not just a file-format preference.
+                Optimizing images is not just about picking a format—it solves a
+                real page-speed bottleneck by cutting down unnecessary transfer
+                size before visitors ever start downloading.
               </p>
             </article>
 
@@ -356,20 +353,9 @@ export default async function Page({
                 workflows like email, chat apps, forms, and ecommerce platforms.
               </p>
               <p className="mt-3 leading-7 text-muted-foreground">
-                This is why the keyword cluster around{" "}
-                <span className="font-medium text-foreground">
-                  compress image online
-                </span>
-                ,{" "}
-                <span className="font-medium text-foreground">
-                  compress jpg online
-                </span>
-                , and{" "}
-                <span className="font-medium text-foreground">
-                  compress png
-                </span>{" "}
-                is so valuable. The user is usually trying to solve a real
-                publishing problem right now.
+                Whether you need to compress a JPG photo, shrink a PNG graphic,
+                or prepare a batch of WebP assets, reducing file weight solves
+                everyday publishing and upload limits right away.
               </p>
             </article>
 
@@ -416,9 +402,7 @@ export default async function Page({
               Build an Image Optimization Workflow Around Compression
             </h2>
             <p className="mt-3 max-w-4xl leading-7 text-muted-foreground">
-              This page can act as the SEO pillar for the whole image
-              optimization cluster. Start here for file-weight reduction, then
-              branch into{" "}
+              Start here to reduce file weight, then continue into{" "}
               <Link
                 href="/resize-image"
                 className="font-medium text-primary hover:underline"
@@ -439,16 +423,16 @@ export default async function Page({
               >
                 JPG conversion
               </Link>
-              , and{" "}
+              , or{" "}
               <Link
                 href="/resize-instagram"
                 className="font-medium text-primary hover:underline"
               >
                 Instagram resizing
               </Link>{" "}
-              when the asset is headed to social distribution. Compression is
-              not just one utility page. It is one of the strongest entry points
-              into a full image SEO ecosystem.
+              when the image is headed to social platforms. Combining the right
+              dimensions, format, and compression gives you fast, clean assets
+              for every channel.
             </p>
           </section>
         </section>

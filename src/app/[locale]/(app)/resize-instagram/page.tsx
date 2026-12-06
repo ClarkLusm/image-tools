@@ -350,7 +350,7 @@ export default async function Page({
           <div className="flex flex-col gap-3">
             <Link
               href="/compress-image"
-              className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground hover:opacity-95"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground hover:opacity-95"
             >
               {pickText(locale, {
                 en: "Open Batch Compress",
@@ -360,7 +360,7 @@ export default async function Page({
             </Link>
             <Link
               href="/upscale-image"
-              className="rounded-lg border border-border bg-card px-4 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-secondary"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-secondary"
             >
               {pickText(locale, {
                 en: "Improve Source Quality",

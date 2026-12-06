@@ -133,7 +133,7 @@
   "workflow": {
     "title": "Xây dựng workflow hiệu năng web xoay quanh WebP",
     "paragraphs": [
-      "WebP phát huy tốt nhất khi nó nằm trong một hệ thống tối ưu ảnh rộng hơn. Team thường resize trước, convert sau, rồi nén thêm hoặc so sánh đầu ra trước khi đăng. Do đó, liên kết nội bộ giữa [đổi kích thước](/resize-image), [nén ảnh](/compress-image), [chuyển sang JPG](/convert-to-jpg) và [chuyển sang PNG](/convert-to-png) rất quan trọng cho cả SEO topical authority lẫn workflow sản xuất ảnh thực tế."
+      "WebP phát huy hiệu quả nhất khi kết hợp trong một quy trình tối ưu ảnh hoàn chỉnh. Bạn có thể kết hợp [đổi kích thước](/resize-image), [nén ảnh](/compress-image), [chuyển sang JPG](/convert-to-jpg) và [chuyển sang PNG](/convert-to-png) để chuẩn bị tệp ảnh nhẹ, sắc nét trước khi đăng tải."
     ]
   }
 }

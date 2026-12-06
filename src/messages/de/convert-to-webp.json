@@ -133,7 +133,7 @@
   "workflow": {
     "title": "Baue einen Web-Performance-Workflow rund um WebP",
     "paragraphs": [
-      "WebP funktioniert am besten als Teil eines größeren Bildoptimierungs-Systems. Teams ändern oft zuerst die Größe, konvertieren danach und komprimieren oder vergleichen Ausgaben vor der Veröffentlichung. Genau deshalb sind interne Links zwischen [Größenänderung](/resize-image), [Komprimierung](/compress-image), [JPG-Konvertierung](/convert-to-jpg) und [PNG-Konvertierung](/convert-to-png) sowohl für thematische SEO-Autorität als auch für echte Produktions-Workflows mit Bildern so wichtig."
+      "WebP funktioniert am besten als Teil eines vollständigen Bild-Workflows. Kombiniere [Größenänderung](/resize-image), [Komprimierung](/compress-image), [JPG-Konvertierung](/convert-to-jpg) und [PNG-Konvertierung](/convert-to-png), damit deine Bilder vor der Veröffentlichung leicht und gestochen scharf bleiben."
     ]
   }
 }

@@ -134,7 +134,7 @@
   "workflow": {
     "title": "Build an Image Delivery Workflow Around JPG",
     "paragraphs": [
-      "JPG works best as part of a broader image workflow. Some assets start in PNG for editing, move into JPG for sharing, then end up in WebP for final website performance. That is why internal links between [PNG conversion](/convert-to-png), [WebP conversion](/convert-to-webp), [resizing](/resize-image), and [compression](/compress-image) matter so much for both SEO and user behavior."
+      "JPG works best as part of a complete image workflow: start with PNG for editing, convert to JPG for easy sharing, or switch to WebP for faster websites using [PNG conversion](/convert-to-png), [WebP conversion](/convert-to-webp), [resizing](/resize-image), and [compression](/compress-image)."
     ]
   }
 }

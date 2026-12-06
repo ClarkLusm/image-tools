@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent, type ClipboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent, type ReactNode } from "react";
 import { useLocale } from "next-intl";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import { UploadCloud, CheckCircle2, RefreshCcw, ShieldCheck } from "lucide-react";
@@ -150,19 +150,31 @@ export function UploaderCore({
     onDrop(accepted, rejected);
   }
 
-  function onPaste(event: ClipboardEvent<HTMLDivElement>) {
-    if (pickerDisabled) return;
-    const target = event.target;
-    if (target instanceof HTMLElement && (target.closest("input,textarea,select") || target.isContentEditable)) return;
-    const clipboardFiles = Array.from(event.clipboardData.files);
-    const files = clipboardFiles.length ? clipboardFiles : Array.from(event.clipboardData.items)
-      .filter((item) => item.kind === "file").map((item) => item.getAsFile())
-      .filter((file): file is File => file !== null);
-    if (!files.length) return;
-    event.preventDefault();
-    const { accepted, rejected } = validatePastedFiles(files, { accept, maxSizeMB, maxFiles: limit });
-    onDrop(accepted, rejected);
-  }
+  const pasteHandlerRef = useRef<(event: globalThis.ClipboardEvent) => void>(() => undefined);
+
+  useEffect(() => {
+    pasteHandlerRef.current = (event: globalThis.ClipboardEvent) => {
+      if (pickerDisabled) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.closest("input,textarea,select") || target.isContentEditable)) return;
+      const clipboardData = event.clipboardData;
+      if (!clipboardData) return;
+      const clipboardFiles = Array.from(clipboardData.files);
+      const files = clipboardFiles.length ? clipboardFiles : Array.from(clipboardData.items)
+        .filter((item) => item.kind === "file").map((item) => item.getAsFile())
+        .filter((file): file is File => file !== null);
+      if (!files.length) return;
+      event.preventDefault();
+      const { accepted, rejected } = validatePastedFiles(files, { accept, maxSizeMB, maxFiles: limit });
+      onDrop(accepted, rejected);
+    };
+  });
+
+  useEffect(() => {
+    const listener = (event: globalThis.ClipboardEvent) => pasteHandlerRef.current(event);
+    window.addEventListener("paste", listener);
+    return () => window.removeEventListener("paste", listener);
+  }, []);
 
   const selectLabel = multiple
     ? pickText(locale, { en: "Select images", vi: "Chọn ảnh", de: "Bilder auswählen" })
@@ -172,7 +184,7 @@ export function UploaderCore({
     : pickText(locale, { en: "Select different image", vi: "Chọn ảnh khác", de: "Anderes Bild wählen" });
 
   return (
-    <div className={cn("w-full", className)} onPaste={onPaste}>
+    <div className={cn("w-full", className)}>
       <div className={cn("grid min-w-0 gap-4", hasAside && "lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-6")}>
         <div className="min-w-0 space-y-3">
           <div {...getRootProps({
@@ -202,11 +214,15 @@ export function UploaderCore({
                 </Button>
                 <p className="text-sm text-body">
                   {isDragActive
-                    ? pickText(locale, { en: "Drop images here", vi: "Thả ảnh vào đây", de: "Bilder hier ablegen" })
-                    : pickText(locale, { en: "or drag and drop images here", vi: "hoặc kéo thả ảnh vào đây", de: "oder Bilder hierher ziehen" })}
+                    ? (multiple
+                      ? pickText(locale, { en: "Drop images here", vi: "Thả ảnh vào đây", de: "Bilder hier ablegen" })
+                      : pickText(locale, { en: "Drop image here", vi: "Thả ảnh vào đây", de: "Bild hier ablegen" }))
+                    : (multiple
+                      ? pickText(locale, { en: "or drag and drop images here", vi: "hoặc kéo thả ảnh vào đây", de: "oder Bilder hierher ziehen" })
+                      : pickText(locale, { en: "or drag and drop an image here", vi: "hoặc kéo thả ảnh vào đây", de: "oder ein Bild hierher ziehen" }))}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {pickText(locale, { en: "Focus the select button and paste an image (Ctrl/⌘+V).", vi: "Đặt focus vào nút chọn ảnh rồi dán ảnh (Ctrl/⌘+V).", de: "Uploader fokussieren und Bild einfügen (Strg/⌘+V)." })}
+                  {pickText(locale, { en: "Or paste an image anywhere on this page (Ctrl/⌘+V).", vi: "Hoặc dán ảnh từ bộ nhớ tạm bất cứ lúc nào (Ctrl/⌘+V).", de: "Oder füge jederzeit ein Bild aus der Zwischenablage ein (Strg/⌘+V)." })}
                 </p>
               </div>
             ) : (

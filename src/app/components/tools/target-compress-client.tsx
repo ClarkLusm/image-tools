@@ -190,7 +190,11 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
           <Card className="space-y-3">
             <h2 className="text-base font-semibold">{progressLabel}</h2>
             <p role="status" className="text-sm text-body">{pickText(locale, { en: `${done.length} of ${jobs.length} completed · ${failed.length} failed`, vi: `${done.length}/${jobs.length} hoàn tất · ${failed.length} thất bại`, de: `${done.length} von ${jobs.length} fertig · ${failed.length} fehlgeschlagen` })}</p>
-            <ProgressBar value={jobs.reduce((sum, job) => sum + (job.status === "done" || job.status === "failed" ? 100 : job.progress), 0) / jobs.length} label={progressLabel} />
+            <ProgressBar
+              value={jobs.reduce((sum, job) => sum + (job.status === "done" || job.status === "failed" ? 100 : job.progress), 0) / jobs.length}
+              label={progressLabel}
+              tone={failed.length > 0 ? (done.length > 0 ? "warning" : "error") : "primary"}
+            />
           </Card>
           {done.length > 0 && <ResultSummary metrics={[
             { label: pickText(locale, { en: "Original", vi: "Gốc", de: "Original" }), value: formatBytes(done.reduce((sum, job) => sum + job.file.size, 0)) },

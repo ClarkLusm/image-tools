@@ -134,7 +134,7 @@
   "workflow": {
     "title": "Baue einen Bild-Auslieferungs-Workflow rund um JPG",
     "paragraphs": [
-      "JPG funktioniert am besten als Teil eines größeren Bild-Workflows. Manche Assets starten in PNG zur Bearbeitung, wechseln dann zu JPG zum Teilen und enden schließlich in WebP für finale Website-Performance. Genau deshalb sind interne Links zwischen [PNG-Konvertierung](/convert-to-png), [WebP-Konvertierung](/convert-to-webp), [Größenänderung](/resize-image) und [Komprimierung](/compress-image) sowohl für SEO als auch für das tatsächliche Nutzerverhalten so wertvoll."
+      "JPG funktioniert am besten in einem durchgängigen Bild-Workflow: Starte mit PNG zur Bearbeitung, wechsle zu JPG zum schnellen Teilen oder nutze WebP für schnelle Websites mit [PNG-Konvertierung](/convert-to-png), [WebP-Konvertierung](/convert-to-webp), [Größenänderung](/resize-image) und [Komprimierung](/compress-image)."
     ]
   }
 }

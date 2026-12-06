@@ -292,13 +292,9 @@ export default async function Page({
                 docs, slides, tickets, and reports.
               </p>
               <p className="mt-3 leading-7 text-muted-foreground">
-                This is why a generic{" "}
-                <span className="font-medium text-foreground">
-                  image resizer free
-                </span>{" "}
-                page can become an authority hub. It is not just one task. It
-                sits at the center of multiple image workflows: web delivery,
-                social publishing, format conversion, and file optimization.
+                Resizing sits at the center of everyday image workflows—from web
+                delivery and social publishing to format conversion and file
+                optimization.
               </p>
             </article>
           </section>
