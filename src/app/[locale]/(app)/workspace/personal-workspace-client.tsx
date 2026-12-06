@@ -8,8 +8,9 @@ import { Card } from "@/app/components/ui/card";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { useWorkspace, useWorkspaceStorageIssue } from "@/app/components/shared/workspace-tracker";
 import { pickText } from "@/lib/localized-text";
-import { clearActivity, clearFavorites, deletePresetSlot, PRESET_SLOTS, readPresetSlot, setTracking, toggleFavorite, TOOL_LABELS, type ToolPath } from "@/lib/personal-workspace";
-import type { WorkflowStep } from "@/lib/image-workflow";
+import { clearActivity, clearFavorites, setTracking, toggleFavorite, TOOL_LABELS, type ToolPath } from "@/lib/personal-workspace";
+import { deletePresetSlot, PRESET_SLOTS, readPresetSlot } from "@/lib/workflow-preset-storage";
+import type { WorkflowStep } from "@/lib/workflow-preset";
 
 export default function PersonalWorkspaceClient() {
   const locale = useLocale();
