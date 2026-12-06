@@ -1,0 +1,105 @@
+name: P3-A04 paired local performance
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p3-a04-paired-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  paired-lab:
+    # Temporary, scoped experiment. No production network or jobs.
+    if: github.head_ref == 'perf/p3-a04-home-prefetch-experiment' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_IMAGE_TOOLS_API_URL: http://localhost:3000/v1
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      BASELINE_SHA: d5de6cca6dfca5f94a26d89aa6d3abf70a0bb822
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build both revisions with identical dependencies and public configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/perf-before" "$BASELINE_SHA"
+          mkdir -p "$RUNNER_TEMP/perf-paired"
+          cmp pnpm-lock.yaml "$RUNNER_TEMP/perf-before/pnpm-lock.yaml"
+          cmp scripts/performance-baseline.mjs "$RUNNER_TEMP/perf-before/scripts/performance-baseline.mjs"
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          (
+            cd "$RUNNER_TEMP/perf-before"
+            pnpm install --frozen-lockfile
+            GITHUB_SHA="$BASELINE_SHA" pnpm build
+          )
+          pnpm build
+          {
+            node --version
+            pnpm --version
+            uname -sm
+            lscpu | grep -E '^(Architecture|CPU\(s\)|Model name|Thread\(s\) per core):' || true
+            printf 'baseline=%s\ncandidate=%s\n' "$BASELINE_SHA" "$GITHUB_SHA"
+          } > "$RUNNER_TEMP/perf-paired/environment.txt"
+      - name: ABBA paired measurements on one runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_lab() {
+            local root="$1" sha="$2" label="$3"
+            (
+              cd "$root"
+              GITHUB_SHA="$sha" pnpm perf:lab
+            )
+            cp "$root/performance-report.json" "$RUNNER_TEMP/perf-paired/$label.json"
+            sleep 2
+          }
+          run_lab "$RUNNER_TEMP/perf-before" "$BASELINE_SHA" before-1
+          run_lab "$GITHUB_WORKSPACE" "$GITHUB_SHA" after-1
+          run_lab "$GITHUB_WORKSPACE" "$GITHUB_SHA" after-2
+          run_lab "$RUNNER_TEMP/perf-before" "$BASELINE_SHA" before-2
+      - name: Compare both paired runs (REVIEW is advisory)
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          import { join } from "node:path";
+          import { compareLab } from "./scripts/performance-evidence.mjs";
+          const root = join(process.env.RUNNER_TEMP, "perf-paired");
+          const read = async name => JSON.parse(await readFile(join(root, name + ".json"), "utf8"));
+          const before1 = await read("before-1"), before2 = await read("before-2");
+          const after1 = await read("after-1"), after2 = await read("after-2");
+          const comparisons = [
+            compareLab(before1, after1),
+            compareLab(before2, after2),
+            compareLab(before1, before2),
+            compareLab(after1, after2),
+          ];
+          const labels = ["before1-after1", "before2-after2", "baseline-repeat", "candidate-repeat"];
+          for (let i = 0; i < comparisons.length; i++) {
+            await writeFile(join(root, labels[i] + "-comparison.json"), JSON.stringify(comparisons[i], null, 2));
+            console.log(labels[i], comparisons[i].status);
+          }
+          if (comparisons.some(c => c.status === "BLOCKED")) process.exitCode = 1;
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p3-a04-paired-performance
+          path: ${{ runner.temp }}/perf-paired/
+          if-no-files-found: warn
+          retention-days: 7
