@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDraftHistory } from "@/app/components/shared/use-draft-history";
 import { useLocale } from "next-intl";
 import { Button } from "@/app/components/ui/button";
 import { ImageComparisonWorkspace } from "@/app/components/shared/image-comparison-workspace";
@@ -16,8 +17,8 @@ type Scale = (typeof SCALES)[number];
 
 export default function UpscaleImageClient() {
   const locale = useLocale();
-  const [scale, setScale] = useState<Scale>(4);
-  const [faceEnhance, setFaceEnhance] = useState(false);
+  const edits = useDraftHistory<{ scale: Scale; faceEnhance: boolean }>({ scale: 4, faceEnhance: false });
+  const { scale, faceEnhance } = edits.value;
   const [progress, setProgress] = useState<number | null>(null);
   const [stage, setStage] = useState<"submit" | "process" | "download">("submit");
   const editor = useEditorSession(
@@ -32,15 +33,15 @@ export default function UpscaleImageClient() {
     : stage === "download" ? pickText(locale, { en: "Preparing result…", vi: "Đang chuẩn bị kết quả…", de: "Ergebnis wird vorbereitet…" })
     : pickText(locale, { en: "Processing upscale job…", vi: "Đang tăng độ phân giải…", de: "Vergrößerung wird verarbeitet…" });
 
-  return <ImageComparisonWorkspace {...editor} processingLocation="server" maxSizeMB={10}
-    onSelect={editor.select} onReset={() => { editor.reset(); setScale(4); setFaceEnhance(false); setProgress(null); setStage("submit"); }}
+  return <ImageComparisonWorkspace {...editor} draftControls={edits} processingLocation="server" maxSizeMB={10}
+    onSelect={file => { if (editor.select(file)) edits.reset({ scale, faceEnhance }); }} onReset={() => { editor.reset(); edits.reset({ scale: 4, faceEnhance: false }); setProgress(null); setStage("submit"); }}
     settings={<>
       <h2 className="text-base font-semibold">{pickText(locale, { en: "Upscale Settings", vi: "Thiết lập tăng độ phân giải", de: "Einstellungen für die Vergrößerung" })}</h2>
       <fieldset disabled={editor.busy} className="space-y-2">
         <legend className="text-sm font-medium">{pickText(locale, { en: "Upscale Factor", vi: "Mức phóng to", de: "Vergrößerungsfaktor" })}</legend>
         <div className="grid grid-cols-3 gap-2">
           {SCALES.map((factor) => <Button key={factor} variant={scale === factor ? "primary" : "secondary"} size="compact"
-            aria-pressed={scale === factor} onClick={() => setScale(factor)}>{factor}x</Button>)}
+            aria-pressed={scale === factor} onClick={() => edits.update(current => ({ ...current, scale: factor }))}>{factor}x</Button>)}
         </div>
       </fieldset>
       {original && <div className="rounded-ui-md bg-primary-soft p-3">
@@ -49,10 +50,10 @@ export default function UpscaleImageClient() {
       </div>}
       <fieldset disabled={editor.busy} className="space-y-2">
         <legend className="text-sm font-medium">{pickText(locale, { en: "AI Model", vi: "Mô hình AI", de: "KI-Modell" })}</legend>
-        <Button variant={faceEnhance ? "secondary" : "primary"} aria-pressed={!faceEnhance} className="h-auto w-full flex-col items-start gap-1 text-left" onClick={() => setFaceEnhance(false)}>
+        <Button variant={faceEnhance ? "secondary" : "primary"} aria-pressed={!faceEnhance} className="h-auto w-full flex-col items-start gap-1 text-left" onClick={() => edits.update(current => ({ ...current, faceEnhance: false }))}>
           {standardLabel}<span className="text-xs font-normal">{pickText(locale, { en: "Products, screenshots and general images.", vi: "Ảnh sản phẩm, ảnh chụp màn hình và ảnh thông thường.", de: "Produkte, Screenshots und allgemeine Bilder." })}</span>
         </Button>
-        <Button variant={faceEnhance ? "primary" : "secondary"} aria-pressed={faceEnhance} className="h-auto w-full flex-col items-start gap-1 text-left" onClick={() => setFaceEnhance(true)}>
+        <Button variant={faceEnhance ? "primary" : "secondary"} aria-pressed={faceEnhance} className="h-auto w-full flex-col items-start gap-1 text-left" onClick={() => edits.update(current => ({ ...current, faceEnhance: true }))}>
           {portraitLabel}<span className="text-xs font-normal">{pickText(locale, { en: "Portraits and selfies.", vi: "Ảnh chân dung và selfie.", de: "Porträts und Selfies." })}</span>
         </Button>
       </fieldset>

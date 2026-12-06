@@ -13,6 +13,7 @@ import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
 import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } from "@/app/components/shared/batch-manager";
+import { VirtualBatchList } from "@/app/components/shared/virtual-batch-list";
 import { BatchExportSettings, ExportNameDetails, useBatchExportNames } from "@/app/components/shared/export-settings";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { BatchThumbnail, batchStatusLabel } from "@/app/components/shared/batch-workspace-helpers";
@@ -245,7 +246,7 @@ export default function FormatConvertClient({
           ]} />
           <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} qualityScale={100} />
           <section aria-label={resultsLabel} className="rounded-ui-lg border border-border bg-surface">
-            {manager.visible.map((item) => <BatchFileRow key={item.id} name={item.file.name} selection={<BatchRowControls entry={item} manager={manager} disabled={busy || zipBusy} />}
+            <VirtualBatchList entries={manager.visible} renderRow={item => <BatchFileRow key={item.id} name={item.file.name} selection={<BatchRowControls entry={item} manager={manager} disabled={busy || zipBusy} />}
               preview={<BatchThumbnail url={item.previewUrl} />}
               details={<>{formatBytes(item.file.size)}{item.blob && <> → {formatBytes(item.blob.size)}<ExportNameDetails name={exportName(item)} mime={item.blob.type} /></>}
                 {item.appliedQuality !== undefined && <> · {pickText(locale, { en: "Quality", vi: "Chất lượng", de: "Qualität" })} {Math.round(item.appliedQuality * 100)}%</>}</>}
@@ -255,7 +256,7 @@ export default function FormatConvertClient({
                 {item.blob && <IconButton aria-label={pickText(locale, { en: `Download ${item.file.name}`, vi: `Tải ${item.file.name}`, de: `${item.file.name} herunterladen` })} onClick={() => item.blob && downloadBlob(item.blob, exportName(item))}><Download aria-hidden="true" className="size-4" /></IconButton>}
                 {item.status === "failed" && <Button variant="secondary" size="compact" disabled={busy || zipBusy} onClick={() => void run([item])}>{retryLabel}</Button>}
                 <IconButton disabled={busy || zipBusy} aria-label={pickText(locale, { en: `Remove ${item.file.name}`, vi: `Xóa ${item.file.name}`, de: `${item.file.name} entfernen` })} onClick={() => remove(item.id)}><X aria-hidden="true" className="size-4" /></IconButton>
-              </>} />)}
+              </>} />} />
           </section>
         </>}
       </ToolWorkspace>

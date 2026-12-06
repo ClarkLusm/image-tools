@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useDraftHistory } from "@/app/components/shared/use-draft-history";
 import { useLocale } from "next-intl";
 import { Button } from "@/app/components/ui/button";
 import { Slider } from "@/app/components/ui/slider";
@@ -12,8 +12,8 @@ import { pickText } from "@/lib/localized-text";
 
 export default function RemoveBackgroundClient() {
   const locale = useLocale();
-  const [threshold, setThreshold] = useState(44);
-  const [softness, setSoftness] = useState(18);
+  const edits = useDraftHistory({ threshold: 44, softness: 18 });
+  const { threshold, softness } = edits.value;
   const { processImage } = useImageWorker();
   const editor = useEditorSession(
     pickText(locale, { en: "This image could not be opened.", vi: "Không thể mở ảnh này.", de: "Dieses Bild konnte nicht geöffnet werden." }),
@@ -21,8 +21,8 @@ export default function RemoveBackgroundClient() {
   );
   const thresholdLabel = pickText(locale, { en: "Threshold", vi: "Ngưỡng nhận diện", de: "Schwellenwert" });
   const softnessLabel = pickText(locale, { en: "Edge Softness", vi: "Độ mềm viền", de: "Kantenweichheit" });
-  return <ImageComparisonWorkspace {...editor} processingLocation="local"
-    onSelect={editor.select} onReset={() => { editor.reset(); setThreshold(44); setSoftness(18); }}
+  return <ImageComparisonWorkspace {...editor} draftControls={edits} processingLocation="local"
+    onSelect={file => { if (editor.select(file)) edits.reset({ threshold, softness }); }} onReset={() => { editor.reset(); edits.reset({ threshold: 44, softness: 18 }); }}
     downloadLabel={pickText(locale, { en: "Download PNG", vi: "Tải PNG xuống", de: "PNG herunterladen" })}
     settings={<>
       <h2 className="text-base font-semibold">{pickText(locale, { en: "Background Detection", vi: "Nhận diện nền", de: "Hintergrunderkennung" })}</h2>
@@ -34,14 +34,14 @@ export default function RemoveBackgroundClient() {
       <div>
         <label htmlFor="background-threshold" className="text-sm font-medium">{thresholdLabel}</label>
         <span aria-hidden="true" className="float-right text-sm tabular-nums text-primary">{threshold}</span>
-        <Slider id="background-threshold" min={8} max={120} step={1} value={threshold} disabled={editor.busy} onChange={(event) => setThreshold(Number(event.target.value))} />
+        <Slider id="background-threshold" min={8} max={120} step={1} value={threshold} disabled={editor.busy} onBlur={edits.finish} onPointerUp={edits.finish} onKeyUp={edits.finish} onChange={(event) => { const threshold = Number(event.target.value); edits.update(current => ({ ...current, threshold }), "threshold"); }} />
       </div>
       <div>
         <label htmlFor="background-softness" className="text-sm font-medium">{softnessLabel}</label>
         <span aria-hidden="true" className="float-right text-sm tabular-nums text-primary">{softness}</span>
-        <Slider id="background-softness" min={0} max={60} step={1} value={softness} disabled={editor.busy} onChange={(event) => setSoftness(Number(event.target.value))} />
+        <Slider id="background-softness" min={0} max={60} step={1} value={softness} disabled={editor.busy} onBlur={edits.finish} onPointerUp={edits.finish} onKeyUp={edits.finish} onChange={(event) => { const softness = Number(event.target.value); edits.update(current => ({ ...current, softness }), "softness"); }} />
       </div>
-      <Button variant="secondary" className="w-full" disabled={editor.busy} onClick={() => { setThreshold(44); setSoftness(18); }}>{pickText(locale, { en: "Reset settings", vi: "Đặt lại thiết lập", de: "Einstellungen zurücksetzen" })}</Button>
+      <Button variant="secondary" className="w-full" disabled={editor.busy} onClick={() => edits.update(() => ({ threshold: 44, softness: 18 }))}>{pickText(locale, { en: "Reset settings", vi: "Đặt lại thiết lập", de: "Einstellungen zurücksetzen" })}</Button>
     </>}
     actions={<Button variant={editor.result ? "secondary" : "primary"} disabled={!editor.source?.dimensions} loading={editor.busy} onClick={() => void editor.run(async (file) => {
       const blob = await processImage("remove-background", file, { background: { threshold, softness } });

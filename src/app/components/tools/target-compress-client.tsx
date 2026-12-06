@@ -13,6 +13,7 @@ import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
 import { BatchInspector, BatchManagerPanel, BatchRowControls, useBatchManager } from "@/app/components/shared/batch-manager";
+import { VirtualBatchList } from "@/app/components/shared/virtual-batch-list";
 import { BatchExportSettings, ExportNameDetails, useBatchExportNames } from "@/app/components/shared/export-settings";
 import { ResultSummary } from "@/app/components/shared/result-summary";
 import { BatchThumbnail, batchStatusLabel } from "@/app/components/shared/batch-workspace-helpers";
@@ -205,7 +206,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
           ]} />
           <BatchInspector entry={manager.inspected} onClose={manager.closeInspector} />
           <section aria-label={pickText(locale, { en: "Your images", vi: "Ảnh của bạn", de: "Deine Bilder" })} className="rounded-ui-lg border border-border bg-surface">
-            {manager.visible.map((job) => <BatchFileRow key={job.id} name={job.file.name} selection={<BatchRowControls entry={job} manager={manager} disabled={busy || zipBusy} />} preview={<BatchThumbnail url={job.previewUrl} />}
+            <VirtualBatchList entries={manager.visible} renderRow={job => <BatchFileRow key={job.id} name={job.file.name} selection={<BatchRowControls entry={job} manager={manager} disabled={busy || zipBusy} />} preview={<BatchThumbnail url={job.previewUrl} />}
               details={<>{formatBytes(job.file.size)}{job.blob && <> → {formatBytes(job.blob.size)}<ExportNameDetails name={exportName(job)} mime={job.blob.type} /><span className={`block ${job.blob.size <= targetSizeBytes ? "text-success" : "text-warning"}`}>{job.blob.size <= targetSizeBytes
                 ? pickText(locale, { en: "Target reached.", vi: "Đã đạt mục tiêu.", de: "Ziel erreicht." })
                 : pickText(locale, { en: `Best effort: above ${targetLabel}.`, vi: `Kết quả tối ưu: trên ${targetLabel}.`, de: `Bestmögliches Ergebnis: über ${targetLabel}.` })}</span></>}</>}
@@ -215,7 +216,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
                 {job.blob && <IconButton aria-label={pickText(locale, { en: `Download ${job.file.name}`, vi: `Tải ${job.file.name}`, de: `${job.file.name} herunterladen` })} onClick={() => job.blob && downloadBlob(job.blob, exportName(job))}><Download aria-hidden="true" className="size-4" /></IconButton>}
                 {job.status === "failed" && <Button variant="secondary" size="compact" disabled={busy || zipBusy} onClick={() => void run([job])}>{retryLabel}</Button>}
                 <IconButton disabled={busy || zipBusy} aria-label={pickText(locale, { en: `Remove ${job.file.name}`, vi: `Xóa ${job.file.name}`, de: `${job.file.name} entfernen` })} onClick={() => remove(job.id)}><X aria-hidden="true" className="size-4" /></IconButton>
-              </>} />)}
+              </>} />} />
           </section>
           {over > 0 && <Card className="space-y-3">
             <p className="text-sm text-warning">{pickText(locale, { en: `${over} file(s) stayed above target. Try resizing, cropping or changing format first.`, vi: `${over} tệp vẫn vượt mục tiêu. Hãy thử đổi kích thước, cắt ảnh hoặc đổi định dạng trước.`, de: `${over} Datei(en) liegen über dem Ziel. Versuche zuerst eine Größenänderung, einen Zuschnitt oder einen Formatwechsel.` })}</p>

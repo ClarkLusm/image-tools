@@ -43,6 +43,10 @@ test("preview zoom, pan and expanded dialog never change resize export geometry"
   await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   await controls.getByRole("button", { name: "Zoom in", exact: true }).click();
   await expect.poll(async () => Math.round((await frame.boundingBox())!.width)).toBe(1000);
+  await controls.getByRole("button", { name: "Undo zoom", exact: true }).click();
+  await expect.poll(async () => Math.round((await frame.boundingBox())!.width)).toBe(800);
+  await controls.getByRole("button", { name: "Redo zoom", exact: true }).click();
+  await expect.poll(async () => Math.round((await frame.boundingBox())!.width)).toBe(1000);
   const expand = page.getByRole("button", { name: "Expand preview", exact: true });
   await expand.click();
   const dialog = page.getByRole("dialog", { name: "Image preview", exact: true });

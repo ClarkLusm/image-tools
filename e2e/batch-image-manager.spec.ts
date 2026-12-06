@@ -185,3 +185,32 @@ for (const [locale, title, filter, sort] of [
     await expect(panel.getByRole("combobox", { name: sort })).toHaveValue("name");
   });
 }
+
+
+test("large appended batch windows rows, retains selection and offers a full accessible list", async ({ page }) => {
+  await page.goto("/convert-to-jpg");
+  const input = page.locator('input[type="file"]');
+  const files = Array.from({ length: 20 }, (_, i) => image("window-" + String(i).padStart(2, "0") + ".png"));
+  await input.setInputFiles(files.slice(0, 10));
+  await expect(row(page, "window-09.png").getByText("Ready", { exact: true })).toBeVisible();
+  await row(page, "window-00.png").getByRole("checkbox").check();
+  await expect(input).toBeEnabled();
+  await input.setInputFiles(files.slice(10));
+  const viewport = page.locator("[data-batch-virtual-viewport]");
+  await expect(viewport).toBeVisible();
+  await expect(group(page).getByRole("status")).toContainText("1 selected");
+  await expect.poll(() => viewport.locator("[data-batch-file-row]").count()).toBeLessThan(20);
+  await expect(input).toBeEnabled();
+  const firstCheck = row(page, "window-00.png").getByRole("checkbox");
+  await firstCheck.focus();
+  await expect(firstCheck).toBeFocused();
+  await expect.poll(async () => {
+    await viewport.evaluate(element => { element.scrollTop = element.scrollHeight; });
+    return row(page, "window-19.png").getByText("Ready", { exact: true }).count();
+  }).toBe(1);
+  await expect(firstCheck).toBeFocused();
+  await expect(firstCheck).toBeChecked();
+  await page.getByRole("button", { name: "Show all images", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Your images" }).locator("[data-batch-file-row]")).toHaveCount(20);
+  await expect(row(page, "window-00.png").getByRole("checkbox")).toBeChecked();
+});
