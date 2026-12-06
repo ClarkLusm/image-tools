@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { failureKind, median, permittedRequest, probeLocalPage, summarize } from "./performance-baseline.mjs";
+import { failureKind, median, permittedRequest, probeLocalPage, summarize, summarizeLocalChunks } from "./performance-baseline.mjs";
 
 describe("performance baseline helpers", () => {
   it("uses the median of finite samples without mutating the input", () => {
@@ -52,6 +52,19 @@ describe("performance baseline helpers", () => {
     const wrongPage = await probeLocalPage("/", async url =>
       url.endsWith("/vi") ? new Response(null, { status: 200 }) : redirect("/vi"));
     expect(wrongPage).toMatchObject({ lastHttp: 200, redirects: 1, redirectIssue: "unexpected-final-path", ready: false });
+  });
+  it("summarizes only local static chunks, combines duplicate requests and excludes private URLs", () => {
+    const entry = (name, transferSize = 10) => ({ name, transferSize, encodedBodySize: 8, decodedBodySize: 20 });
+    const root = "http://localhost:3100/_next/static/chunks/";
+    expect(summarizeLocalChunks([
+      entry(root + "a.js"), entry(root + "a.js", 12), entry(root + "b.js", 30),
+      entry(root + "secret.js?token=private"), entry("https://optimges.com/_next/static/chunks/x.js"),
+      entry("http://localhost:3100/api/private.js"), entry(root + "bad.js", -1),
+    ])).toEqual([
+      { name: "b.js", transferBytes: 30, encodedBytes: 8, decodedBytes: 20, requests: 1 },
+      { name: "a.js", transferBytes: 22, encodedBytes: 16, decodedBytes: 40, requests: 2 },
+    ]);
+    expect(summarizeLocalChunks(Array.from({ length: 110 }, (_, i) => entry(root + i + ".js")))).toHaveLength(100);
   });
   it("reports missing measurements explicitly and excludes failed samples", () => {
     const rows = summarize([
