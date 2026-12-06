@@ -15,4 +15,5 @@ test("production smoke contract runs against local build only", async ({ browser
   expect(result.browserCookieCountBeforeNavigation).toBe(0);
   expect(result.redirects).toEqual([]);
   expect(result.denied.redirect).toBe(0);
+  expect(result.denied.httpError).toBe(0);
 });

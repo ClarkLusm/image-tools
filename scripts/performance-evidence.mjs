@@ -115,3 +115,26 @@ export function compareLab(before, after) {
   return { status, beforeCommit: before.commit, afterCommit: after.commit, groups,
     scope: "localhost lab regression screening; runner hardware and load not attested; not field CWV or causal proof" };
 }
+
+
+// Verify the four reports are the intended, distinct ABBA captures, not
+// accidentally repeated files or comparisons against a different revision.
+export function comparePairedLab(reports, baseline, candidate) {
+  const blocked = reason => ({ status: "BLOCKED", reason, comparisons: {} });
+  if (!SHA.test(baseline ?? "") || !SHA.test(candidate ?? "") || baseline === candidate) return blocked("invalid-paired-revisions");
+  const { before1, after1, after2, before2 } = reports ?? {};
+  const ordered = [before1, after1, after2, before2];
+  const expected = [baseline, candidate, candidate, baseline];
+  if (ordered.some((report, index) => report?.commit !== expected[index])) return blocked("paired-revision-mismatch");
+  const dates = ordered.map(report => Date.parse(report.date));
+  if (dates.some((date, i) => !Number.isFinite(date) || (i > 0 && date <= dates[i - 1]))) return blocked("paired-capture-order");
+  const comparisons = {
+    before1After1: compareLab(before1, after1),
+    before2After2: compareLab(before2, after2),
+    baselineRepeat: compareLab(before1, before2),
+    candidateRepeat: compareLab(after1, after2),
+  };
+  const statuses = Object.values(comparisons).map(comparison => comparison.status);
+  return { status: statuses.includes("BLOCKED") ? "BLOCKED" : statuses.includes("REVIEW") ? "REVIEW" : "WITHIN_BUDGET",
+    baseline, candidate, comparisons, scope: "ABBA capture identity and local regression screening; timestamps do not attest same runner or field performance" };
+}

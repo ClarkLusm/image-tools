@@ -178,3 +178,29 @@ Baseline main `6d7caf0b13b15dc832d665cfaee21aa6c541ed8c`, #51 merged. [CI 476114
 - A06: **BLOCKED** actual Android/iOS/AT/native picker/zoom, real-device peak memory and authorized GSC exports remain unavailable. Keep operator checklist in device/Search Console dossier. Automated tests are not acceptance of manual gates. P3-A03 still lacks approved non-production service; P3-A02 owner-deferred, not PASS. P4-A06 remains conditional.
 
 One combined candidate commit; no dependencies, backend jobs or deployment changes. Full local build/Playwright unavailable (no installed pnpm/checkout). CI and paired measurement pending, not a completion claim. Review together, revert the single candidate commit if necessary. Do not merge on failed CI or unreviewed performance regressions.
+
+
+## 11. Post-#52 evidence and five acceptance-hardening follow-ups
+
+Owner merged #52. Main `72a6b83b82699d5ed2988b379569f32beb336370`. [PR CI 47614684830](https://github.com/ClarkLusm/image-tools/actions/runs/47614684830): 477 E2E passed, 32 unit test files passed. [Deployment 47627294592](https://github.com/ClarkLusm/image-tools/actions/runs/47627294592): 173 unit tests and exact packaged health PASS; previous, candidate and final candidate health PASS; release 77-1-72a6b83b82699d5ed2988b379569f32beb336370 live at 08:21:40 UTC on 2026-12-06. This is VPS activation/loopback evidence, not independent public smoke.
+
+[Paired benchmark 47614684838](https://github.com/ClarkLusm/image-tools/actions/runs/47614684838), artifact 15972514378: four actual 30-sample reports, 120/120 PASS; baseline 6d7caf0b13b15dc832d665cfaee21aa6c541ed8c, measured synthetic candidate b60e6638f26c1cef521db6f89b6460ba9487350a, all four comparisons WITHIN_BUDGET. Intel Xeon Platinum 8573C, Linux x86_64, Node 22.23.5, pnpm 10.34.9. Prerender check 147 baseline localized entries, missing zero. Pooled six-sample medians per revision (JS transfer bytes):
+
+| Route | Desktop before | Desktop after | Mobile before | Mobile after |
+|---|---:|---:|---:|---:|
+| Home | 223968 | 222338 | 218490 | 216860 |
+| Compress | 316824 | 315334 | 217377 | 215745 |
+| Resize | 291589 | 290061 | 261171 | 259575 |
+| Crop | 303539 | 302028 | 263190 | 261602 |
+| Upscale | 303539 | 302028 | 215710 | 214022 |
+
+Mobile home LCP 656→650ms, blocking 92→87ms; mobile resize LCP 660→658ms, blocking 76→78.5ms. Combined experiment, no isolated causal attribution; small JS reduction 1490–1688 bytes. A04.4–A04.6 implementation and local combined comparison accepted within screening margins, A05 raw HTML/no-JS tests and prerender check passed in CI. Field/production timing, unmatched module attribution and first-open latency remain unverified.
+
+The ordered plan has no five new product tasks after A06. Owner requested a further five-task batch; keep within existing P3 acceptance work, not P5. Follow-ups:
+1. Offline paired report validator: exact expected distinct revisions, strictly ordered capture timestamps and all four comparisons including repeat stability. Run `node scripts/compare-paired-performance.mjs <extracted-dir> <baseline-sha> <candidate-sha>`; REVIEW/BLOCKED nonzero. Timestamps do not attest host identity. Retire old branch-only benchmark workflow (ordinary 30-sample PR lab remains); use reusable CLI for authorized future experiments.
+2. Guarded production smoke asserts raw document language for 18 representative EN/VI/DE HTTP pages (post-A05), with mismatch tests.
+3. Guarded smoke checks exact independent canonical sitemap inventory of 138 URLs, well-formed XML, and regression fixtures rejecting substitutions/duplicates.
+4. Guarded smoke counts allowed browser HTTP 4xx/5xx as failure, not just transport exceptions, mutations/redirects or page errors; sanitized diagnostics only. No additional production permission or backend upload.
+5. Root route regression: avoid locale rewrite of exact /opengraph-image in proxy; verify actual PNG bytes and 1200×630 dimensions, favicon content and localized unknown route 404 under German Accept-Language. Existing 138 route suite/health checks retained.
+
+No live operator smoke, production performance run, authorized backend, physical device/AT or GSC export was available in this session. A02 remains owner-deferred, A03/A06 BLOCKED and P4-A06 CONDITIONAL. New batch pending actual CI; no test pass or live endpoint claim from code inspection alone. No dependencies or deploy workflow changed, no direct main push. Revert the focused commit if needed.
