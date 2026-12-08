@@ -1,4 +1,4 @@
-import { Link } from "@/i18n/navigation";
+import { pickText } from "@/lib/localized-text";
 import { ToolLayout } from "@/app/components/layout/tool-layout";
 import BreadcrumbsJsonLd from "@/app/components/seo/breadcrumbs-jsonld";
 import { SITE_URL } from "@/lib/site";
@@ -41,23 +41,24 @@ export default async function Page({
   const { locale } = await params;
   const languageCode = resolveSupportedLanguage(locale);
   const nextActions = getToolNextActions("remove-background", languageCode);
+  const tr = (en: string, vi: string, de: string) => pickText(languageCode, { en, vi, de });
 
   return (
     <ToolLayout
       locale={locale}
       schemaPath="/remove-background"
       title="Remove Background from Image Online"
-      description="Remove backgrounds from product photos, avatars, social graphics, and content assets so the subject stands out more cleanly."
+      description={tr("Remove simple backgrounds from your images automatically. Refine the edges if needed and download a transparent PNG. Your images stay on your device.", "Tự động xóa nền đơn giản khỏi ảnh. Tinh chỉnh đường viền nếu cần rồi tải PNG trong suốt. Ảnh luôn ở trên thiết bị của bạn.", "Entferne einfache Bildhintergründe automatisch. Verfeinere bei Bedarf die Kanten und lade ein transparentes PNG herunter. Deine Bilder bleiben auf deinem Gerät.")}
       steps={[
         {
           title: "Upload Image",
           description:
-            "Choose the image you want to clean up, such as a product photo, portrait, logo mockup, or social asset.",
+            tr("Choose a JPG, PNG or WebP image up to 20 MB. Background removal starts automatically.", "Chọn ảnh JPG, PNG hoặc WebP tối đa 20 MB. Xóa nền tự động bắt đầu.", "Wähle ein JPG-, PNG- oder WebP-Bild bis 20 MB. Die Hintergrundentfernung startet automatisch."),
         },
         {
           title: "Refine Background Detection",
           description:
-            "Adjust threshold and edge softness so the cutout keeps more of the subject while removing distracting background areas.",
+            tr("Compare the result with the original. Open Refine edges if needed; the preview updates automatically after adjustments.", "So sánh kết quả với ảnh gốc. Mở Tinh chỉnh đường viền nếu cần; xem trước tự cập nhật sau khi chỉnh.", "Vergleiche das Ergebnis mit dem Original. Öffne bei Bedarf die Kantenverfeinerung; die Vorschau aktualisiert sich nach Änderungen automatisch."),
         },
         {
           title: "Download Transparent PNG",
@@ -72,11 +73,11 @@ export default async function Page({
         },
         {
           q: "How does background removal work?",
-          a: "The tool analyzes the image, estimates where the subject ends and the background begins, then rebuilds the result as a transparent PNG. In practice, clean backgrounds and clear subject edges usually produce the strongest cutouts.",
+          a: tr("The tool estimates the background color from the image border and removes similar connected pixels. It runs locally and is not an AI subject-segmentation model.", "Công cụ ước lượng màu nền từ viền ảnh và xóa các điểm ảnh có màu tương tự nối với viền. Xử lý cục bộ, không phải mô hình AI phân tách chủ thể.", "Das Werkzeug schätzt die Hintergrundfarbe am Bildrand und entfernt ähnliche zusammenhängende Pixel. Es arbeitet lokal und nutzt kein KI-Modell zur Motivsegmentierung."),
         },
         {
           q: "What images work best?",
-          a: "Product shots, portraits, headshots, and images with a clear subject against a simpler background usually work best. Hair, transparent objects, and busy backgrounds are harder, which is why edge tuning matters.",
+          a: tr("Images with a solid or simple background and a contrasting subject work best. Hair, shadows, transparent objects, complex scenes and foreground colors matching the background may need further editing.", "Ảnh có nền màu đơn giản và chủ thể tương phản cho kết quả tốt nhất. Tóc, bóng đổ, vật trong suốt, cảnh phức tạp và chủ thể trùng màu nền có thể cần chỉnh thêm.", "Bilder mit einfarbigem oder einfachem Hintergrund und kontrastreichem Motiv funktionieren am besten. Haare, Schatten, transparente Objekte, komplexe Szenen und ähnliche Farben können weitere Bearbeitung erfordern."),
         },
         {
           q: "Is this the same as cropping?",
@@ -112,267 +113,22 @@ export default async function Page({
           items={nextActions.items}
         />
 
-        <section className="mt-16 space-y-12">
-          <div className="max-w-3xl">
-            <h2 className="text-2xl font-display font-bold text-foreground">
-              Quick Background Removal Guide
-            </h2>
-            <p className="mt-2 leading-7 text-muted-foreground">
-              Background removal sits at the intersection of design, content,
-              ecommerce, and social media. It is not just an image cleanup task.
-              It is a way to create clearer visuals for product listings,
-              thumbnails, marketing assets, profile images, and promotional
-              content without jumping into heavier editing software.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            <article className="rounded-2xl border border-border/80 bg-card p-5">
-              <h3 className="text-lg font-semibold text-foreground">
-                Better for Product Photos
-              </h3>
-              <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                Clean product cutouts look more professional on marketplaces,
-                landing pages, and catalog grids.
-              </p>
+        <section className="space-y-4" aria-label={tr("Background removal tips", "Mẹo xóa nền", "Tipps zur Hintergrundentfernung")}>
+          <h2 className="text-2xl font-display font-bold text-foreground">{tr("Quick Background Removal Guide", "Hướng dẫn nhanh về xóa nền", "Kurzanleitung zur Hintergrundentfernung")}</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            <article className="rounded-ui-lg border border-border bg-surface p-4">
+              <h3 className="font-semibold">{tr("Choose a simple background", "Chọn nền đơn giản", "Einfachen Hintergrund wählen")}</h3>
+              <p className="mt-2 text-sm leading-6 text-body">{tr("Product photos, logos and graphics with a contrasting solid background are good starting points. Use cutouts for consistent product listings, thumbnails, avatars or marketing graphics. Avoid relying on this color-based tool for complex portraits.", "Ảnh sản phẩm, logo và đồ họa có nền đơn sắc tương phản là lựa chọn phù hợp. Dùng ảnh tách nền cho danh mục sản phẩm đồng nhất, thumbnail, avatar hoặc đồ họa quảng cáo. Không nên phụ thuộc vào công cụ dựa trên màu này cho chân dung phức tạp.", "Produktfotos, Logos und Grafiken mit kontrastreichem einfarbigem Hintergrund eignen sich gut. Nutze Freisteller für einheitliche Produktangebote, Vorschaubilder, Avatare oder Marketinggrafiken. Für komplexe Porträts solltest du dich nicht allein auf dieses farbbasierte Werkzeug verlassen.")}</p>
             </article>
-
-            <article className="rounded-2xl border border-border/80 bg-card p-5">
-              <h3 className="text-lg font-semibold text-foreground">
-                Better for Avatars
-              </h3>
-              <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                Removing the background helps profile images, team pages, and
-                creator branding look more polished.
-              </p>
+            <article className="rounded-ui-lg border border-border bg-surface p-4">
+              <h3 className="font-semibold">{tr("Check the edges", "Kiểm tra đường viền", "Kanten prüfen")}</h3>
+              <p className="mt-2 text-sm leading-6 text-body">{tr("Switch between white, dark and checkerboard preview backgrounds to spot unwanted halos or missing subject pixels. Preview colors never change the exported image.", "Đổi giữa nền trắng, tối và ô caro khi xem trước để phát hiện viền thừa hoặc phần chủ thể bị mất. Màu xem trước không thay đổi ảnh xuất.", "Wechsle zwischen weißem, dunklem und Schachbrett-Vorschauhintergrund, um Farbsäume oder fehlende Motivpixel zu erkennen. Vorschaufarben ändern das exportierte Bild nicht.")}</p>
             </article>
-
-            <article className="rounded-2xl border border-border/80 bg-card p-5">
-              <h3 className="text-lg font-semibold text-foreground">
-                Better for Thumbnails
-              </h3>
-              <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                Isolated subjects are easier to place into YouTube thumbnails,
-                ads, and social creative layouts.
-              </p>
-            </article>
-
-            <article className="rounded-2xl border border-border/80 bg-card p-5">
-              <h3 className="text-lg font-semibold text-foreground">
-                Better with PNG
-              </h3>
-              <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                Transparent PNG output makes it much easier to reuse the cutout
-                in other design or publishing workflows.
-              </p>
+            <article className="rounded-ui-lg border border-border bg-surface p-4">
+              <h3 className="font-semibold">{tr("Keep transparency", "Giữ nền trong suốt", "Transparenz erhalten")}</h3>
+              <p className="mt-2 text-sm leading-6 text-body">{tr("Download PNG to keep transparency. WebP can also preserve transparency when supported. JPG uses a white background. Use the download settings only when you need a different format.", "Tải PNG để giữ nền trong suốt. WebP cũng có thể giữ nền trong suốt nếu được hỗ trợ. JPG dùng nền trắng. Chỉ mở cài đặt tải xuống khi cần đổi định dạng.", "Lade PNG herunter, um die Transparenz zu erhalten. WebP kann bei Unterstützung ebenfalls Transparenz erhalten. JPG nutzt einen weißen Hintergrund. Öffne die Download-Einstellungen nur für ein anderes Format.")}</p>
             </article>
           </div>
-
-          <section className="grid gap-8 lg:grid-cols-2">
-            <article className="rounded-2xl border border-border bg-background p-6">
-              <h2 className="text-2xl font-display font-bold text-foreground">
-                What Is Background Removal?
-              </h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Background removal means separating the main subject from the
-                rest of the image so the final file can be used on a transparent
-                or replacement background. This is why searches like{" "}
-                <span className="font-medium text-foreground">
-                  remove background
-                </span>
-                ,{" "}
-                <span className="font-medium text-foreground">
-                  remove background from image
-                </span>
-                , and{" "}
-                <span className="font-medium text-foreground">
-                  background remover online
-                </span>{" "}
-                are so commercially valuable. The user is usually not browsing.
-                They are trying to produce a professional-looking visual quickly.
-              </p>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                This is especially relevant for ecommerce, social media,
-                creator branding, marketing design, and marketplaces where a
-                clean subject often performs better than a cluttered or
-                distracting background.
-              </p>
-            </article>
-
-            <article className="rounded-2xl border border-border bg-background p-6">
-              <h2 className="text-2xl font-display font-bold text-foreground">
-                How Smart Background Removal Works
-              </h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                A background remover estimates subject boundaries, separates
-                foreground from background, and then rebuilds the image with
-                transparency. In practice, the output quality depends on a few
-                things: subject contrast, edge complexity, hair detail,
-                transparency, shadows, and how visually busy the original scene
-                is.
-              </p>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Many users search for an{" "}
-                <span className="font-medium text-foreground">
-                  AI background remover
-                </span>{" "}
-                because what they really want is cleaner edge detection and less
-                manual editing. Even when the workflow feels simple, the real
-                value is smart subject separation rather than basic cropping.
-              </p>
-            </article>
-          </section>
-
-          <section className="grid gap-8 lg:grid-cols-2">
-            <article className="rounded-2xl border border-border bg-background p-6">
-              <h2 className="text-2xl font-display font-bold text-foreground">
-                Best Use Cases for Background Removal
-              </h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Product photos are one of the strongest use cases because clean
-                cutouts often perform better on ecommerce pages, catalog cards,
-                and marketplace listings. Another strong use case is avatars and
-                team photos, where removing the background helps create a more
-                consistent brand look. A third is thumbnails and ad creatives,
-                where isolated subjects are easier to position inside layouts.
-              </p>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                This is why the page has commercial intent. A user searching for{" "}
-                <span className="font-medium text-foreground">
-                  remove background for product
-                </span>{" "}
-                or{" "}
-                <span className="font-medium text-foreground">
-                  remove background from image free
-                </span>{" "}
-                is often very close to a publishing or selling action.
-              </p>
-            </article>
-
-            <article className="rounded-2xl border border-border bg-background p-6">
-              <h2 className="text-2xl font-display font-bold text-foreground">
-                Why Edge Quality Matters
-              </h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                The perceived quality of a background remover usually comes down
-                to edges. Hair, soft shadows, transparent surfaces, and fine
-                product outlines are where weak tools start to break down.
-                Clean edges matter because viewers notice them immediately,
-                especially when the cutout is placed on a solid color,
-                thumbnail, or ecommerce background.
-              </p>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                That is why this tool exposes threshold and edge softness
-                controls. A good remover is not only fast. It also gives you a
-                little room to improve difficult cutouts without starting over
-                in a full design app.
-              </p>
-            </article>
-          </section>
-
-          <section className="grid gap-8 lg:grid-cols-2">
-            <article className="rounded-2xl border border-border bg-background p-6">
-              <h2 className="text-2xl font-display font-bold text-foreground">
-                Remove Background vs Crop
-              </h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Cropping changes the frame. Background removal changes the
-                subject isolation. If the object is already separated visually
-                but framed badly, use{" "}
-                <Link
-                  href="/crop-image"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Crop Image
-                </Link>
-                . If the object is buried inside a distracting scene and needs a
-                transparent cutout, background removal is the right step.
-              </p>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                In many workflows, both are used together: remove the
-                background first, then crop the subject for better composition
-                in the final layout.
-              </p>
-            </article>
-
-            <article className="rounded-2xl border border-border bg-background p-6">
-              <h2 className="text-2xl font-display font-bold text-foreground">
-                Remove Background vs Photoshop
-              </h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Photoshop gives deeper manual control, but it also asks for more
-                time and skill. A browser-based remover is stronger when speed,
-                convenience, and repeatable cleanup matter more than full manual
-                masking. That makes it especially valuable for content teams,
-                ecommerce workflows, and creators who need usable output fast.
-              </p>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                The goal is not to replace every design workflow. It is to make
-                common background cleanup jobs dramatically faster.
-              </p>
-            </article>
-          </section>
-
-          <section className="grid gap-8 lg:grid-cols-2">
-            <article className="rounded-2xl border border-border bg-background p-6">
-              <h2 className="text-2xl font-display font-bold text-foreground">
-                Build a Better Image Editing Workflow
-              </h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Background removal is often only the first step. After the
-                subject is isolated, you may want to use{" "}
-                <Link
-                  href="/crop-image"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Crop Image
-                </Link>{" "}
-                for tighter framing,{" "}
-                <Link
-                  href="/resize-image"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Resize Image
-                </Link>{" "}
-                for exact placement, or{" "}
-                <Link
-                  href="/compress-image"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Compress Image
-                </Link>{" "}
-                if the PNG output is heavier than you want.
-              </p>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                If the source itself is too soft or too small,{" "}
-                <Link
-                  href="/upscale-image"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Upscale Image
-                </Link>{" "}
-                can also be part of the pipeline before or after cleanup,
-                depending on the asset.
-              </p>
-            </article>
-
-            <article className="rounded-2xl border border-border bg-background p-6">
-              <h2 className="text-2xl font-display font-bold text-foreground">
-                Where Clean Cutouts Make the Biggest Impact
-              </h2>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Clean background removal connects directly to real publishing
-                needs: consistent product listings, sharper thumbnails, tidy
-                profile avatars, and flexible marketing graphics that drop onto
-                any canvas without distracting edges.
-              </p>
-              <p className="mt-3 leading-7 text-muted-foreground">
-                Once the subject is isolated, you can place it on a uniform
-                brand backdrop, keep it as a transparent PNG, or export a
-                lighter WebP file ready for fast page loads.
-              </p>
-            </article>
-          </section>
         </section>
       </div>
     </ToolLayout>

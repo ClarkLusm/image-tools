@@ -84,7 +84,7 @@ test("comparison zoom preserves split position and source/result alignment", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/remove-background");
   await upload(page, "subject.png", 320, 160);
-  await page.getByRole("button", { name: "Remove Background", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Download PNG", exact: true })).toBeEnabled();
   const slider = page.getByRole("slider", { name: "Before and after comparison" });
   await expect(slider).toHaveValue("50");
   await slider.press("End");

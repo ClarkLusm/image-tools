@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { useLocale } from "next-intl";
 import { useDraftHistory } from "./use-draft-history";
 import { Minus, Plus, Maximize, X } from "lucide-react";
@@ -17,10 +17,12 @@ const checkerboard = {
 
 // Display-only: the caller owns image URLs and processing state. A different
 // source/result key remounts this component and returns it to Fit.
-export function PreviewViewport({ dimensions, children, fitOnly = false }: {
+export function PreviewViewport({ dimensions, children, fitOnly = false, compactControls = false, backgroundStyle }: {
   dimensions: ImageDimensions;
   children: ReactNode;
   fitOnly?: boolean;
+  compactControls?: boolean;
+  backgroundStyle?: CSSProperties;
 }) {
   const locale = useLocale();
   const zoomEdits = useDraftHistory<PreviewZoom>(null);
@@ -103,20 +105,31 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
     if (touches.current.size < 2 && pinch.current) { pinch.current = null; zoomEdits.finish(); }
   }
 
+  function advancedControls() {
+    if (fitOnly) return null;
+    return <>
+      <Button variant="ghost" size="compact" disabled={!zoomEdits.canUndo} onClick={zoomEdits.undo}>{pickText(locale, { en: "Undo zoom", vi: "Hoàn tác zoom", de: "Zoom rückgängig" })}</Button>
+      <Button variant="ghost" size="compact" disabled={!zoomEdits.canRedo} onClick={zoomEdits.redo}>{pickText(locale, { en: "Redo zoom", vi: "Làm lại zoom", de: "Zoom wiederholen" })}</Button>
+      <Button variant="secondary" size="compact" aria-pressed={gestures} onClick={() => { stopDrag(); setGestures(value => !value); }}>
+        {pickText(locale, { en: "Touch zoom", vi: "Thu phóng cảm ứng", de: "Touch-Zoom" })}
+      </Button>
+    </>;
+  }
+
+  function extraControls() {
+    return compactControls && !fitOnly ? <details className="min-w-0 text-sm">
+      <summary className="cursor-pointer rounded-ui-md py-2 text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary">{pickText(locale, { en: "More zoom controls", vi: "Điều khiển zoom khác", de: "Weitere Zoomsteuerung" })}</summary>
+      <div className="flex flex-wrap items-center gap-1">{advancedControls()}</div>
+    </details> : null;
+  }
+
   function toolbar() {
     return <div role="group" aria-label={controlsLabel} className="flex min-w-0 flex-wrap items-center gap-1">
       <Button variant="secondary" size="compact" aria-pressed={fit} onClick={() => zoomEdits.update(() => null)}>{fitLabel}</Button>
       <Button variant="secondary" size="compact" aria-pressed={actualZoom === 100} disabled={fitOnly} onClick={() => zoomEdits.update(() => 100)}>{actualLabel}</Button>
       <IconButton aria-label={zoomOut} disabled={fitOnly || actualZoom === MIN_PREVIEW_ZOOM} onClick={() => zoomEdits.update(current => stepPreviewZoom(current, -1))}><Minus aria-hidden="true" className="size-4" /></IconButton>
       <span role="status" className="min-w-12 text-center text-sm font-semibold tabular-nums">{fit ? fitLabel : actualZoom + "%"}</span>
-      {!fitOnly && <>
-        <Button variant="ghost" size="compact" disabled={!zoomEdits.canUndo} onClick={zoomEdits.undo}>{pickText(locale, { en: "Undo zoom", vi: "Hoàn tác zoom", de: "Zoom rückgängig" })}</Button>
-        <Button variant="ghost" size="compact" disabled={!zoomEdits.canRedo} onClick={zoomEdits.redo}>{pickText(locale, { en: "Redo zoom", vi: "Làm lại zoom", de: "Zoom wiederholen" })}</Button>
-      </>}
-      {!fitOnly && <Button variant="secondary" size="compact" aria-pressed={gestures}
-        onClick={() => { stopDrag(); setGestures(value => !value); }}>
-        {pickText(locale, { en: "Touch zoom", vi: "Thu phóng cảm ứng", de: "Touch-Zoom" })}
-      </Button>}
+      {!compactControls && advancedControls()}
       <IconButton aria-label={zoomIn} disabled={fitOnly || actualZoom === MAX_PREVIEW_ZOOM} onClick={() => zoomEdits.update(current => stepPreviewZoom(current, 1))}><Plus aria-hidden="true" className="size-4" /></IconButton>
     </div>;
   }
@@ -134,7 +147,7 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
       <div className={fit ? "flex w-full justify-center" : "flex w-max min-w-full justify-center"}>
         <div data-preview-frame="" className="relative shrink-0 overflow-hidden select-none"
           style={{
-            ...checkerboard,
+            ...(backgroundStyle ?? checkerboard),
             aspectRatio: dimensions.width / dimensions.height,
             width: size ? size.width : "min(100%, calc(" + limit + " * " + (dimensions.width / dimensions.height) + "))",
             height: size?.height,
@@ -156,6 +169,7 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
       de: "Die Bilder haben unterschiedliche Abmessungen. Wähle Original oder Ergebnis für die Originalgröße.",
     })}</p>}
     {!expanded && surface(false)}
+    {!expanded && extraControls()}
     {expanded && <dialog ref={dialogRef} aria-label={title}
       className="fixed inset-0 m-auto max-h-[96dvh] w-[min(96vw,1400px)] max-w-none overflow-auto rounded-ui-xl border border-border bg-surface p-3 text-foreground shadow-xl backdrop:bg-black/70 sm:p-4"
       onClose={() => { setExpanded(false); stopDrag(); expandRef.current?.focus(); }}
@@ -167,6 +181,7 @@ export function PreviewViewport({ dimensions, children, fitOnly = false }: {
         </div>
         {toolbar()}
         {surface(true)}
+        {extraControls()}
       </div>
     </dialog>}
   </div>;

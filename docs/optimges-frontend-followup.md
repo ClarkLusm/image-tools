@@ -26,3 +26,15 @@ Single combined commit for four related but independent candidates; full build/b
 ## Owner UI cleanup after #56
 
 Remove the tool-header Add to favorites / Remove from favorites controls globally (EN/VI/DE), including the now-unused client component and its imports. Retain existing saved favorites and their removal/clear actions in Personal Workspace; no automatic deletion of user data. Replace obsolete empty-state instructions with "No favorite tools saved." Keep activity, privacy, presets and theme unchanged. Update existing E2E tests to assert header button absence and legacy favorites compatibility; retain cross-tab and privacy coverage. No new feature scope. CI pending.
+
+
+## Remove Background UX refresh — RB01–RB08
+
+Owner requested implementing the UX review. Baseline main `88494f11fb93f6b6c3ac55009caf11cf2880528a` (#57 merged).
+- RB01/RB02: upload-only empty state, existing accessible picker/validation and local-processing notice; auto process after successful decode with defaults 44/18; indeterminate progress; explicit retry on failure.
+- RB03/RB07: dedicated responsive workspace, download/result summary first in sidebar (immediately after preview on narrow layouts), collapsed Refine edges, Download settings and Output history; compact optional zoom controls. Other shared-tool callers retain existing defaults. No sticky overlay or simulated percentage.
+- RB04: 350 ms debounce for settings changes, wait until slider pointer gesture finishes, one attempt per current source/settings identity unless explicitly retried; existing editor session serializes jobs and preserves prior result on failure. Disable download/format conversion/history navigation while a refinement is queued/running. Changing output history alone never reprocesses. Keep comparison mode/split/preview backdrop across refinements, reset on source replacement. New uploads reset defaults. No algorithm/worker/API changes.
+- RB05: checkerboard/white/black/gray display-only background; exported bytes are not modified by preview choice.
+- RB06: CTA uses actual MIME (PNG/JPG/WebP); existing true conversion and sanitized naming/history retained; warn JPG fills white. PNG remains the automatic output.
+- RB08: shorten user-facing guide, clarify color-based border-connected removal and limitations, retain routes/metadata, FAQ/HowTo and related-tool links. EN/VI/DE copy. No P5 or new model/dependencies.
+- Updated existing comparison, URL-lifecycle and advanced-preview regressions; added pure auto-request/MIME tests. Browser CI and real-device review pending; no full local build or live production interaction. Full-resolution reprocessing uses existing worker/memory limits; not an instant downscaled preview or AI segmentation. Auto preview runs after setting undo/redo in this page only, output-version navigation is independent. User may download the explicitly labelled previous result after a failed refinement. No new deploy workflow.
