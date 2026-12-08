@@ -28,12 +28,15 @@ test("background removal compares actual PNG output with keyboard controls and r
   page.on("request", (request) => { if (request.url().includes("/image-tools/")) apiRequests.push(request.url()); });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/remove-background");
+  await expect(page.getByText("Refine edges", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Download settings", { exact: true })).toHaveCount(0);
   await page.locator('input[type="file"]').setInputFiles({ name: "subject.png", mimeType: "image/png", buffer: await makePng(page, 64, 32) });
-  const threshold = page.getByRole("slider", { name: "Threshold", exact: true });
-  await expect(threshold).toHaveValue("44");
-  await page.getByRole("button", { name: "Remove Background", exact: true }).click();
   const comparison = page.getByRole("slider", { name: "Before and after comparison", exact: true });
-  await expect(comparison).toHaveValue("50");
+  await expect(comparison).toHaveValue("50"); // automatic first result
+  const threshold = page.getByRole("slider", { name: "Removal strength", exact: true });
+  await expect(threshold).toHaveCount(0);
+  await page.getByText("Refine edges", { exact: true }).click();
+  await expect(threshold).toHaveValue("44");
   await comparison.press("Home");
   await expect(comparison).toHaveValue("0");
   await comparison.press("End");
@@ -47,6 +50,10 @@ test("background removal compares actual PNG output with keyboard controls and r
   await expect(page.getByRole("img", { name: "Result", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(comparison).toHaveValue("99");
+  const background = page.getByRole("button", { name: "Black background", exact: true });
+  await background.click();
+  await expect(background).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-preview-frame]")).toHaveCSS("background-color", "rgb(23, 23, 23)");
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const output = await downloadImage(page, "Download PNG");
   expect(output.filename).toBe("subject_no-bg.png");
@@ -64,14 +71,30 @@ test("background removal compares actual PNG output with keyboard controls and r
   expect(alpha).toEqual([0, 255]);
   await threshold.press("ArrowRight");
   await expect(threshold).toHaveValue("45");
-  await expect(page.getByText("Threshold: 44 · Edge Softness: 18", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Apply settings", exact: true }).click();
-  await expect(page.getByText("Threshold: 45 · Edge Softness: 18", { exact: true })).toBeVisible();
-  await expect(comparison).toHaveValue("50");
+  await expect(page.getByText("Removal strength: 45 · Edge softness: 18", { exact: true })).toBeVisible();
+  await expect(comparison).toHaveValue("99"); // refinement keeps the comparison position
+  await expect(background).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Download PNG", exact: true })).toBeEnabled();
+  await page.getByText("Download settings", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Output format", exact: true }).selectOption("image/jpeg");
+  await page.getByRole("button", { name: "Convert result", exact: true }).click();
+  const jpg = await downloadImage(page, "Download JPG");
+  expect(jpg.filename).toBe("subject_no-bg.jpg");
+  expect([...jpg.bytes.subarray(0, 3)]).toEqual([255, 216, 255]);
+  await expect(page.getByRole("button", { name: "Download PNG", exact: true })).toHaveCount(0);
+  await page.getByText("Output history", { exact: true }).click();
+  const history = page.getByRole("region", { name: "Edit history", exact: true });
+  await expect(history.getByRole("listitem")).toHaveCount(4);
+  await history.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Download PNG", exact: true })).toBeEnabled();
+  await expect(history.getByRole("listitem")).toHaveCount(4);
   expect(apiRequests).toEqual([]);
   await page.getByRole("button", { name: "Process Another", exact: true }).click();
   await expect(page.getByRole("button", { name: "Select image", exact: true })).toBeVisible();
-  await expect(threshold).toHaveValue("44");
+  await expect(threshold).toHaveCount(0);
+  await page.locator('input[type="file"]').setInputFiles({ name: "replacement.png", mimeType: "image/png", buffer: await makePng(page, 64, 32) });
+  await expect(page.getByText("Removal strength: 44 · Edge softness: 18", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download PNG", exact: true })).toBeEnabled();
 });
 
 test("upscale uses the existing API, displays actual output size and preserves the last successful result on retry failure", async ({ page }) => {
