@@ -6,13 +6,14 @@ import { buildLocaleUrl, buildLanguageAlternates, localizeBreadcrumbUrl } from "
 const base = "https://optimges.example.test";
 
 describe("SEO route contracts", () => {
-  it("lists 138 unique indexable URLs, including all use cases once per locale", () => {
+  it("lists 135 unique indexable URLs, including all use cases once per locale", () => {
     const urls = sitemap().map(entry => entry.url);
-    expect(urls).toHaveLength(138);
+    expect(urls).toHaveLength(135);
     expect(new Set(urls).size).toBe(urls.length);
     for (const locale of ["en", "vi", "de"] as const) {
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/compress-image/for/gmail"))).toHaveLength(1);
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/image-workflow"))).toHaveLength(1);
+      expect(urls).not.toContain(buildLocaleUrl(locale, "/blog"));
       expect(urls).not.toContain(buildLocaleUrl(locale, "/png-to-jpg"));
       expect(urls).not.toContain(buildLocaleUrl(locale, "/coming-soon"));
       expect(urls).not.toContain(buildLocaleUrl(locale, "/workspace"));
