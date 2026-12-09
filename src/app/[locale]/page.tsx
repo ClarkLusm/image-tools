@@ -98,10 +98,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section id="quick-compress" aria-labelledby="home-heading" className="mx-auto max-w-5xl scroll-mt-24 space-y-5">
         <div className="space-y-2 text-center">
           <h1 id="home-heading" className="page-title-gradient text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-            {pickText(locale, { en: "Compress Image", vi: "Nén ảnh", de: "Bilder komprimieren" })}
+            {pickText(locale, { en: "Free Online Image Tools", vi: "Bộ công cụ ảnh trực tuyến miễn phí", de: "Kostenlose Online-Bildtools" })}
           </h1>
           <p className="text-base leading-relaxed text-body">
-            {pickText(locale, { en: "Compress images online, free and fast.", vi: "Nén ảnh trực tuyến, miễn phí và nhanh chóng.", de: "Bilder online komprimieren – kostenlos und schnell." })}
+            {pickText(locale, { en: "Compress, convert, resize, crop and optimize images in one toolkit. Start with quick compression below or choose a dedicated tool.", vi: "Nén, chuyển đổi, thay đổi kích thước, cắt và tối ưu ảnh trong một bộ công cụ. Nén nhanh bên dưới hoặc chọn công cụ chuyên dụng.", de: "Bilder mit einem Toolkit komprimieren, konvertieren, skalieren, zuschneiden und optimieren. Starte unten mit der Schnellkomprimierung oder wähle ein Spezialtool." })}
           </p>
         </div>
         <CompressImageClient compact />
