@@ -16,12 +16,14 @@ export async function generateMetadata({
     locale,
     path: "/convert-to-jpg/png",
     title: {
-      en: "PNG to JPG (Free Online Tool)",
+      en: "PNG to JPG Converter Online (Free) – PNG Files Only",
       vi: "PNG sang JPG - Công cụ online miễn phí",
+      de: "PNG in JPG umwandeln – Kostenloses Online-Tool",
     },
     description: {
-      en: "Convert PNG images to JPG with adjustable quality.",
-      vi: "Chuyển ảnh PNG sang JPG với chất lượng có thể điều chỉnh.",
+      en: "Convert PNG files specifically to JPG with adjustable quality. Transparent areas turn white; for WebP, GIF or SVG use the general JPG converter.",
+      vi: "Chuyển riêng ảnh PNG sang JPG, tùy chỉnh chất lượng; vùng trong suốt sẽ có nền trắng.",
+      de: "PNG-Bilder gezielt in JPG umwandeln, Qualität einstellen; transparente Bereiche werden weiß.",
     },
   });
 }
@@ -49,6 +51,7 @@ export default async function Page({
         { q: "Is my file uploaded?", a: "No. Everything runs locally in your browser." }
       ]}
       relatedTools={[
+        { name: "Convert Images to JPG", path: "/convert-to-jpg" },
         { name: "WebP to JPG", path: "/convert-to-jpg/webp" },
         { name: "Convert to PNG", path: "/convert-to-png" }
       ]}
