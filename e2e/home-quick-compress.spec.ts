@@ -6,9 +6,9 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXM
 const image = (name: string) => ({ name, mimeType: "image/png", buffer: PNG });
 
 for (const locale of [
-  { path: "/", title: "Compress Image", picker: "Select images", settings: "Compression Settings", links: "Quick image tools", subtitle: "Compress images online, free and fast.", advanced: "Advanced Compress", convert: "Convert", directory: "All image tools", disclosure: "Images are uploaded to the server for processing.", removed: "Choose or drop images to start compression automatically." },
-  { path: "/vi", title: "Nén ảnh", picker: "Chọn ảnh", settings: "Cài đặt nén", links: "Công cụ ảnh nhanh", subtitle: "Nén ảnh trực tuyến, miễn phí và nhanh chóng.", advanced: "Nén nâng cao", convert: "Chuyển đổi", directory: "Tất cả công cụ ảnh", disclosure: "Ảnh được gửi đến máy chủ để xử lý.", removed: "Chọn hoặc kéo thả ảnh để tự động nén." },
-  { path: "/de", title: "Bilder komprimieren", picker: "Bilder auswählen", settings: "Komprimierungseinstellungen", links: "Schnelle Bildtools", subtitle: "Bilder online komprimieren – kostenlos und schnell.", advanced: "Erweitert komprimieren", convert: "Konvertieren", directory: "Alle Bildtools", disclosure: "Bilder werden zur Verarbeitung auf den Server hochgeladen.", removed: "Wähle Bilder aus oder ziehe sie hierher, um die Komprimierung automatisch zu starten." },
+  { path: "/", title: "Free Online Image Tools", picker: "Select images", settings: "Compression Settings", links: "Quick image tools", subtitle: "Compress, convert, resize, crop and optimize images in one toolkit. Start with quick compression below or choose a dedicated tool.", advanced: "Advanced Compress", convert: "Convert", directory: "All image tools", disclosure: "Images are uploaded to the server for processing.", removed: "Choose or drop images to start compression automatically." },
+  { path: "/vi", title: "Bộ công cụ ảnh trực tuyến miễn phí", picker: "Chọn ảnh", settings: "Cài đặt nén", links: "Công cụ ảnh nhanh", subtitle: "Nén, chuyển đổi, thay đổi kích thước, cắt và tối ưu ảnh trong một bộ công cụ. Nén nhanh bên dưới hoặc chọn công cụ chuyên dụng.", advanced: "Nén nâng cao", convert: "Chuyển đổi", directory: "Tất cả công cụ ảnh", disclosure: "Ảnh được gửi đến máy chủ để xử lý.", removed: "Chọn hoặc kéo thả ảnh để tự động nén." },
+  { path: "/de", title: "Kostenlose Online-Bildtools", picker: "Bilder auswählen", settings: "Komprimierungseinstellungen", links: "Schnelle Bildtools", subtitle: "Bilder mit einem Toolkit komprimieren, konvertieren, skalieren, zuschneiden und optimieren. Starte unten mit der Schnellkomprimierung oder wähle ein Spezialtool.", advanced: "Erweitert komprimieren", convert: "Konvertieren", directory: "Alle Bildtools", disclosure: "Bilder werden zur Verarbeitung auf den Server hochgeladen.", removed: "Wähle Bilder aus oder ziehe sie hierher, um die Komprimierung automatisch zu starten." },
 ]) {
   test("homepage has immediately usable compact compressor in " + locale.path, async ({ page }) => {
     let apiCalls = 0;
@@ -84,7 +84,7 @@ test("homepage automatically compresses a batch at the default quality, retries 
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const region = page.getByRole("region", { name: "Compress Image", exact: true });
+  const region = page.getByRole("region", { name: "Free Online Image Tools", exact: true });
   const picker = region.locator('input[type="file"]');
   await expect(region.getByRole("button", { name: "Select images", exact: true })).toBeEnabled();
   expect(submissions).toHaveLength(0);
