@@ -38,6 +38,8 @@ export async function generateMetadata({
   return createPageMetadata({
     locale,
     path: "/blog",
+    // Placeholder hub: retain crawlable 200 responses until real posts exist.
+    robots: {index: false, follow: true},
     title: {
       en: "Blog",
       vi: "Blog",
