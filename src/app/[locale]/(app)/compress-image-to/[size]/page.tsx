@@ -4,6 +4,7 @@ import { ToolLayout } from "@/app/components/layout/tool-layout";
 import TargetCompressClient from "@/app/components/tools/target-compress-client";
 import { COMPRESS_SIZE_ENTRIES } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { pickText } from "@/lib/localized-text";
 import BreadcrumbsJsonLd from "@/app/components/seo/breadcrumbs-jsonld";
 import {
   createPageMetadata,
@@ -157,6 +158,42 @@ export default async function Page({
           description={nextActions.description}
           items={nextActions.items}
         />
+
+        {(entry.sizeKB === 50 || entry.sizeKB === 100) && (
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="text-xl font-semibold mb-3">
+              {pickText(languageCode, {
+                en: `Example and troubleshooting for ${entry.label}`,
+                vi: `Ví dụ và cách xử lý khi chưa đạt ${entry.label}`,
+                de: `Beispiel und Fehlerbehebung für ${entry.label}`,
+              })}
+            </h2>
+            <p className="text-sm leading-7 text-muted-foreground">
+              {entry.sizeKB === 50
+                ? pickText(languageCode, {
+                    en: "Example: for a 400 KB screenshot, crop empty margins and resize to about 800 pixels wide before targeting 50 KB. Check that small text stays readable.",
+                    vi: "Ví dụ: với ảnh chụp màn hình 400 KB, cắt lề trống và giảm chiều rộng xuống khoảng 800 pixel trước khi thử nén về 50 KB. Kiểm tra chữ nhỏ có còn đọc được không.",
+                    de: "Beispiel: Bei einem 400-KB-Screenshot zuerst leere Ränder abschneiden und auf etwa 800 Pixel Breite verkleinern, bevor du 50 KB anstrebst. Prüfe die Lesbarkeit kleiner Schrift.",
+                  })
+                : pickText(languageCode, {
+                    en: "Example: for a 600 KB photograph, resize its longer edge to about 1200 pixels, adjust JPG or WebP quality toward 100 KB, then inspect fine details.",
+                    vi: "Ví dụ: với ảnh chụp 600 KB, giảm cạnh dài xuống khoảng 1200 pixel, điều chỉnh chất lượng JPG hoặc WebP để tiến gần 100 KB rồi kiểm tra chi tiết.",
+                    de: "Beispiel: Bei einem 600-KB-Foto die lange Kante auf etwa 1200 Pixel verkleinern, JPG- oder WebP-Qualität auf ungefähr 100 KB abstimmen und Details prüfen.",
+                  })}
+            </p>
+            <p className="mt-3 text-sm leading-7 text-muted-foreground">
+              {pickText(languageCode, {
+                en: "Still above the limit? Crop unneeded areas, reduce dimensions further or try another format, then compress again. Exact file-size targets cannot be guaranteed without sacrificing quality for every image.",
+                vi: "Vẫn vượt giới hạn? Cắt vùng không cần thiết, giảm kích thước thêm hoặc thử định dạng khác rồi nén lại. Không thể bảo đảm mọi ảnh đều đạt đúng dung lượng mà không giảm chất lượng.",
+                de: "Noch über dem Limit? Unnötige Bereiche zuschneiden, Abmessungen weiter reduzieren oder ein anderes Format probieren und erneut komprimieren. Eine exakte Zielgröße ist nicht bei jedem Bild ohne Qualitätsverlust erreichbar.",
+              })}
+              {" "}
+              <Link href="/resize-image" className="font-medium text-primary hover:text-primary/80">
+                {pickText(languageCode, {en: "Resize Image", vi: "Đổi kích thước ảnh", de: "Bildgröße ändern"})}
+              </Link>
+            </p>
+          </section>
+        )}
 
         <section className="rounded-2xl border border-border bg-card p-6">
           <h3 className="text-lg font-semibold mb-3">Other size options</h3>
