@@ -6,7 +6,7 @@ import { validImageProxyQuery, validReleaseHealth, publicImageContract } from ".
 
 export const PRODUCTION_ORIGIN = "https://optimges.com";
 const locales = [{ code: "en", prefix: "" }, { code: "vi", prefix: "/vi" }, { code: "de", prefix: "/de" }];
-const pages = ["/", "/resize-image", "/image-workflow", "/convert-to-jpg", "/compress-image", "/workspace"];
+const pages = ["/", "/resize-image", "/image-workflow", "/convert-to-jpg", "/compress-image", "/blog", "/workspace"];
 // Independent release acceptance inventory; do not import the site's sitemap generator.
 const staticRoutes = [
   "/", "/compress-image", "/resize-image", "/image-workflow", "/upscale-image", "/remove-metadata",
@@ -15,7 +15,7 @@ const staticRoutes = [
   "/convert-to-webp/jpg", "/convert-to-webp/png", "/convert-to-webp/svg",
   "/convert-to-png", "/convert-to-png/jpg", "/convert-to-png/webp",
   "/convert-to-png/svg", "/convert-to-svg", "/resize-instagram", "/resize-tiktok",
-  "/resize-youtube", "/resize-facebook", "/blog", "/about", "/privacy", "/terms",
+  "/resize-youtube", "/resize-facebook", "/about", "/privacy", "/terms",
 ];
 const routes = [
   ...staticRoutes,
@@ -104,7 +104,7 @@ export function validMetadata(data, locale, path, origin) {
     data.description.length === 1 && !!data.description[0].trim() &&
     data.canonical.length === 1 && cleanRoot(data.canonical[0], origin) === expected &&
     JSON.stringify(actual.sort()) === JSON.stringify(alternate.sort()) &&
-    (path === "/workspace" ? data.robots.includes("noindex") : !data.robots.includes("noindex"));
+    (["/workspace", "/blog"].includes(path) ? data.robots.includes("noindex") && (path !== "/blog" || (data.robots.includes("follow") && !data.robots.includes("nofollow"))) : !data.robots.includes("noindex"));
 }
 
 export async function runSmoke(browser, { origin, expectedSha }) {
