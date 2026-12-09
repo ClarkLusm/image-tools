@@ -14,7 +14,7 @@ const staticRoutes = [
   "/convert-to-webp/jpg", "/convert-to-webp/png", "/convert-to-webp/svg",
   "/convert-to-png", "/convert-to-png/jpg", "/convert-to-png/webp",
   "/convert-to-png/svg", "/convert-to-svg", "/resize-instagram", "/resize-tiktok",
-  "/resize-youtube", "/resize-facebook", "/blog", "/about", "/privacy", "/terms",
+  "/resize-youtube", "/resize-facebook", "/about", "/privacy", "/terms",
 ];
 const routes = [
   ...staticRoutes,
@@ -22,8 +22,9 @@ const routes = [
   ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
 ];
 const localized = (prefix: string, path: string) => path === "/" ? prefix || "/" : prefix + path;
+const placeholderBlogs = locales.map(({prefix}) => prefix + "/blog");
 const indexable = locales.flatMap(({ prefix }) => routes.map(path => localized(prefix, path)));
-const known = new Set([...indexable, ...locales.flatMap(({ prefix }) => [prefix + "/png-to-jpg", prefix + "/coming-soon", prefix + "/workspace"])]);
+const known = new Set([...indexable, ...placeholderBlogs, ...locales.flatMap(({ prefix }) => [prefix + "/png-to-jpg", prefix + "/coming-soon", prefix + "/workspace"])]);
 
 function siteOrigin(baseURL: string | undefined) {
   return new URL(process.env.NEXT_PUBLIC_SITE_URL || baseURL || "http://localhost:3100").origin;
@@ -65,7 +66,7 @@ for (const locale of locales) {
     const origin = siteOrigin(baseURL);
     const headers = { "accept-language": "en-US,en;q=0.9" };
     const titles = new Map<string, string>();
-    for (const path of routes) {
+    for (const path of [...routes, "/blog"]) {
       const route = localized(locale.prefix, path);
       await test.step(route, async () => {
         const response = await request.get(route, { maxRedirects: 0, headers });
@@ -82,7 +83,13 @@ for (const locale of locales) {
         expect.soft(data.titles[0]?.trim() ?? "", route + " title").not.toBe("");
         expect.soft(data.description, route + " description count").toHaveLength(1);
         expect.soft(data.description[0]?.trim() ?? "", route + " description").not.toBe("");
-        expect.soft(data.robots.join(",").toLowerCase(), route + " robots").not.toContain("noindex");
+        if (path === "/blog") {
+          expect.soft(data.robots.join(",").toLowerCase(), route + " robots").toContain("noindex");
+          expect.soft(data.robots.join(",").toLowerCase(), route + " robots").toContain("follow");
+          expect.soft(data.robots.join(",").toLowerCase(), route + " robots").not.toContain("nofollow");
+        } else {
+          expect.soft(data.robots.join(",").toLowerCase(), route + " robots").not.toContain("noindex");
+        }
         expect.soft(data.graph.url.map(value => normalizeRootUrl(value, origin)), route + " og:url").toEqual([origin + route]);
         expect.soft(data.graph.locale, route + " og:locale").toEqual([locale.graph]);
         for (const values of [data.graph.title, data.graph.description, data.graph.image, data.twitter.title, data.twitter.description, data.twitter.image]) {
@@ -174,14 +181,16 @@ test("sitemap and robots expose exactly the canonical route inventory", async ({
     if (doc.querySelector("parsererror")) throw new Error("Invalid sitemap XML");
     return [...doc.getElementsByTagName("loc")].map(node => node.textContent?.trim());
   }, await response.text());
-  expect(urls).toHaveLength(138);
-  expect(new Set(urls).size).toBe(138);
+  expect(urls).toHaveLength(135);
+  expect(new Set(urls).size).toBe(135);
   expect(urls.sort()).toEqual(indexable.map(path => origin + path).sort());
+  for (const blog of placeholderBlogs) expect(urls).not.toContain(origin + blog);
   const robots = await request.get("/robots.txt", { maxRedirects: 0 });
   expect(robots.status()).toBe(200);
   const text = await robots.text();
   expect(text).toContain("User-Agent: *");
   expect(text).toContain("Allow: /");
+  expect(text).not.toMatch(/Disallow:\\s*\\/(?:vi\\/|de\\/)?blog/);
   expect(text).toContain("Sitemap: " + origin + "/sitemap.xml");
 });
 
@@ -220,5 +229,27 @@ test("root metadata assets remain unlocalized and unknown localized pages return
   for (const prefix of ["/vi", "/de"]) {
     const missing = await request.get(prefix + "/__p3_unknown_route__", { maxRedirects: 0, headers });
     expect(missing.status()).toBe(404);
+  }
+});
+
+
+test("unprefixed URLs ignore conflicting Accept-Language and NEXT_LOCALE", async ({ browser, baseURL }) => {
+  for (const cookieLocale of ["vi", "de"]) {
+    const context = await browser.newContext({ baseURL, locale: "de-DE", extraHTTPHeaders: { "accept-language": "vi-VN,vi;q=0.9" } });
+    try {
+      await context.addCookies([{ name: "NEXT_LOCALE", value: cookieLocale, url: baseURL! }]);
+      const page = await context.newPage();
+      for (const path of ["/", "/compress-image", "/convert-to-jpg"]) {
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        expect(new URL(page.url()).pathname).toBe(path);
+        await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      }
+      for (const [prefix, lang] of [["/vi", "vi"], ["/de", "de"]] as const) {
+        const response = await page.goto(prefix + "/compress-image");
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      }
+    } finally { await context.close(); }
   }
 });
