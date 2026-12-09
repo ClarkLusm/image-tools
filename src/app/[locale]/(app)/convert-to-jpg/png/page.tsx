@@ -1,4 +1,6 @@
 import { ToolLayout } from "@/app/components/layout/tool-layout";
+import { Link } from "@/i18n/navigation";
+import { pickText } from "@/lib/localized-text";
 import FormatConvertClient from "@/app/components/tools/format-convert-client";
 import FormatConvertNextActions from "@/app/components/tools/format-convert-next-actions";
 import { SITE_URL } from "@/lib/site";
@@ -51,7 +53,6 @@ export default async function Page({
         { q: "Is my file uploaded?", a: "No. Everything runs locally in your browser." }
       ]}
       relatedTools={[
-        { name: "Convert Images to JPG", path: "/convert-to-jpg" },
         { name: "WebP to JPG", path: "/convert-to-jpg/webp" },
         { name: "Convert to PNG", path: "/convert-to-png" }
       ]}
@@ -74,6 +75,26 @@ export default async function Page({
         note="Higher quality means larger file size."
         autoProcessOnSelect
       />
+      <nav aria-label={pickText(locale, {
+        en: "More JPG conversion options",
+        vi: "Các lựa chọn chuyển sang JPG khác",
+        de: "Weitere JPG-Konvertierungsoptionen",
+      })} className="mt-8 rounded-xl border border-border bg-card p-5">
+        <p className="mb-3 text-sm leading-7 text-muted-foreground">
+          {pickText(locale, {
+            en: "Have a WebP, GIF or SVG instead of PNG? Use the general converter for multiple source formats.",
+            vi: "Bạn có ảnh WebP, GIF hoặc SVG thay vì PNG? Hãy dùng công cụ tổng quát hỗ trợ nhiều định dạng đầu vào.",
+            de: "Hast du statt PNG ein WebP-, GIF- oder SVG-Bild? Nutze den allgemeinen Konverter für mehrere Quellformate.",
+          })}
+        </p>
+        <Link href="/convert-to-jpg" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
+          {pickText(locale, {
+            en: "Convert other images to JPG",
+            vi: "Chuyển định dạng khác sang JPG",
+            de: "Andere Bilder in JPG umwandeln",
+          })}
+        </Link>
+      </nav>
       <FormatConvertNextActions
         locale={locale}
         task="convert-to-jpg"
