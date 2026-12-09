@@ -130,6 +130,20 @@ for (const locale of locales) {
     expect(privateMeta.canonical).toEqual([origin + locale.prefix + "/workspace"]);
   });
 
+  test("PNG-to-JPG links visibly to the general converter: " + locale.code, async ({ page }) => {
+    const label = {
+      en: { nav: "More JPG conversion options", link: "Convert other images to JPG" },
+      vi: { nav: "Các lựa chọn chuyển sang JPG khác", link: "Chuyển định dạng khác sang JPG" },
+      de: { nav: "Weitere JPG-Konvertierungsoptionen", link: "Andere Bilder in JPG umwandeln" },
+    }[locale.code];
+    await page.goto(localized(locale.prefix, "/convert-to-jpg/png"));
+    const options = page.getByRole("navigation", {name: label.nav});
+    const link = options.getByRole("link", {name: label.link, exact: true});
+    await expect(options).toBeVisible();
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", localized(locale.prefix, "/convert-to-jpg"));
+  });
+
   test("rendered JSON-LD aligns with localized canonical paths: " + locale.code, async ({ page, baseURL }) => {
     test.setTimeout(90_000);
     const origin = siteOrigin(baseURL);
@@ -190,7 +204,7 @@ test("sitemap and robots expose exactly the canonical route inventory", async ({
   const text = await robots.text();
   expect(text).toContain("User-Agent: *");
   expect(text).toContain("Allow: /");
-  expect(text).not.toMatch(/Disallow:\\s*\\/(?:vi\\/|de\\/)?blog/);
+  expect(text).not.toMatch(/^Disallow:\s*\/(?:vi\/|de\/)?blog(?:\/|$)/m);
   expect(text).toContain("Sitemap: " + origin + "/sitemap.xml");
 });
 
