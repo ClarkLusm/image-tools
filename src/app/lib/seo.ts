@@ -69,8 +69,6 @@ export const COMPRESS_SIZE_ENTRIES: CompressSizeEntry[] = [
       "Resize large screenshots before compressing.",
       "Use medium quality for balance between clarity and size.",
       "Prefer WebP for best size-to-quality ratio.",
-      "Example: for a 400 KB screenshot, crop empty margins, resize from 1600 px to 800 px wide, then try 50 KB; check that text remains readable.",
-      "If the result remains above 50 KB, reduce dimensions or simplify the image and retry. Complex images may not reach this cap without unacceptable quality loss.",
     ],
     faqs: [
       {
@@ -92,8 +90,6 @@ export const COMPRESS_SIZE_ENTRIES: CompressSizeEntry[] = [
       "Keep long edge under 1600px for best results.",
       "Use JPEG for photos to maximize detail at 100 KB.",
       "Test on mobile to ensure clarity at smaller sizes.",
-      "Example: for a 600 KB photo, resize its long edge to about 1200 px and adjust JPG or WebP quality toward 100 KB, then inspect details.",
-      "If the result remains above 100 KB, crop unwanted areas, resize further, or try a different format. A 100 KB output is not guaranteed for every source.",
     ],
     faqs: [
       {
