@@ -118,7 +118,7 @@ export default async function BlogPostPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
 
-      <article className="container mx-auto max-w-3xl px-4">
+      <article className="mx-auto w-full max-w-[992px] px-4 sm:px-6">
         <Link
           href="/blog"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -251,7 +251,7 @@ export default async function BlogPostPage({
 
         <section className="mt-12 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/[0.08] via-surface to-surface p-6 md:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-xl">
+            <div className="max-w-2xl">
               <h2 className="text-xl font-display font-bold text-foreground">
                 {post.primaryTool.title}
               </h2>

@@ -108,7 +108,7 @@ export default async function BlogPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
       />
 
-      <div className="container mx-auto max-w-5xl px-4">
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
         <section className="rounded-3xl border border-border bg-surface px-6 py-9 shadow-sm md:px-10 md:py-12">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
