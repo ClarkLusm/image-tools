@@ -10,7 +10,7 @@ const primaryCategory = (key: string): ToolCategory =>
 
 export const catalogTools: CatalogTool[] = [
   ...primaryTools.map((tool) => ({ ...tool, category: primaryCategory(tool.translationKey), homeCopy: true, popular: ["compressImage", "resizeImage", "cropImage", "removeBackground"].includes(tool.translationKey) })),
-  ...convertTools.map((tool) => ({ ...tool, category: "convert" as const, homeCopy: ["convertToPng", "convertToWebp"].includes(tool.translationKey), popular: tool.translationKey === "convertToJpg" })),
+  ...convertTools.map((tool) => ({ ...tool, category: "convert" as const, homeCopy: ["convertToPng", "convertToWebp", "convertToSvg"].includes(tool.translationKey), popular: tool.translationKey === "convertToJpg" })),
   ...socialResizeTools.map((tool) => ({ ...tool, category: "social" as const })),
 ];
 

@@ -1,0 +1,126 @@
+{
+  "metaTitle": "Remove EXIF Data Online Free — Strip GPS & Photo Metadata (iPhone, Windows, Mac)",
+  "metaDescription": "Remove EXIF data, GPS location, and camera metadata from photos online in your browser. Works on iPhone, Windows, and Mac with zero server upload.",
+  "title": "Remove EXIF & Metadata",
+  "description": "Strip GPS location, device info, and EXIF tags from photos locally in your browser.",
+  "breadcrumbs": {
+    "home": "Home",
+    "current": "Remove Metadata"
+  },
+  "steps": [
+    {
+      "title": "Upload Your Photo",
+      "description": "Select a JPG, PNG, or WebP photo from iPhone, Android, Windows, or Mac that may carry hidden EXIF or GPS tags."
+    },
+    {
+      "title": "Strip Hidden EXIF Data Locally",
+      "description": "Your browser re-encodes the image pixels into a fresh file, leaving behind embedded EXIF, GPS, and camera metadata."
+    },
+    {
+      "title": "Download the Cleaned Copy",
+      "description": "Save the metadata-free image and share it safely on marketplaces, social media, blogs, or client channels."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "How do I remove EXIF data from a photo on iPhone, Windows, or Mac?",
+      "a": "You can clean photos directly in Safari, Chrome, or Edge using this browser tool on any device. Built-in alternatives also exist: on iPhone, open Photos → Share → Options → toggle Location off (or use Shortcuts); on Windows, right-click the image → Properties → Details → Remove Properties and Personal Information; on Mac, open the photo in Preview → Tools → Show Inspector → GPS tab → Remove Location Info, or export a clean copy."
+    },
+    {
+      "q": "Does removing metadata reduce file size?",
+      "a": "Usually slightly, by roughly 10 KB to 150 KB. EXIF headers, XMP/IPTC tags, color profiles, and embedded camera thumbnails take up extra bytes inside a photo. Stripping them trims that overhead, though because this browser tool re-encodes the image pixels, final file size can vary slightly depending on format. If you want a major size reduction (50–80%), pair it with Compress Image."
+    },
+    {
+      "q": "What is EXIF data and what does it expose?",
+      "a": "EXIF (Exchangeable Image File Format) is hidden metadata recorded automatically by phones and cameras. It often includes exact GPS latitude and longitude, date and time taken, phone or camera model, lens details, and editing software."
+    },
+    {
+      "q": "Why should I strip EXIF metadata before posting photos online?",
+      "a": "While some social platforms strip metadata automatically, many forums, blogs, WordPress sites, chat apps (when sent as a file), email attachments, and classified listings keep the original EXIF intact—potentially revealing your home or workplace coordinates."
+    },
+    {
+      "q": "When should I keep EXIF metadata instead of deleting it?",
+      "a": "Keep EXIF on your original archive copies when organizing photo libraries by date/location, verifying camera settings, or preserving copyright attribution. Strip metadata specifically on the copy you publish or send externally."
+    },
+    {
+      "q": "Are my photos uploaded to a server?",
+      "a": "No. Metadata removal runs 100% locally in your browser, so private photos and GPS coordinates never leave your device."
+    }
+  ],
+  "relatedTools": [
+    { "name": "Compress Image", "path": "/compress-image" },
+    { "name": "Resize Image", "path": "/resize-image" },
+    { "name": "Convert to WebP", "path": "/convert-to-webp" },
+    { "name": "Convert to JPG", "path": "/convert-to-jpg" }
+  ],
+  "quickGuide": {
+    "title": "Why Clean EXIF Metadata Before Sharing Photos?",
+    "description": "A normal-looking phone photo can still embed your exact GPS coordinates, device model, and capture timestamp. Cleaning metadata before sending or uploading ensures you share only the visible picture."
+  },
+  "highlights": [
+    {
+      "title": "Strip GPS Coordinates",
+      "description": "Remove latitude, longitude, and altitude tags so photos never reveal where you live or work."
+    },
+    {
+      "title": "Hide Camera & Device Info",
+      "description": "Clear phone model, camera serial hints, lens specs, and editing software tags."
+    },
+    {
+      "title": "Works on Any OS",
+      "description": "Clean photos directly in Safari, Chrome, or Edge on iPhone, Android, Windows, and Mac."
+    },
+    {
+      "title": "100% Local Processing",
+      "description": "Files stay on your device—no upload to external servers for a privacy tool."
+    }
+  ],
+  "deviceGuide": {
+    "title": "How to Remove EXIF Data on iPhone, Windows, and Mac",
+    "description": "Need to strip EXIF metadata without installing extra apps? You can use the browser tool above on any device, or follow your operating system's built-in option:",
+    "platforms": [
+      {
+        "name": "iPhone (iOS)",
+        "steps": "In Apple Photos, tap Share → Options at the top → toggle off Location (and All Photos Data) before sending via AirDrop, Mail, or Messages. To remove camera/timestamp EXIF as well before uploading to websites, open this page in Safari and export a clean copy."
+      },
+      {
+        "name": "Windows 11 / Windows 10",
+        "steps": "Right-click a JPG photo in File Explorer → Properties → Details tab → click \"Remove Properties and Personal Information\" at the bottom → select \"Create a copy with all possible properties removed\" and click OK."
+      },
+      {
+        "name": "Mac (macOS)",
+        "steps": "Open the photo in Preview → Tools → Show Inspector (Cmd + I) → click the Info (i) icon → GPS tab → click \"Remove Location Info\". Note that Preview mainly removes GPS tags; use this browser tool when you want to strip all EXIF and camera fields at once."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Does Removing Metadata Reduce File Size?",
+      "paragraphs": [
+        "Yes—removing EXIF metadata removes hidden overhead such as camera headers, XMP/IPTC tags, and embedded preview thumbnails, which typically saves 10 KB to 150 KB per photo. For small icons or strict upload forms, trimming unused metadata can make an immediate difference.",
+        "However, metadata is only a small fraction of a multi-megabyte smartphone photo. Also, because browser-based metadata stripping re-encodes the image pixels, the exported file size may shift slightly depending on the format. If your main goal is shrinking file weight significantly, continue into [Compress Image](/compress-image) or convert to lighter [WebP](/convert-to-webp) right after cleaning."
+      ]
+    },
+    {
+      "title": "What Hidden Information Lives Inside EXIF?",
+      "paragraphs": [
+        "Most smartphone and DSLR photos record EXIF tags automatically: capture date and time, GPS coordinates, camera make and model, focal length, ISO, shutter speed, orientation, and sometimes embedded miniature previews of the original uncropped shot.",
+        "When you upload original files directly to WordPress, marketplaces, classified ads, forums, or email attachments, those hidden fields often remain downloadable by anyone who inspects the image."
+      ]
+    },
+    {
+      "title": "When to Keep vs. Remove Photo Metadata",
+      "paragraphs": [
+        "Keep EXIF metadata on your personal backups and internal photography archives where dates, locations, and exposure settings help you organize and search your library.",
+        "Remove metadata on the outward copy whenever a photo leaves your trusted circle—such as marketplace listings, public blog posts, client deliverables, press kits, or screenshots shared on forums."
+      ]
+    },
+    {
+      "title": "Build a Safer Publishing Workflow",
+      "paragraphs": [
+        "Cleaning EXIF works best as step one before publishing. Strip private tags here first, then adjust dimensions with [Resize Image](/resize-image), reduce upload weight with [Compress Image](/compress-image), or switch formats with [Convert to WebP](/convert-to-webp) and [Convert to JPG](/convert-to-jpg).",
+        "Keep in mind that removing EXIF clears hidden file tags only—always review visible details inside the image (such as street signs, badges, or reflections) before posting publicly."
+      ]
+    }
+  ]
+}

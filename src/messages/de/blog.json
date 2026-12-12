@@ -1,0 +1,286 @@
+{
+  "hub": {
+    "metaTitle": "Ratgeber zu Bildoptimierung & Datenschutz — Optimges Blog",
+    "metaDescription": "Praxisnahe Anleitungen zu WebP vs. JPG vs. PNG, WebP-Upload in WordPress und Shopify, EXIF-Metadaten entfernen und GPS-Daten in Fotos prüfen.",
+    "badge": "Optimges Blog",
+    "title": "Praxisnahe Guides für schnellere und sicherere Webbilder",
+    "description": "Klare Anleitungen zur Wahl des richtigen Bildformats, für schnellere WordPress- und Shopify-Seiten sowie zum Schutz deiner Privatsphäre durch Entfernen von EXIF- und GPS-Daten.",
+    "allGuidesLabel": "Veröffentlichte Guides",
+    "webpClusterTitle": "WebP & Format-Optimierung",
+    "exifClusterTitle": "EXIF & Foto-Datenschutz",
+    "readArticleLabel": "Guide lesen",
+    "readingTimeTemplate": "{minutes} Min. Lesezeit",
+    "quickToolsTitle": "Direkt zu den passenden Tools",
+    "quickToolsDescription": "Jeder Ratgeber verknüpft direkt mit einem kostenlosen Browser-Tool, damit du die Schritte sofort umsetzen kannst."
+  },
+  "articleUi": {
+    "backToBlog": "Zurück zu allen Guides",
+    "updatedLabel": "Aktualisiert",
+    "keyTakeawaysTitle": "Das Wichtigste in Kürze",
+    "relatedToolsTitle": "Empfohlene Tools für diesen Guide",
+    "relatedGuidesTitle": "Weitere Guides",
+    "homeBreadcrumb": "Startseite",
+    "blogBreadcrumb": "Blog"
+  },
+  "posts": {
+    "webp-vs-jpg-vs-png": {
+      "metaTitle": "WebP vs. JPG vs. PNG: Welches Bildformat wann verwenden?",
+      "metaDescription": "Vergleiche WebP, JPG und PNG bei Dateigröße, Transparenz, Qualität und Kompatibilität. Erfahre, wann sich WebP lohnt und wann JPG oder PNG besser bleiben.",
+      "title": "WebP vs. JPG vs. PNG: Welches Format wann verwenden?",
+      "excerpt": "Ein kompakter Praxisvergleich von WebP, JPG und PNG nach Dateigröße, Transparenz, Bildschärfe und realer Kompatibilität.",
+      "categoryLabel": "WebP-Guide",
+      "keyTakeaways": [
+        "Nutze WebP für fast alle Website-Bilder (Blogs, Hero-Banner, Produktkarten), um 25–80 % Dateigröße bei hoher Schärfe zu sparen.",
+        "Nutze PNG als verlustfreie Arbeitsdatei für Design, UI-Screenshots oder transparente Logos — und konvertiere PNG für das Web in WebP.",
+        "Nutze JPG für ältere Desktop-Programme, E-Mail-Anhänge, Upload-Portale oder Druckereien, die WebP noch ablehnen."
+      ],
+      "table": {
+        "headers": ["Format", "Am besten für", "Transparenz", "Typische Größe", "Kompatibilität"],
+        "rows": [
+          ["WebP", "Websites, Blogs, E-Commerce, Core Web Vitals", "Ja (volles Alpha)", "Am kleinsten (25–80 % kleiner)", "Alle modernen Browser, WordPress, Shopify"],
+          ["JPG", "E-Mail-Anhänge, ältere Apps, Druckübergabe", "Nein (weiß gefüllt)", "Mittel (verlustbehaftet)", "Überall universell"],
+          ["PNG", "Design-Vorlagen, scharfe UI-Texte, verlustfreies Bearbeiten", "Ja (volles Alpha)", "Am größten (verlustfrei)", "Überall universell"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Warum die Formatwahl wichtiger ist als reine Komprimierung",
+          "paragraphs": [
+            "Viele Website-Betreiber komprimieren schwere PNGs oder hochauflösende JPGs und haben dennoch langsame mobile Seiten. Oft liegt der Engpass nicht am Qualitätsregler, sondern an einem älteren Format, das WebP deutlich effizienter ersetzt.",
+            "Der Wechsel von Fotos per [JPG in WebP](/convert-to-webp/jpg) spart bei vergleichbarer Schärfe meist 25–35 % Dateigröße. Bei Screenshots oder transparenten Freistellern reduziert [PNG in WebP](/convert-to-webp/png) die Dateigröße oft um 40–80 %."
+          ]
+        },
+        {
+          "heading": "Wann du WebP verwenden solltest",
+          "paragraphs": [
+            "Wähle WebP immer dann, wenn das Ziel ein Webbrowser ist. Chrome, Safari, Firefox, Edge, iOS und Android unterstützen WebP nativ, und WordPress sowie Shopify akzeptieren direkte WebP-Uploads.",
+            "Um ganze Ordner auf einmal umzuwandeln, nutze [In WebP konvertieren](/convert-to-webp) bei 85–92 % Qualität für kaum sichtbaren Qualitätsverlust und lade alle Dateien als ZIP herunter."
+          ],
+          "bullets": [
+            "Blog-Titelbilder, Inline-Screenshots und Erklärgrafiken",
+            "E-Commerce-Produktgalerien und transparente Produktfreisteller",
+            "Landingpage-Hero-Banner, bei denen Largest Contentful Paint (LCP) zählt"
+          ]
+        },
+        {
+          "heading": "Wann JPG weiterhin die klügere Wahl ist",
+          "paragraphs": [
+            "Außerhalb des Browsers bleibt JPG der sicherste universelle Standard. Manche Behördenportale, ältere PowerPoint-Versionen, E-Mail-Clients und Fotolabore erwarten weiterhin JPEG.",
+            "Wenn du ein WebP aus dem Netz gespeichert hast und eine App es nicht öffnet, wandle es mit [WebP in JPG](/convert-to-jpg/webp) bei 90–95 % Qualität in Sekunden zurück."
+          ]
+        },
+        {
+          "heading": "Wann du PNG behalten solltest",
+          "paragraphs": [
+            "Behalte PNG für Arbeitsdateien, die du mehrfach weiterbearbeitest, oder wenn pixelgenaue verlustfreie Archivierung nötig ist. Da PNG beim erneuten Speichern keine Kompressionsartefakte anhäuft, dient es optimal als Quelle, während WebP als schnelle Auslieferungskopie arbeitet.",
+            "Nachdem dein Bild mit [Bildgröße ändern](/resize-image) skaliert und in WebP konvertiert wurde, kannst du für strikte Dateilimits zusätzlich [Bild komprimieren](/compress-image) nutzen."
+          ]
+        }
+      ],
+      "primaryTool": {
+        "title": "Bereit, deine Bilder in WebP umzuwandeln?",
+        "description": "Konvertiere PNG- und JPG-Dateien stapelweise lokal im Browser mit voller Qualitätskontrolle und ZIP-Download.",
+        "ctaLabel": "WebP-Konverter öffnen"
+      },
+      "relatedToolLabels": [
+        "PNG in WebP",
+        "JPG in WebP",
+        "WebP in JPG",
+        "Bild komprimieren"
+      ]
+    },
+    "how-to-upload-webp-wordpress-shopify": {
+      "metaTitle": "WebP-Bilder in WordPress und Shopify hochladen (Schritt-für-Schritt)",
+      "metaDescription": "Erfahre, wie du WebP-Bilder für WordPress und Shopify optimal vorbereitest, stapelweise konvertierst und ohne unscharfe Thumbnails oder Upload-Fehler einbindest.",
+      "title": "WebP-Bilder in WordPress und Shopify hochladen und nutzen",
+      "excerpt": "Schritt-für-Schritt-Workflow zum Skalieren, Batch-Konvertieren und sauberen Hochladen von WebP-Bildern in WordPress und Shopify.",
+      "categoryLabel": "WebP-Guide",
+      "keyTakeaways": [
+        "WordPress (ab 5.8) und Shopify unterstützen native WebP-Uploads — schwere Zusatz-Plugins sind dafür meist nicht mehr nötig.",
+        "Skaliere übergroße Kamerafotos vor der WebP-Konvertierung auf die benötigte Theme-Breite, statt 4000-px-Dateien für 1200-px-Container hochzuladen.",
+        "Wähle 85–90 % WebP-Qualität für Produktfotos und 92–95 % für Text-Screenshots, damit generierte Thumbnails scharf bleiben."
+      ],
+      "sections": [
+        {
+          "heading": "Schritt 1: Bilder vor dem Upload skalieren und im Stapel konvertieren",
+          "paragraphs": [
+            "Korrigiere vor dem CMS-Upload zuerst die Pixelmaße. Ein 4000×3000-Smartphonefoto bleibt selbst als WebP unnötig groß, wenn dein Blog oder Produktgrid maximal 1200 px anzeigt. Passe übergroße Dateien zuerst mit [Bildgröße ändern](/resize-image) an.",
+            "Konvertiere danach Fotos stapelweise mit [JPG in WebP](/convert-to-webp/jpg) (85–90 % Qualität) oder transparente Grafiken mit [PNG in WebP](/convert-to-webp/png) (90–95 % Qualität). Über [In WebP konvertieren](/convert-to-webp) verarbeitest du ganze Serien auf einmal und lädst ein fertiges ZIP herunter."
+          ]
+        },
+        {
+          "heading": "Schritt 2: WebP in WordPress hochladen",
+          "paragraphs": [
+            "Seit WordPress 5.8 funktionieren WebP-Uploads nativ in der Mediathek genau wie JPG oder PNG. Öffne einfach Medien → Datei hinzufügen und ziehe deine .webp-Dateien hinein.",
+            "Falls WordPress den Upload blockiert oder einen Serverfehler meldet, prüfe diese drei häufigen Ursachen:"
+          ],
+          "bullets": [
+            "PHP GD oder Imagick auf dem Hosting-Server wurde ohne WebP-Support kompiliert — prüfbar unter Werkzeuge → Website-Zustand → Bericht → Medien-Handhabung.",
+            "Ein Sicherheits-Plugin schränkt erlaubte MIME-Typen ein und muss image/webp freigeben.",
+            "Deine WordPress-Version ist älter als 5.8 und sollte aktualisiert werden."
+          ]
+        },
+        {
+          "heading": "Schritt 3: WebP in Shopify hochladen",
+          "paragraphs": [
+            "Shopify akzeptiert direkte WebP-Uploads für Produktbilder, Kategorie-Banner, Theme-Abschnitte und Blogbeiträge. Zwar liefert Shopifys CDN WebP automatisch an moderne Browser aus, doch sauber vorab skalierte WebP-Dateien beschleunigen den Admin-Upload und halten die Mediathek schlank.",
+            "Für scharfe zoombare Produktfotos in Shopify exportiere quadratische Bilder mit etwa 1600×1600 bis 2048×2048 Pixeln bei 85–90 % WebP-Qualität. Überkomprimiere vor dem Upload nicht, da Shopify für jeden Breakpoint eigene Thumbnails erstellt."
+          ]
+        },
+        {
+          "heading": "Kurze Pre-Upload-Checkliste für Core Web Vitals",
+          "paragraphs": [
+            "Die Kombination aus passenden Abmessungen, klaren Dateinamen, beschreibenden Alt-Texten und leichtem WebP bringt den größten Schub für Largest Contentful Paint (LCP). Brauchst du für ein externes Portal ein festes KB-Limit, optimiere eine Kopie mit [Bild komprimieren](/compress-image)."
+          ],
+          "bullets": [
+            "Halte Hero-Banner nach der WebP-Konvertierung möglichst unter 150–250 KB.",
+            "Nutze PNG zu WebP für transparente Logos und Icons (oder SVG für einfache Vektorlogos).",
+            "Teste nach dem Austausch schwerer JPG/PNG-Dateien eine mobile Produktseite in PageSpeed Insights."
+          ]
+        }
+      ],
+      "primaryTool": {
+        "title": "WordPress- & Shopify-Bilder im Stapel in WebP umwandeln",
+        "description": "Lade mehrere Produktfotos oder Blog-Screenshots gleichzeitig hoch, wähle eine Qualität und lade alle WebP-Dateien als ZIP.",
+        "ctaLabel": "Batch in WebP konvertieren"
+      },
+      "relatedToolLabels": [
+        "JPG in WebP",
+        "PNG in WebP",
+        "Bildgröße ändern",
+        "Bild komprimieren"
+      ]
+    },
+    "what-is-exif-and-why-remove-it": {
+      "metaTitle": "Was sind EXIF-Daten und warum solltest du sie vor dem Posten entfernen?",
+      "metaDescription": "Erfahre, welche EXIF-Metadaten in Smartphone-Fotos stecken, welche Plattformen GPS-Daten behalten, ob das Löschen Speicher spart und wie du EXIF sicher entfernst.",
+      "title": "Was sind EXIF-Daten und warum solltest du sie vor dem Posten entfernen?",
+      "excerpt": "Welche versteckten GPS-, Kamera- und Zeitdaten in deinen Fotos stecken — und wann du EXIF vor dem Teilen unbedingt bereinigen solltest.",
+      "categoryLabel": "EXIF & Datenschutz",
+      "keyTakeaways": [
+        "EXIF-Daten sind versteckte Metadaten von Smartphones und Kameras — häufig inklusive exakter GPS-Koordinaten, Aufnahmezeitpunkt und Gerätemodell.",
+        "Viele soziale Netzwerke löschen EXIF beim Upload, doch Foren, WordPress-Blogs, E-Mail-Anhänge, Kleinanzeigen und Messenger (bei Dateiversand) behalten sie oft bei.",
+        "Das Entfernen von EXIF spart 10–150 KB Header-Overhead und schützt Wohn- oder Arbeitsadresse ohne sichtbare Bildänderung."
+      ],
+      "table": {
+        "headers": ["EXIF-Feld", "Beispielwert", "Datenschutz-Risiko"],
+        "rows": [
+          ["GPS-Koordinaten", "10.7769° N, 106.7009° E", "Hoch — verrät exakte Wohn-, Schul- oder Büroadresse"],
+          ["Aufnahmedatum & -zeit", "2026-12-11 08:14:22", "Mittel — lässt Rückschlüsse auf Tagesabläufe oder Abwesenheit zu"],
+          ["Gerät & Objektiv", "iPhone 16 Pro, 24mm f/1.8", "Gering–Mittel — identifiziert Hardware und Software"],
+          ["Eingebettetes Vorschaubild", "Kleine Vorschau des Originals", "Mittel — kann unbeschnittene Bildbereiche vor der Bearbeitung zeigen"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Was genau sind EXIF-Daten?",
+          "paragraphs": [
+            "EXIF steht für Exchangeable Image File Format. Bei jedem Foto mit iPhone, Android-Smartphone oder Kamera schreibt das Gerät automatisch technische Metadaten neben den Bildpixeln in den Dateiheader.",
+            "Diese Daten helfen Foto-Apps beim Sortieren nach Datum und Karte — aber weil sie unsichtbar mitreisen, vergessen viele Nutzer beim öffentlichen Teilen, dass sie noch in der Datei stecken."
+          ]
+        },
+        {
+          "heading": "Warum du EXIF vor dem Posten entfernen solltest",
+          "paragraphs": [
+            "Verlasse dich nie darauf, dass jede Plattform Metadaten automatisch löscht. Während große Netzwerke wie Facebook oder Instagram EXIF beim Neukodieren meist entfernen, lassen viele alltägliche Kanäle die Originaldatei unverändert:",
+            "Bereinige Fotos vor dem Teilen über [EXIF-Daten entfernen](/remove-metadata) lokal im Browser, damit Standort- und Gerätedaten verschwinden, bevor die Datei dein Gerät verlässt."
+          ],
+          "bullets": [
+            "WordPress-Websites, private Blogs und selbst gehostete Foren",
+            "Kleinanzeigen und Secondhand-Marktplätze (Fotos aus der eigenen Wohnung)",
+            "E-Mail-Anhänge und Download-Links aus Cloud-Speichern",
+            "Messenger (Telegram, Zalo, WhatsApp) beim Versand als \"Dokument\" oder \"Originaldatei\""
+          ]
+        },
+        {
+          "heading": "Verringert das Entfernen von Metadaten die Dateigröße?",
+          "paragraphs": [
+            "Ja, in kleinem Umfang. EXIF-Blöcke, XMP/IPTC-Tags, ICC-Profile und eingebettete Kamera-Thumbnails belegen bei JPEGs meist 10 KB bis 150 KB. Für große Einsparungen bei mehr-Megabyte-Fotos helfen zusätzlich [Bild komprimieren](/compress-image) oder das Anpassen der Abmessungen mit [Bildgröße ändern](/resize-image)."
+          ]
+        },
+        {
+          "heading": "Wann solltest du EXIF stattdessen behalten?",
+          "paragraphs": [
+            "Behalte EXIF in deinen privaten Backups und Originalarchiven, damit du Fotos nach Datum, Reiseort oder Belichtungswerten durchsuchen kannst. Sieh das Entfernen als Schritt vor der Veröffentlichung: Original privat behalten, bereinigte Kopie teilen.",
+            "Unsicher, ob ein vorhandenes Foto GPS-Koordinaten enthält? Lies unseren Begleit-Guide: [So prüfst du, ob ein Foto GPS-Daten enthält](/blog/how-to-check-if-photo-has-gps)."
+          ]
+        }
+      ],
+      "primaryTool": {
+        "title": "EXIF- & GPS-Daten in Sekunden entfernen",
+        "description": "Lösche versteckte Standort-, Kamera- und Zeitdaten lokal im Browser — deine Fotos werden nie auf einen Server hochgeladen.",
+        "ctaLabel": "EXIF-Entferner öffnen"
+      },
+      "relatedToolLabels": [
+        "EXIF entfernen",
+        "Bild komprimieren",
+        "Bildgröße ändern",
+        "In WebP konvertieren"
+      ]
+    },
+    "how-to-check-if-photo-has-gps": {
+      "metaTitle": "So prüfst du, ob ein Foto GPS-Standortdaten enthält (iPhone, Android, Windows, Mac)",
+      "metaDescription": "Schritt-für-Schritt-Anleitung, um versteckte GPS-Koordinaten in Fotos auf iPhone, Android, Windows und Mac zu erkennen — und sicher zu entfernen.",
+      "title": "So prüfst du, ob ein Foto GPS-Standortdaten enthält",
+      "excerpt": "Prüfe in wenigen Sekunden auf iPhone, Android, Windows oder Mac, ob ein Foto versteckte GPS-Koordinaten speichert — und bereinige es vor dem Teilen.",
+      "categoryLabel": "EXIF & Datenschutz",
+      "keyTakeaways": [
+        "Mit dem integrierten Info-Fenster auf iPhone, Android, Windows oder Mac prüfst du GPS-Daten in unter 10 Sekunden ohne Zusatz-App.",
+        "Eine kleine Karte, Breiten-/Längengrade oder ein Ortsname in den Bilddetails bestätigen, dass GPS-Koordinaten in der Datei gespeichert sind.",
+        "Wenn GPS vorhanden ist und du das Foto teilen oder hochladen willst, bereinige es zuerst mit einem Browser-EXIF-Entferner."
+      ],
+      "sections": [
+        {
+          "heading": "GPS auf dem iPhone (iOS) prüfen",
+          "paragraphs": [
+            "Öffne die Apple Fotos-App und tippe das gewünschte Foto an. Wische nach oben — oder tippe unten auf das Info-Symbol (i).",
+            "Enthält das Foto GPS-Daten, erscheinen direkt unter den Kameradaten eine kleine Kartenansicht und ein Ortsname. Beim Teilen kannst du über Teilen → Optionen → Standort deaktivieren, oder die Datei vor Website-Uploads komplett mit [EXIF-Daten entfernen](/remove-metadata) bereinigen."
+          ]
+        },
+        {
+          "heading": "GPS auf Android prüfen",
+          "paragraphs": [
+            "Öffne das Foto in Google Fotos oder deiner Standard-Galerie-App und wische nach oben bzw. tippe auf das Drei-Punkte-Menü (⋮) → Details / Info.",
+            "Suche nach einem Standort-Abschnitt mit Karten-Pin oder Breiten-/Längengraden. Erscheint dort kein Standortblock, enthält die Datei keine regulären EXIF-GPS-Tags."
+          ]
+        },
+        {
+          "heading": "GPS unter Windows 11 / Windows 10 prüfen",
+          "paragraphs": [
+            "Öffne den Datei-Explorer, klicke mit der rechten Maustaste auf das Bild und wähle Eigenschaften. Wechsle zum Tab Details und scrolle bis zum Abschnitt GPS.",
+            "Zeigen Breitengrad, Längengrad und Höhe Zahlenwerte an, sind exakte Koordinaten eingebettet. Unten im Fenster kannst du auf \"Eigenschaften und persönliche Informationen entfernen\" klicken oder das Foto im Browser in [EXIF-Daten entfernen](/remove-metadata) ziehen."
+          ]
+        },
+        {
+          "heading": "GPS auf dem Mac (macOS) prüfen",
+          "paragraphs": [
+            "Öffne das Foto per Doppelklick in Vorschau. Drücke Command + I (oder Werkzeuge → Informationen einblenden) und wähle das Info-Symbol (i).",
+            "Erscheint neben Allgemein und Exif ein GPS-Untertab, enthält das Bild Standortdaten — dort siehst du den Pin auf der Karte und kannst auf \"Standortinformationen entfernen\" klicken. Um Kamera-, Zeit- und GPS-Daten gleichzeitig zu entfernen, bereinige eine Kopie mit [EXIF-Daten entfernen](/remove-metadata) und optimiere danach die Dateigröße mit [Bild komprimieren](/compress-image) oder [In WebP konvertieren](/convert-to-webp)."
+          ]
+        },
+        {
+          "heading": "So verhinderst du GPS-Daten bei zukünftigen Fotos",
+          "paragraphs": [
+            "Wenn du Fotokarten selten nutzt und standardmäßig mehr Privatsphäre willst, deaktiviere den Standortzugriff für die Kamera:"
+          ],
+          "bullets": [
+            "iPhone: Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Kamera → Nie.",
+            "Android: Kamera-App öffnen → Einstellungen → \"Standort speichern\" bzw. \"Standort-Tags\" deaktivieren.",
+            "Prüfe auch bei deaktiviertem Kamera-GPS weiterhin ältere oder heruntergeladene Fotos vor öffentlichen Uploads."
+          ]
+        }
+      ],
+      "primaryTool": {
+        "title": "GPS-Koordinaten im Foto gefunden?",
+        "description": "Entferne GPS-Standort, Kameradetails und sämtliche versteckten EXIF-Tags lokal im Browser vor dem Teilen.",
+        "ctaLabel": "GPS & EXIF jetzt entfernen"
+      },
+      "relatedToolLabels": [
+        "EXIF entfernen",
+        "Bild komprimieren",
+        "In JPG konvertieren",
+        "In WebP konvertieren"
+      ]
+    }
+  }
+}

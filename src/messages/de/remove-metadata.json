@@ -1,0 +1,126 @@
+{
+  "metaTitle": "EXIF-Daten & GPS kostenlos online entfernen (iPhone, Windows, Mac)",
+  "metaDescription": "EXIF-Daten, GPS-Standort und versteckte Kamerainformationen direkt im Browser aus Fotos entfernen. Funktioniert auf iPhone, Windows und Mac ohne Server-Upload.",
+  "title": "EXIF-Daten entfernen",
+  "description": "GPS-Standort, Gerätedaten und EXIF-Tags direkt im Browser aus Fotos entfernen.",
+  "breadcrumbs": {
+    "home": "Startseite",
+    "current": "Metadaten entfernen"
+  },
+  "steps": [
+    {
+      "title": "Foto auswählen",
+      "description": "Wähle ein JPG-, PNG- oder WebP-Foto von iPhone, Android, Windows oder Mac, das versteckte EXIF- oder GPS-Daten enthalten könnte."
+    },
+    {
+      "title": "EXIF-Daten lokal im Browser entfernen",
+      "description": "Dein Browser kodiert die Bildpixel in eine neue Datei und lässt eingebettete EXIF-, GPS- und Kameradaten zurück."
+    },
+    {
+      "title": "Bereinigte Kopie herunterladen",
+      "description": "Speichere das bereinigte Foto und teile es sicher in Shops, sozialen Netzwerken, Blogs oder mit Kunden."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Wie entferne ich EXIF-Daten aus Fotos auf iPhone, Windows oder Mac?",
+      "a": "Du kannst Fotos auf jedem Gerät direkt in Safari, Chrome oder Edge mit diesem Browser-Tool bereinigen. Integrierte Alternativen: Auf dem iPhone Fotos → Teilen → Optionen → Standort deaktivieren; unter Windows Rechtsklick → Eigenschaften → Details → Eigenschaften und persönliche Informationen entfernen; auf dem Mac in Vorschau → Werkzeuge → Informationen einblenden → GPS-Tab → Standortinformationen entfernen."
+    },
+    {
+      "q": "Verringert das Entfernen von Metadaten die Dateigröße?",
+      "a": "Meist leicht, etwa um 10 KB bis 150 KB. EXIF-Header, XMP/IPTC-Tags, Farbprofile und eingebettete Kamera-Vorschaubilder belegen zusätzlichen Speicherplatz. Da dieses Browser-Tool die Pixel neu kodiert, kann die finale Dateigröße je nach Format leicht variieren. Für eine deutliche Verkleinerung (50–80 %) kombiniere das Tool mit Bild komprimieren."
+    },
+    {
+      "q": "Was sind EXIF-Daten und was können sie verraten?",
+      "a": "EXIF (Exchangeable Image File Format) sind versteckte Metadaten, die Smartphones und Kameras automatisch speichern. Dazu gehören oft exakte GPS-Koordinaten, Datum und Uhrzeit, Gerätemodell, Objektivdaten und Bearbeitungssoftware."
+    },
+    {
+      "q": "Warum sollte ich EXIF-Metadaten vor dem Hochladen entfernen?",
+      "a": "Während manche soziale Netzwerke Metadaten automatisch entfernen, behalten viele Foren, WordPress-Blogs, Messenger (bei Dateiversand), E-Mail-Anhänge und Kleinanzeigen die originalen EXIF-Daten bei — inklusive möglicher Wohn- oder Arbeitsortkoordinaten."
+    },
+    {
+      "q": "Wann sollte ich EXIF-Daten lieber behalten?",
+      "a": "Behalte EXIF in deinen Original-Archiven, wenn du Fotobibliotheken nach Datum, Ort oder Kameraeinstellungen organisierst oder Urheberrechtsangaben dokumentierst. Entferne Metadaten gezielt aus der Kopie, die du öffentlich teilst."
+    },
+    {
+      "q": "Werden meine Fotos auf einen Server hochgeladen?",
+      "a": "Nein. Die Metadaten-Entfernung läuft zu 100 % lokal in deinem Browser, sodass private Fotos und GPS-Daten dein Gerät niemals verlassen."
+    }
+  ],
+  "relatedTools": [
+    { "name": "Bild komprimieren", "path": "/compress-image" },
+    { "name": "Bildgröße ändern", "path": "/resize-image" },
+    { "name": "In WebP konvertieren", "path": "/convert-to-webp" },
+    { "name": "In JPG konvertieren", "path": "/convert-to-jpg" }
+  ],
+  "quickGuide": {
+    "title": "Warum EXIF-Metadaten vor dem Teilen entfernen?",
+    "description": "Ein harmlos wirkendes Smartphone-Foto kann exakte GPS-Koordinaten, Gerätedaten und den Aufnahmezeitpunkt enthalten. Durch das Bereinigen stellst du sicher, dass du wirklich nur das sichtbare Bild weitergibst."
+  },
+  "highlights": [
+    {
+      "title": "GPS-Standort entfernen",
+      "description": "Lösche Breiten-, Längen- und Höhenangaben, damit Fotos keinen Rückschluss auf Wohn- oder Arbeitsort erlauben."
+    },
+    {
+      "title": "Gerätedaten verbergen",
+      "description": "Entferne Smartphone-Modell, Kameradaten, Objektivinfos und Spuren von Bearbeitungssoftware."
+    },
+    {
+      "title": "Für jedes System",
+      "description": "Bereinige Fotos direkt in Safari, Chrome oder Edge auf iPhone, Android, Windows und Mac."
+    },
+    {
+      "title": "100 % lokal im Browser",
+      "description": "Deine Dateien bleiben auf deinem Gerät — ohne Upload auf fremde Server."
+    }
+  ],
+  "deviceGuide": {
+    "title": "So entfernst du EXIF-Daten auf iPhone, Windows und Mac",
+    "description": "Du brauchst keine Zusatz-App, um EXIF-Daten zu löschen. Nutze einfach das Browser-Tool oben auf jedem Gerät oder die integrierte Funktion deines Systems:",
+    "platforms": [
+      {
+        "name": "iPhone (iOS)",
+        "steps": "Öffne das Foto in der Fotos-App → tippe auf Teilen → oben auf Optionen → deaktiviere Standort (und Alle Fotodaten), bevor du über AirDrop, Mail oder Nachrichten sendest. Um vor Website-Uploads auch Kamera- und Zeitdaten zu entfernen, öffne diese Seite in Safari und exportiere eine saubere Kopie."
+      },
+      {
+        "name": "Windows 11 / Windows 10",
+        "steps": "Klicke im Explorer mit der rechten Maustaste auf das JPG-Foto → Eigenschaften → Tab Details → unten auf \"Eigenschaften und persönliche Informationen entfernen\" → wähle \"Kopie mit allen möglichen entfernten Eigenschaften erstellen\" und bestätige mit OK."
+      },
+      {
+        "name": "Mac (macOS)",
+        "steps": "Öffne das Foto in Vorschau → Werkzeuge → Informationen einblenden (Cmd + I) → klicke auf das Info-Symbol (i) → Tab GPS → klicke auf \"Standortinformationen entfernen\". Hinweis: Vorschau löscht vor allem GPS-Daten; nutze dieses Browser-Tool, um sämtliche EXIF- und Kamerafelder auf einmal zu entfernen."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Verringert das Entfernen von Metadaten die Dateigröße?",
+      "paragraphs": [
+        "Ja — beim Entfernen von EXIF-Daten fallen versteckte Kamera-Header, XMP/IPTC-Tags und eingebettete Vorschaubilder weg, was meist 10 KB bis 150 KB pro Foto einspart. Bei kleinen Grafiken oder strengen Upload-Limits kann das sofort helfen.",
+        "Bei mehr-Megabyte-Smartphone-Fotos machen Metadaten jedoch nur einen kleinen Anteil aus. Da die browserbasierte Bereinigung das Bild zudem neu kodiert, kann sich die Dateigröße je nach Format leicht verändern. Für spürbar kleinere Dateien nutze direkt danach [Bild komprimieren](/compress-image) oder wandle das Bild in leichtes [WebP](/convert-to-webp) um."
+      ]
+    },
+    {
+      "title": "Welche versteckten Informationen stecken in EXIF?",
+      "paragraphs": [
+        "Smartphones und Digitalkameras schreiben EXIF-Tags automatisch in die Datei: Aufnahmedatum und -zeit, GPS-Koordinaten, Hersteller und Modell, Brennweite, ISO, Belichtungszeit, Ausrichtung und teils sogar eingebettete Miniaturvorschauen des unbeschnittenen Originals.",
+        "Werden Originalfotos direkt in WordPress, auf Marktplätzen, in Kleinanzeigen, Foren oder per E-Mail-Anhang hochgeladen, lassen sich diese versteckten Felder oft von jedem auslesen."
+      ]
+    },
+    {
+      "title": "Wann Metadaten behalten und wann löschen?",
+      "paragraphs": [
+        "Behalte EXIF-Metadaten in deinen persönlichen Backups und internen Fotoarchiven, wo Datum, Ort und Belichtungswerte beim Sortieren und Wiederfinden helfen.",
+        "Entferne Metadaten aus der Kopie, die dein vertrautes Umfeld verlässt — etwa für Produktinserate, öffentliche Blogbeiträge, Kundenübergaben, Pressebilder oder Foren-Screenshots."
+      ]
+    },
+    {
+      "title": "Einen sichereren Publishing-Workflow aufbauen",
+      "paragraphs": [
+        "Die EXIF-Bereinigung eignet sich ideal als erster Schritt vor der Veröffentlichung. Entferne zuerst versteckte Daten, passe dann die Abmessungen mit [Bildgröße ändern](/resize-image) an, reduziere die Dateigröße mit [Bild komprimieren](/compress-image) oder wechsle das Format mit [In WebP konvertieren](/convert-to-webp) und [In JPG konvertieren](/convert-to-jpg).",
+        "Beachte, dass EXIF-Entfernung nur versteckte Datei-Tags löscht — prüfe vor dem Veröffentlichen weiterhin sichtbare Details im Bild wie Straßenschilder, Ausweise oder Spiegelungen."
+      ]
+    }
+  ]
+}

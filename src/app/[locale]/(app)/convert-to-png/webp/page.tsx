@@ -18,10 +18,12 @@ export async function generateMetadata({
     title: {
       en: "WebP to PNG (Free Online Tool)",
       vi: "WebP sang PNG - Công cụ online miễn phí",
+      de: "WebP in PNG umwandeln (Kostenloses Online-Tool)",
     },
     description: {
-      en: "Convert WebP images to PNG with transparency support.",
-      vi: "Chuyển ảnh WebP sang PNG với hỗ trợ nền trong suốt.",
+      en: "Convert WebP images to PNG with transparency support directly in your browser.",
+      vi: "Chuyển ảnh WebP sang PNG với hỗ trợ nền trong suốt ngay trên trình duyệt.",
+      de: "WebP-Bilder direkt im Browser verlustfrei mit Transparenz in PNG umwandeln.",
     },
   });
 }

@@ -21,6 +21,12 @@ const quickTools = [
   { path: "/upscale-image", icon: Sparkles, label: { en: "Upscale", vi: "Tăng độ nét", de: "Hochskalieren" } },
 ] as const;
 
+const featuredConvertLinks = [
+  { path: "/convert-to-webp/png", label: { en: "PNG to WebP", vi: "PNG sang WebP", de: "PNG in WebP" } },
+  { path: "/convert-to-webp/jpg", label: { en: "JPG to WebP", vi: "JPG sang WebP", de: "JPG in WebP" } },
+  { path: "/convert-to-jpg/webp", label: { en: "WebP to JPG", vi: "WebP sang JPG", de: "WebP in JPG" } },
+] as const;
+
 const faqKeys = ["free", "websiteSpeed", "socialMedia", "specificFileSize"] as const;
 const features = [{ key: "lightningFast", icon: Zap }, { key: "privacyFirst", icon: ShieldCheck }, { key: "highQuality", icon: Layers }] as const;
 const seoSections = [
@@ -46,9 +52,9 @@ export async function generateMetadata({
       de: `${SITE_NAME}: Kostenloses Bildtool für Komprimierung, Größenänderung, Konvertierung und Zuschnitt`,
     },
     description: {
-      en: "Free online image tools to compress images, resize photos, convert JPG PNG WebP files, crop pictures, remove backgrounds, and upscale images with practical privacy-first workflows.",
-      vi: "Bộ công cụ ảnh online miễn phí để nén ảnh, resize ảnh, chuyển đổi JPG PNG WebP, crop ảnh, xóa nền và upscale ảnh với workflow thực tế và ưu tiên quyền riêng tư.",
-      de: "Kostenlose Online-Bildtools zum Komprimieren, Skalieren, Konvertieren, Zuschneiden, Hintergrundentfernen und Hochskalieren mit praktischen, datenschutzfreundlichen Workflows.",
+      en: "Free online image tools to compress images, convert JPG, PNG, WebP, and SVG files, remove EXIF metadata, resize photos, crop pictures, remove backgrounds, and upscale images.",
+      vi: "Bộ công cụ ảnh online miễn phí để nén ảnh, chuyển đổi JPG, PNG, WebP và SVG, xóa dữ liệu EXIF, đổi kích thước, cắt ảnh, xóa nền và tăng độ nét ảnh.",
+      de: "Kostenlose Online-Bildtools zum Komprimieren, Konvertieren von JPG, PNG, WebP und SVG, Entfernen von EXIF-Daten, Skalieren, Zuschneiden, Hintergrundentfernen und Hochskalieren.",
     },
     openGraphDescription: {
       en: "Use one toolkit for image compression, format conversion, resizing, cropping, background removal, and AI upscale workflows.",
@@ -139,7 +145,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {(["convert", "social"] as const).map((category) => <article key={category} id={category === "convert" ? "convert-tools" : undefined} tabIndex={category === "convert" ? -1 : undefined} className="scroll-mt-24 rounded-ui-lg border border-border bg-surface p-4 space-y-3">
           <h2 className="text-lg font-semibold">{tHome(category === "convert" ? "popular.convertFormatsTitle" : "popular.socialPresetsTitle")}</h2>
           <p className="text-sm text-body">{tHome(category === "convert" ? "popular.convertFormatsDescription" : "popular.socialPresetsDescription")}</p>
-          <div className="flex flex-wrap gap-2">{entries.filter((entry) => entry.category === category).map((entry) => <Link key={entry.path} href={entry.path} className={buttonVariants({ variant: "secondary", size: "compact" })}>{entry.title}</Link>)}</div>
+          <div className="flex flex-wrap gap-2">
+            {entries.filter((entry) => entry.category === category).map((entry) => <Link key={entry.path} href={entry.path} className={buttonVariants({ variant: "secondary", size: "compact" })}>{entry.title}</Link>)}
+            {category === "convert" && featuredConvertLinks.map((item) => <Link key={item.path} href={item.path} className={buttonVariants({ variant: "secondary", size: "compact" })}>{pickText(locale, item.label)}</Link>)}
+          </div>
         </article>)}
       </section>
       <section className="space-y-4 border-t border-border pt-8">

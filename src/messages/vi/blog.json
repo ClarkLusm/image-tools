@@ -1,0 +1,286 @@
+{
+  "hub": {
+    "metaTitle": "Hướng dẫn tối ưu ảnh & quyền riêng tư — Blog Optimges",
+    "metaDescription": "Hướng dẫn thực tế về WebP vs JPG vs PNG, cách đưa ảnh WebP lên WordPress và Shopify, xóa dữ liệu EXIF và kiểm tra ảnh có lưu GPS không.",
+    "badge": "Blog Optimges",
+    "title": "Hướng dẫn thực tế giúp ảnh web nhẹ hơn và an toàn hơn",
+    "description": "Bài viết ngắn gọn, dễ áp dụng về cách chọn định dạng ảnh, tăng tốc WordPress và Shopify, và bảo vệ quyền riêng tư bằng cách kiểm tra, xóa dữ liệu EXIF & GPS.",
+    "allGuidesLabel": "Bài viết hướng dẫn",
+    "webpClusterTitle": "Tối ưu WebP & Định dạng ảnh",
+    "exifClusterTitle": "EXIF & Quyền riêng tư ảnh",
+    "readArticleLabel": "Đọc hướng dẫn",
+    "readingTimeTemplate": "{minutes} phút đọc",
+    "quickToolsTitle": "Mở nhanh công cụ tương ứng",
+    "quickToolsDescription": "Mỗi bài viết đều gắn trực tiếp với công cụ miễn phí chạy ngay trên trình duyệt để bạn áp dụng lập tức."
+  },
+  "articleUi": {
+    "backToBlog": "Quay lại danh sách bài viết",
+    "updatedLabel": "Cập nhật",
+    "keyTakeawaysTitle": "Tóm tắt nhanh",
+    "relatedToolsTitle": "Công cụ khuyên dùng cho bài này",
+    "relatedGuidesTitle": "Bài viết liên quan",
+    "homeBreadcrumb": "Trang chủ",
+    "blogBreadcrumb": "Blog"
+  },
+  "posts": {
+    "webp-vs-jpg-vs-png": {
+      "metaTitle": "WebP vs JPG vs PNG: Nên dùng định dạng nào khi nào?",
+      "metaDescription": "So sánh WebP, JPG và PNG về dung lượng, nền trong suốt, chất lượng và độ tương thích. Biết rõ khi nào nên chuyển PNG/JPG sang WebP và khi nào giữ JPG.",
+      "title": "WebP vs JPG vs PNG: Nên dùng định dạng nào khi nào?",
+      "excerpt": "Hướng dẫn chọn định dạng thực tế so sánh WebP, JPG và PNG theo dung lượng file, hỗ trợ nền trong suốt, độ nét và tính tương thích.",
+      "categoryLabel": "Hướng dẫn WebP",
+      "keyTakeaways": [
+        "Dùng WebP cho hầu hết ảnh đăng website (blog, ảnh bìa, ảnh sản phẩm) để giảm 25–80% dung lượng mà vẫn sắc nét.",
+        "Dùng PNG làm file gốc không mất dữ liệu khi đang thiết kế đồ họa, chụp màn hình UI hoặc logo nền trong suốt — sau đó chuyển PNG sang WebP để đăng web.",
+        "Dùng JPG khi gửi ảnh qua phần mềm cũ, email, cổng nộp hồ sơ hoặc in ấn chưa nhận định dạng WebP."
+      ],
+      "table": {
+        "headers": ["Định dạng", "Phù hợp nhất cho", "Nền trong suốt", "Dung lượng thường gặp", "Tương thích"],
+        "rows": [
+          ["WebP", "Website, blog, thương mại điện tử, Core Web Vitals", "Có (đầy đủ alpha)", "Nhẹ nhất (giảm 25–80%)", "Mọi trình duyệt mới, WordPress, Shopify"],
+          ["JPG", "Đính kèm email, ứng dụng cũ, gửi in ấn", "Không (lấp nền trắng)", "Trung bình (nén có mất dữ liệu)", "Phổ quát mọi nơi"],
+          ["PNG", "File thiết kế gốc, chữ UI sắc nét, chỉnh sửa nhiều lần", "Có (đầy đủ alpha)", "Nặng nhất (lossless)", "Phổ quát mọi nơi"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Vì sao chọn đúng định dạng quan trọng hơn chỉ kéo thanh nén",
+          "paragraphs": [
+            "Nhiều chủ website nén đi nén lại một file PNG nặng hoặc JPG độ phân giải cao nhưng trang di động vẫn tải chậm. Vấn đề thường không nằm ở mức nén — mà ở việc dùng định dạng cũ cho nhu cầu mà WebP xử lý hiệu quả hơn hẳn.",
+            "Chuyển ảnh chụp bằng [JPG sang WebP](/convert-to-webp/jpg) thường giảm 25–35% dung lượng ở độ nét tương đương. Chuyển ảnh chụp màn hình hoặc ảnh tách nền bằng [PNG sang WebP](/convert-to-webp/png) thường giảm 40–80% dung lượng."
+          ]
+        },
+        {
+          "heading": "Khi nào nên dùng WebP",
+          "paragraphs": [
+            "Hãy chọn WebP bất cứ khi nào điểm đến cuối cùng là trình duyệt web. Chrome, Safari, Firefox, Edge, iOS và Android đều hỗ trợ WebP mặc định, còn WordPress và Shopify cho phép tải ảnh WebP trực tiếp.",
+            "Nếu cần chuyển cả thư mục ảnh blog hoặc sản phẩm cùng lúc, bạn dùng [Chuyển sang WebP](/convert-to-webp) ở mức chất lượng 85–92% để giữ nguyên độ nét hiển thị và tải tất cả về trong một file ZIP."
+          ],
+          "bullets": [
+            "Ảnh bìa bài blog, ảnh chụp màn hình và hình minh họa hướng dẫn",
+            "Thư viện ảnh sản phẩm và ảnh tách nền trong suốt cho gian hàng online",
+            "Banner hero trên landing page cần tối ưu chỉ số Largest Contentful Paint (LCP)"
+          ]
+        },
+        {
+          "heading": "Khi nào JPG vẫn là lựa chọn hợp lý hơn",
+          "paragraphs": [
+            "JPG vẫn là phương án dự phòng an toàn nhất ngoài trình duyệt. Một số cổng nộp hồ sơ, phiên bản PowerPoint cũ, bản tin email và nhà in vẫn yêu cầu file JPEG tiêu chuẩn.",
+            "Nếu bạn tải ảnh WebP từ web về nhưng phần mềm không mở được, hãy đổi ngược lại chỉ trong vài giây bằng [WebP sang JPG](/convert-to-jpg/webp) ở mức chất lượng 90–95%."
+          ]
+        },
+        {
+          "heading": "Khi nào nên giữ lại PNG",
+          "paragraphs": [
+            "Hãy giữ PNG cho file thiết kế đang chỉnh sửa lặp lại nhiều lần hoặc ảnh lưu trữ cần độ chính xác từng pixel. Vì PNG không tạo nhiễu nén khi lưu lại nhiều lần, nó đóng vai trò file gốc lý tưởng còn WebP là bản xuất cuối để đăng web.",
+            "Sau khi thu gọn đúng kích thước bằng [Đổi kích thước ảnh](/resize-image) và đổi sang WebP, bạn có thể dùng thêm [Nén ảnh](/compress-image) nếu cần đáp ứng giới hạn dung lượng khắt khe."
+          ]
+        }
+      ],
+      "primaryTool": {
+        "title": "Sẵn sàng chuyển ảnh sang WebP?",
+        "description": "Chuyển hàng loạt ảnh PNG và JPG sang WebP ngay trên trình duyệt với thanh chỉnh chất lượng và tải ZIP.",
+        "ctaLabel": "Mở công cụ chuyển WebP"
+      },
+      "relatedToolLabels": [
+        "PNG sang WebP",
+        "JPG sang WebP",
+        "WebP sang JPG",
+        "Nén ảnh"
+      ]
+    },
+    "how-to-upload-webp-wordpress-shopify": {
+      "metaTitle": "Cách đưa ảnh WebP lên WordPress và Shopify chuẩn tốc độ",
+      "metaDescription": "Hướng dẫn từng bước chuẩn bị, chuyển đổi hàng loạt và tải ảnh WebP lên WordPress và Shopify không bị vỡ ảnh thu nhỏ hay lỗi upload.",
+      "title": "Cách đưa ảnh WebP lên WordPress và Shopify",
+      "excerpt": "Quy trình thực tế giúp resize, chuyển hàng loạt sang WebP và đăng tải gọn gàng lên WordPress và Shopify để cải thiện tốc độ tải trang.",
+      "categoryLabel": "Hướng dẫn WebP",
+      "keyTakeaways": [
+        "WordPress (từ bản 5.8+) và Shopify đều hỗ trợ tải ảnh WebP mặc định — bạn không còn bắt buộc cài plugin nặng chỉ để upload file .webp.",
+        "Hãy thu gọn kích thước ảnh chụp trước khi đổi sang WebP để tránh tải ảnh rộng 4000px lên khung hiển thị chỉ 1200px.",
+        "Đặt chất lượng WebP 85–90% cho ảnh sản phẩm và 92–95% cho ảnh chụp màn hình nhiều chữ để ảnh thumbnail trên WordPress/Shopify luôn sắc nét."
+      ],
+      "sections": [
+        {
+          "heading": "Bước 1: Chuẩn bị kích thước và chuyển hàng loạt sang WebP",
+          "paragraphs": [
+            "Trước khi đăng lên CMS, hãy xử lý kích thước pixel trước. Một bức ảnh chụp 4000×3000 dù đã đổi sang WebP vẫn thừa dung lượng nếu blog hay lưới sản phẩm chỉ hiển thị rộng 1200px. Thu gọn kích thước trước bằng [Đổi kích thước ảnh](/resize-image).",
+            "Tiếp theo, chuyển hàng loạt ảnh chụp bằng [JPG sang WebP](/convert-to-webp/jpg) (85–90%) hoặc đồ họa nền trong suốt bằng [PNG sang WebP](/convert-to-webp/png) (90–95%). Dùng [Chuyển sang WebP](/convert-to-webp) giúp xử lý cả bộ ảnh sản phẩm cùng lúc và tải về một file ZIP duy nhất."
+          ]
+        },
+        {
+          "heading": "Bước 2: Tải ảnh WebP lên WordPress",
+          "paragraphs": [
+            "Từ WordPress 5.8 trở đi, bạn có thể tải trực tiếp file .webp vào Thư viện (Media → Add New) giống hệt JPG hay PNG.",
+            "Nếu WordPress báo lỗi \"This image cannot be processed by the web server\" hoặc chặn upload, hãy kiểm tra 3 nguyên nhân phổ biến sau:"
+          ],
+          "bullets": [
+            "Thư viện PHP GD hoặc Imagick trên hosting chưa bật hỗ trợ WebP — kiểm tra tại Tools → Site Health → Info → Media Handling.",
+            "Plugin bảo mật đang giới hạn loại MIME được phép upload và cần mở thêm image/webp.",
+            "Phiên bản WordPress core cũ hơn 5.8 và cần được cập nhật."
+          ]
+        },
+        {
+          "heading": "Bước 3: Tải ảnh WebP lên Shopify",
+          "paragraphs": [
+            "Shopify cho phép upload trực tiếp ảnh WebP cho ảnh sản phẩm, banner bộ sưu tập, khối giao diện theme và bài blog. Dù CDN của Shopify có thể tự chuyển định dạng khi phân phát, việc tải lên ảnh WebP đã tối ưu sẵn giúp thao tác trong admin nhanh hơn và thư viện gọn nhẹ hơn.",
+            "Để ảnh sản phẩm phóng to vẫn sắc nét trên Shopify, hãy xuất ảnh vuông cỡ 1600×1600 đến 2048×2048 pixel ở mức chất lượng WebP 85–90%. Tránh nén quá tay trước khi upload vì Shopify sẽ tự tạo lại nhiều cỡ thumbnail cho từng màn hình."
+          ]
+        },
+        {
+          "heading": "Checklist nhanh trước khi đăng để tối ưu Core Web Vitals",
+          "paragraphs": [
+            "Kết hợp đúng kích thước, tên file gọn gàng, thẻ alt rõ ràng và định dạng WebP nhẹ sẽ cải thiện trực tiếp chỉ số Largest Contentful Paint (LCP). Nếu sàn khác yêu cầu giới hạn KB khắt khe hơn, bạn có thể tạo bản nén dự phòng bằng [Nén ảnh](/compress-image)."
+          ],
+          "bullets": [
+            "Giữ banner hero dưới 150–250 KB sau khi chuyển sang WebP.",
+            "Dùng PNG sang WebP cho logo/icon có nền trong suốt (hoặc dùng SVG cho logo vector đơn giản).",
+            "Kiểm tra lại một trang sản phẩm trên di động bằng PageSpeed Insights sau khi thay ảnh JPG/PNG cũ."
+          ]
+        }
+      ],
+      "primaryTool": {
+        "title": "Chuyển hàng loạt ảnh cho WordPress & Shopify sang WebP",
+        "description": "Thả nhiều ảnh sản phẩm hoặc ảnh blog cùng lúc, chọn mức chất lượng một lần và tải trọn bộ WebP dạng ZIP.",
+        "ctaLabel": "Chuyển WebP hàng loạt"
+      },
+      "relatedToolLabels": [
+        "JPG sang WebP",
+        "PNG sang WebP",
+        "Đổi kích thước ảnh",
+        "Nén ảnh"
+      ]
+    },
+    "what-is-exif-and-why-remove-it": {
+      "metaTitle": "EXIF là gì và vì sao nên xóa trước khi đăng ảnh lên mạng?",
+      "metaDescription": "Tìm hiểu dữ liệu EXIF ẩn trong ảnh điện thoại gồm những gì, nền tảng nào vẫn giữ nguyên GPS, xóa EXIF có giảm dung lượng không và cách xóa an toàn.",
+      "title": "EXIF là gì và vì sao nên xóa trước khi đăng ảnh lên mạng?",
+      "excerpt": "Hiểu rõ những dữ liệu GPS, thiết bị và thời gian chụp ẩn trong file ảnh — và khi nào bạn nên xóa sạch EXIF trước khi chia sẻ công khai.",
+      "categoryLabel": "EXIF & Riêng tư",
+      "keyTakeaways": [
+        "EXIF là siêu dữ liệu ẩn do điện thoại và máy ảnh tự động ghi vào file ảnh, thường gồm tọa độ GPS chính xác, thời gian chụp và tên thiết bị.",
+        "Nhiều mạng xã hội tự xóa EXIF khi đăng, nhưng diễn đàn, blog WordPress, tệp đính kèm email, trang rao vặt và chat (gửi dạng file gốc) thường giữ nguyên.",
+        "Xóa EXIF giúp cắt 10–150 KB dữ liệu thừa và bảo vệ địa chỉ nhà hoặc nơi làm việc mà không làm ảnh hưởng hình ảnh hiển thị."
+      ],
+      "table": {
+        "headers": ["Trường EXIF", "Ví dụ thực tế", "Mức độ rủi ro riêng tư"],
+        "rows": [
+          ["Tọa độ GPS", "10.7769° N, 106.7009° E", "Cao — lộ chính xác vị trí nhà riêng, trường học hoặc văn phòng"],
+          ["Ngày & giờ chụp", "2026-12-11 08:14:22", "Trung bình — dễ suy ra lịch sinh hoạt hoặc thời điểm vắng nhà"],
+          ["Thiết bị & ống kính", "iPhone 16 Pro, 24mm f/1.8", "Thấp–Trung bình — tiết lộ dòng máy và công cụ sử dụng"],
+          ["Ảnh thumbnail nhúng", "Ảnh xem trước thu nhỏ của bản gốc", "Trung bình — đôi khi lộ phần khung hình gốc trước khi cắt"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Dữ liệu EXIF chính xác là gì?",
+          "paragraphs": [
+            "EXIF là viết tắt của Exchangeable Image File Format. Mỗi khi bạn bấm chụp trên iPhone, điện thoại Android hay máy ảnh DSLR, thiết bị sẽ ghi kèm một khối thông tin kỹ thuật ẩn ngay trong phần đầu file ảnh bên cạnh dữ liệu hình ảnh.",
+            "Khối dữ liệu này rất tiện để thư viện ảnh sắp xếp theo ngày và bản đồ — nhưng vì nó đi theo âm thầm bên trong file, nhiều người quên mất nó vẫn tồn tại khi gửi ảnh ra ngoài."
+          ]
+        },
+        {
+          "heading": "Vì sao nên xóa EXIF trước khi đăng ảnh công khai",
+          "paragraphs": [
+            "Đừng mặc định rằng mọi website đều tự xóa metadata giúp bạn. Trong khi các mạng xã hội lớn như Facebook hay Instagram thường nén lại và xóa EXIF, rất nhiều kênh quen thuộc lại giữ nguyên file gốc:",
+            "Trước khi đăng ảnh lên kênh công khai, hãy chạy qua [Xóa dữ liệu EXIF ảnh](/remove-metadata) ngay trên trình duyệt để gỡ sạch vị trí và thông tin thiết bị trước khi file rời khỏi máy."
+          ],
+          "bullets": [
+            "Website WordPress, blog cá nhân và các diễn đàn tự quản trị",
+            "Trang rao vặt và chợ đồ cũ (ảnh chụp đồ vật ngay trong nhà bạn)",
+            "Tệp đính kèm email và link chia sẻ từ Google Drive / Dropbox",
+            "Ứng dụng nhắn tin (Telegram, Zalo, WhatsApp) khi gửi dạng \"Tài liệu\" hoặc \"Ảnh gốc HD\""
+          ]
+        },
+        {
+          "heading": "Xóa metadata có làm giảm dung lượng ảnh không?",
+          "paragraphs": [
+            "Có, nhưng ở mức nhẹ. Thẻ EXIF, XMP/IPTC, cấu hình màu ICC và ảnh thu nhỏ nhúng thường chiếm khoảng 10 KB đến 150 KB trong file JPEG. Xóa chúng giúp loại bỏ phần dữ liệu thừa này, nhưng với ảnh chụp nặng vài MB thì mức giảm lớn nhất vẫn đến từ [Nén ảnh](/compress-image) hoặc thu gọn chiều ảnh bằng [Đổi kích thước ảnh](/resize-image)."
+          ]
+        },
+        {
+          "heading": "Khi nào nên giữ lại EXIF thay vì xóa?",
+          "paragraphs": [
+            "Hãy giữ nguyên EXIF trên bản sao lưu cá nhân và kho ảnh gốc để bạn dễ tìm lại ảnh theo ngày chụp, địa điểm du lịch hoặc thông số phơi sáng. Hãy coi việc xóa EXIF là bước xuất bản: giữ nguyên file gốc riêng tư, và làm sạch bản sao dùng để chia sẻ.",
+            "Chưa chắc bức ảnh hiện tại có đang lưu tọa độ hay không? Xem thêm hướng dẫn [cách kiểm tra ảnh có GPS không](/blog/how-to-check-if-photo-has-gps)."
+          ]
+        }
+      ],
+      "primaryTool": {
+        "title": "Xóa sạch EXIF & GPS trong vài giây",
+        "description": "Gỡ tọa độ vị trí, thông tin máy ảnh và thời gian chụp ngay trên trình duyệt — ảnh không bao giờ được tải lên máy chủ.",
+        "ctaLabel": "Mở công cụ xóa EXIF"
+      },
+      "relatedToolLabels": [
+        "Xóa EXIF",
+        "Nén ảnh",
+        "Đổi kích thước ảnh",
+        "Chuyển sang WebP"
+      ]
+    },
+    "how-to-check-if-photo-has-gps": {
+      "metaTitle": "Cách kiểm tra ảnh có lưu vị trí GPS hay không (iPhone, Android, Windows, Mac)",
+      "metaDescription": "Hướng dẫn từng bước kiểm tra xem ảnh có chứa tọa độ GPS ẩn trên iPhone, Android, Windows và Mac — kèm cách xóa nhanh trước khi chia sẻ.",
+      "title": "Cách kiểm tra ảnh có lưu vị trí GPS hay không",
+      "excerpt": "Kiểm tra nhanh bất kỳ bức ảnh nào trên iPhone, Android, Windows hoặc Mac để biết ảnh có đang gắn tọa độ GPS ẩn hay không và cách xóa sạch.",
+      "categoryLabel": "EXIF & Riêng tư",
+      "keyTakeaways": [
+        "Bạn có thể kiểm tra ảnh có GPS không trong chưa đầy 10 giây bằng bảng thông tin mặc định trên iPhone, Android, Windows hoặc Mac mà không cần cài app.",
+        "Nếu thấy bản đồ nhỏ, kinh độ/vĩ độ hoặc tên đường/quận trong phần chi tiết ảnh, nghĩa là tọa độ GPS đang được lưu trong file.",
+        "Nếu phát hiện có GPS và cần gửi hoặc đăng ảnh lên mạng, hãy làm sạch trước bằng công cụ xóa EXIF trên trình duyệt."
+      ],
+      "sections": [
+        {
+          "heading": "Cách kiểm tra GPS trên iPhone (iOS)",
+          "paragraphs": [
+            "Mở ứng dụng Ảnh (Photos) và chọn bức ảnh cần kiểm tra. Vuốt ảnh lên trên — hoặc chạm vào biểu tượng chữ (i) ở thanh dưới cùng.",
+            "Nếu ảnh có dữ liệu GPS, bạn sẽ thấy một khung bản đồ nhỏ kèm tên địa điểm ngay dưới thông số camera. Để tắt vị trí khi gửi nhanh, bấm Chia sẻ → Tùy chọn → tắt Vị trí, hoặc làm sạch hoàn toàn file trước khi đăng web bằng [Xóa dữ liệu EXIF ảnh](/remove-metadata)."
+          ]
+        },
+        {
+          "heading": "Cách kiểm tra GPS trên Android",
+          "paragraphs": [
+            "Mở ảnh trong Google Photos hoặc ứng dụng Bộ sưu tập (Gallery) mặc định, sau đó vuốt lên hoặc nhấn biểu tượng ba chấm (⋮) → Chi tiết / Thông tin.",
+            "Tìm mục Vị trí (Location) hiển thị ghim bản đồ hoặc tọa độ kinh độ/vĩ độ. Nếu không có mục vị trí nào xuất hiện, file ảnh không chứa thẻ GPS EXIF tiêu chuẩn."
+          ]
+        },
+        {
+          "heading": "Cách kiểm tra GPS trên Windows 11 / Windows 10",
+          "paragraphs": [
+            "Mở File Explorer, chuột phải vào file ảnh và chọn Properties. Chuyển sang tab Details rồi cuộn xuống mục GPS.",
+            "Nếu các dòng Latitude (Vĩ độ), Longitude (Kinh độ) và Altitude (Độ cao) hiện số liệu, ảnh đang lưu tọa độ chính xác. Bạn có thể bấm \"Remove Properties and Personal Information\" ở ngay cuối cửa sổ, hoặc kéo ảnh vào [Xóa dữ liệu EXIF ảnh](/remove-metadata) trên trình duyệt."
+          ]
+        },
+        {
+          "heading": "Cách kiểm tra GPS trên Mac (macOS)",
+          "paragraphs": [
+            "Nhấp đúp mở ảnh bằng ứng dụng Preview. Nhấn Command + I (hoặc vào Tools → Show Inspector) và chọn tab Thông tin (i).",
+            "Nếu xuất hiện tab con GPS cạnh General và Exif, bức ảnh đang có tọa độ vị trí — bạn có thể xem ghim chính xác trên bản đồ và bấm \"Remove Location Info\". Để xóa đồng thời cả thông tin máy ảnh, thời gian và GPS trước khi đăng tải, hãy làm sạch bản sao bằng [Xóa dữ liệu EXIF ảnh](/remove-metadata), sau đó tối ưu dung lượng bằng [Nén ảnh](/compress-image) hoặc [Chuyển sang WebP](/convert-to-webp)."
+          ]
+        },
+        {
+          "heading": "Cách tắt lưu GPS cho các ảnh chụp sau này",
+          "paragraphs": [
+            "Nếu bạn ít dùng tính năng bản đồ ảnh và muốn ưu tiên quyền riêng tư mặc định, hãy tắt quyền vị trí cho Camera trong cài đặt điện thoại:"
+          ],
+          "bullets": [
+            "iPhone: Cài đặt → Quyền riêng tư & Bảo mật → Dịch vụ định vị → Camera → Không.",
+            "Android: Mở ứng dụng Camera → Cài đặt → tắt mục \"Lưu vị trí\" hoặc \"Thẻ vị trí\".",
+            "Dù đã tắt GPS trên Camera, bạn vẫn nên kiểm tra lại các ảnh cũ hoặc ảnh tải về trước khi đăng lên trang công khai."
+          ]
+        }
+      ],
+      "primaryTool": {
+        "title": "Phát hiện ảnh có lưu tọa độ GPS?",
+        "description": "Xóa sạch tọa độ GPS, thông tin thiết bị và mọi thẻ EXIF ẩn ngay trên trình duyệt trước khi chia sẻ.",
+        "ctaLabel": "Xóa GPS & EXIF ngay"
+      },
+      "relatedToolLabels": [
+        "Xóa EXIF",
+        "Nén ảnh",
+        "Chuyển sang JPG",
+        "Chuyển sang WebP"
+      ]
+    }
+  }
+}

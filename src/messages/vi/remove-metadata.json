@@ -1,0 +1,126 @@
+{
+  "metaTitle": "Xóa dữ liệu EXIF & GPS ảnh online miễn phí (iPhone, Windows, Mac)",
+  "metaDescription": "Xóa dữ liệu EXIF, tọa độ GPS và thông tin máy ảnh ẩn ngay trên trình duyệt. Hoạt động trên iPhone, Windows và Mac, không tải ảnh lên máy chủ.",
+  "title": "Xóa dữ liệu EXIF ảnh",
+  "description": "Gỡ tọa độ GPS, thông tin thiết bị và thẻ EXIF khỏi ảnh ngay trên trình duyệt.",
+  "breadcrumbs": {
+    "home": "Trang chủ",
+    "current": "Xóa metadata"
+  },
+  "steps": [
+    {
+      "title": "Tải ảnh cần làm sạch lên",
+      "description": "Chọn ảnh JPG, PNG hoặc WebP từ iPhone, Android, Windows hoặc Mac có thể chứa thẻ EXIF hay GPS ẩn."
+    },
+    {
+      "title": "Xóa sạch EXIF ngay trên thiết bị",
+      "description": "Trình duyệt mã hóa lại các pixel thành file ảnh mới, loại bỏ toàn bộ thẻ EXIF, GPS và thông tin máy ảnh nhúng."
+    },
+    {
+      "title": "Tải bản sao sạch về máy",
+      "description": "Lưu ảnh đã xóa metadata để chia sẻ an toàn lên mạng xã hội, sàn thương mại điện tử, blog hoặc gửi cho khách hàng."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Cách xóa dữ liệu EXIF khỏi ảnh trên iPhone, Windows và Mac như thế nào?",
+      "a": "Bạn có thể xóa nhanh ngay trên Safari, Chrome hoặc Edge bằng công cụ này trên mọi thiết bị. Ngoài ra còn có cách mặc định trên từng hệ điều hành: trên iPhone, mở Ảnh → Chia sẻ → Tùy chọn → tắt Vị trí; trên Windows, chuột phải vào ảnh → Properties → tab Details → Remove Properties and Personal Information; trên Mac, mở ảnh bằng Preview → Tools → Show Inspector → tab GPS → Remove Location Info."
+    },
+    {
+      "q": "Xóa metadata (EXIF) có làm giảm dung lượng file ảnh không?",
+      "a": "Thường có giảm nhẹ, khoảng 10 KB đến 150 KB. Các thẻ EXIF, XMP/IPTC, cấu hình màu và ảnh thu nhỏ (thumbnail) nhúng chiếm thêm một phần dung lượng trong file. Tuy nhiên, vì công cụ trình duyệt mã hóa lại pixel nên kích thước file đầu ra có thể thay đổi nhẹ tùy định dạng. Nếu muốn giảm mạnh 50–80% dung lượng, hãy kết hợp thêm công cụ Nén ảnh."
+    },
+    {
+      "q": "Dữ liệu EXIF là gì và có thể làm lộ thông tin gì?",
+      "a": "EXIF (Exchangeable Image File Format) là siêu dữ liệu ẩn do điện thoại và máy ảnh tự động ghi vào file ảnh. Nó thường chứa tọa độ GPS chính xác, ngày giờ chụp, mẫu điện thoại/máy ảnh, thông số ống kính và phần mềm chỉnh sửa."
+    },
+    {
+      "q": "Vì sao nên xóa dữ liệu EXIF trước khi đăng ảnh lên mạng?",
+      "a": "Dù một số mạng xã hội tự động xóa metadata, nhưng nhiều diễn đàn, blog WordPress, ứng dụng nhắn tin (khi gửi dạng file gốc), email và trang rao vặt vẫn giữ nguyên EXIF — có thể vô tình tiết lộ địa chỉ nhà hoặc nơi làm việc của bạn."
+    },
+    {
+      "q": "Khi nào nên giữ lại metadata thay vì xóa?",
+      "a": "Hãy giữ EXIF trên bản lưu trữ gốc để dễ quản lý thư viện ảnh theo ngày chụp, địa điểm, kiểm tra thông số chụp hoặc lưu thông tin bản quyền. Chỉ nên xóa metadata trên bản sao dùng để đăng công khai hoặc gửi ra ngoài."
+    },
+    {
+      "q": "Ảnh của tôi có bị tải lên máy chủ không?",
+      "a": "Không. Quy trình xóa metadata chạy 100% cục bộ trên trình duyệt của bạn, nên ảnh riêng tư và tọa độ GPS không bao giờ rời khỏi thiết bị."
+    }
+  ],
+  "relatedTools": [
+    { "name": "Nén ảnh", "path": "/compress-image" },
+    { "name": "Đổi kích thước ảnh", "path": "/resize-image" },
+    { "name": "Chuyển sang WebP", "path": "/convert-to-webp" },
+    { "name": "Chuyển sang JPG", "path": "/convert-to-jpg" }
+  ],
+  "quickGuide": {
+    "title": "Vì sao nên làm sạch dữ liệu EXIF trước khi chia sẻ ảnh?",
+    "description": "Một bức ảnh chụp bằng điện thoại trông hoàn toàn bình thường vẫn có thể chứa tọa độ GPS chính xác, tên thiết bị và thời gian chụp. Xóa metadata trước khi gửi giúp bạn chỉ chia sẻ đúng hình ảnh hiển thị."
+  },
+  "highlights": [
+    {
+      "title": "Xóa tọa độ GPS",
+      "description": "Loại bỏ kinh độ, vĩ độ và độ cao để ảnh không vô tình tiết lộ vị trí nhà riêng hay nơi làm việc."
+    },
+    {
+      "title": "Ẩn thông tin thiết bị",
+      "description": "Gỡ bỏ tên điện thoại, dòng máy ảnh, thông số ống kính và dấu vết phần mềm chỉnh sửa."
+    },
+    {
+      "title": "Dùng trên mọi hệ điều hành",
+      "description": "Làm sạch ảnh trực tiếp trên Safari, Chrome, Edge ở iPhone, Android, Windows và Mac."
+    },
+    {
+      "title": "Xử lý cục bộ 100%",
+      "description": "Ảnh ở nguyên trên thiết bị của bạn — không upload lên máy chủ ngoài."
+    }
+  ],
+  "deviceGuide": {
+    "title": "Cách xóa dữ liệu EXIF trên iPhone, Windows và Mac",
+    "description": "Bạn không cần cài thêm ứng dụng để xóa EXIF. Có thể dùng ngay công cụ trình duyệt ở trên cho mọi thiết bị, hoặc dùng tính năng có sẵn trên hệ điều hành:",
+    "platforms": [
+      {
+        "name": "iPhone (iOS)",
+        "steps": "Mở ứng dụng Ảnh (Photos) → nhấn Chia sẻ → chọn Tùy chọn (Options) ở phía trên → tắt mục Vị trí (Location) và Tất cả dữ liệu ảnh trước khi gửi qua AirDrop, Mail hoặc Tin nhắn. Để xóa luôn thông tin máy ảnh/ngày chụp trước khi đăng lên web, hãy mở trang này bằng Safari để xuất bản sao sạch."
+      },
+      {
+        "name": "Windows 11 / Windows 10",
+        "steps": "Chuột phải vào ảnh JPG trong File Explorer → chọn Properties → mở tab Details → nhấn \"Remove Properties and Personal Information\" ở cuối cửa sổ → chọn \"Create a copy with all possible properties removed\" rồi bấm OK."
+      },
+      {
+        "name": "Mac (macOS)",
+        "steps": "Mở ảnh bằng Preview → chọn Tools → Show Inspector (Cmd + I) → bấm biểu tượng chữ (i) → chọn tab GPS → nhấn \"Remove Location Info\". Lưu ý Preview chủ yếu xóa vị trí GPS; hãy dùng công cụ trình duyệt này nếu muốn xóa trọn bộ thẻ EXIF và thiết bị."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Xóa metadata có làm giảm dung lượng file không?",
+      "paragraphs": [
+        "Có — việc xóa EXIF giúp loại bỏ phần dữ liệu ẩn như header máy ảnh, thẻ XMP/IPTC và ảnh thumbnail nhúng, thường giảm được khoảng 10 KB đến 150 KB mỗi ảnh. Với ảnh nhỏ hoặc biểu mẫu giới hạn dung lượng khắt khe, phần tiết kiệm này khá hữu ích.",
+        "Tuy nhiên, metadata chỉ chiếm tỷ lệ nhỏ trong một bức ảnh chụp nặng vài MB. Ngoài ra, vì quy trình trên trình duyệt mã hóa lại pixel nên dung lượng đầu ra có thể dao động nhẹ tùy định dạng. Nếu mục tiêu chính của bạn là giảm nặng file ảnh, hãy tiếp tục với [Nén ảnh](/compress-image) hoặc chuyển sang [WebP](/convert-to-webp) ngay sau khi xóa EXIF."
+      ]
+    },
+    {
+      "title": "Những thông tin ẩn nào nằm trong thẻ EXIF?",
+      "paragraphs": [
+        "Đa số ảnh chụp từ smartphone và máy ảnh DSLR tự động lưu thẻ EXIF gồm: ngày giờ chụp, tọa độ GPS, hãng và mẫu máy, tiêu cự, ISO, tốc độ màn trập, hướng xoay ảnh và đôi khi cả ảnh xem trước thu nhỏ của ảnh gốc chưa cắt.",
+        "Khi bạn đăng file ảnh gốc trực tiếp lên WordPress, trang rao vặt, diễn đàn hoặc gửi kèm email, bất kỳ ai tải ảnh về đều có thể đọc lại các trường dữ liệu ẩn này."
+      ]
+    },
+    {
+      "title": "Khi nào nên giữ và khi nào nên xóa metadata?",
+      "paragraphs": [
+        "Nên giữ lại EXIF trên bản sao lưu cá nhân và kho ảnh nội bộ vì ngày chụp, vị trí và thông số phơi sáng rất hữu ích để sắp xếp và tra cứu thư viện ảnh.",
+        "Nên xóa metadata trên bản sao chia sẻ ra bên ngoài — như ảnh rao bán đồ, bài viết blog công khai, ảnh bàn giao cho khách hàng, thông cáo báo chí hoặc ảnh chụp màn hình đăng trên diễn đàn."
+      ]
+    },
+    {
+      "title": "Xây dựng quy trình đăng ảnh an toàn hơn",
+      "paragraphs": [
+        "Xóa EXIF hiệu quả nhất khi là bước đầu tiên trước khi xuất bản. Làm sạch thẻ ẩn tại đây trước, sau đó chỉnh kích thước bằng [Đổi kích thước ảnh](/resize-image), tối ưu dung lượng với [Nén ảnh](/compress-image), hoặc chuyển định dạng bằng [Chuyển sang WebP](/convert-to-webp) và [Chuyển sang JPG](/convert-to-jpg).",
+        "Lưu ý rằng xóa EXIF chỉ gỡ thông tin ẩn trong file — bạn vẫn nên kiểm tra các chi tiết nhìn thấy trực tiếp trong khung hình (như biển số nhà, thẻ tên hoặc hình phản chiếu) trước khi đăng công khai."
+      ]
+    }
+  ]
+}

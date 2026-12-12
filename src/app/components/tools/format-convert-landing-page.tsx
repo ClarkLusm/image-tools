@@ -9,6 +9,8 @@ import { SITE_URL } from "@/lib/site";
 import ToolNextActions from "@/app/components/tools/tool-next-actions";
 import { getToolNextActions } from "@/app/lib/tool-next-actions";
 import { resolveSupportedLanguage } from "@/app/lib/metadata";
+import RelatedBlogGuides from "@/app/components/blog/related-blog-guides";
+import type { BlogCluster } from "@/app/lib/blog";
 
 export type FormatConvertLandingPageContent = {
   metaTitle: string;
@@ -64,6 +66,7 @@ type FormatConvertLandingPageProps = {
   showQuality?: boolean;
   buttonLabel?: string;
   note?: string;
+  blogCluster?: BlogCluster;
 };
 
 export default function FormatConvertLandingPage({
@@ -79,6 +82,7 @@ export default function FormatConvertLandingPage({
   showQuality,
   buttonLabel,
   note,
+  blogCluster,
 }: FormatConvertLandingPageProps) {
   const languageCode = resolveSupportedLanguage(locale);
   const nextActions = getToolNextActions(task, languageCode);
@@ -233,6 +237,10 @@ export default function FormatConvertLandingPage({
               />
             ))}
           </section>
+
+          {blogCluster && (
+            <RelatedBlogGuides locale={locale} cluster={blogCluster} />
+          )}
         </section>
       </div>
     </ToolLayout>

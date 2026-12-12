@@ -1,0 +1,287 @@
+{
+  "png-to-webp": {
+    "metaTitle": "Chuyển PNG sang WebP không giảm chất lượng (Hàng loạt, Miễn phí)",
+    "metaDescription": "Chuyển ảnh PNG sang WebP online miễn phí, giữ nguyên nền trong suốt và độ sắc nét. Hỗ trợ chuyển hàng loạt nhiều file PNG trên trình duyệt và tải ZIP.",
+    "title": "PNG sang WebP",
+    "description": "Chuyển hàng loạt PNG sang WebP trên trình duyệt, giữ nguyên nền trong suốt.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang WebP",
+      "current": "PNG sang WebP"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển PNG sang WebP",
+      "note": "Giữ chất lượng 90–100% để bảo toàn độ sắc nét cho chữ và viền trong suốt."
+    },
+    "steps": [
+      {
+        "title": "Tải lên một hoặc nhiều file PNG",
+        "description": "Chọn một ảnh PNG lẻ hoặc kéo thả cả lô icon trong suốt, ảnh tách nền hay ảnh chụp màn hình."
+      },
+      {
+        "title": "Chọn chất lượng WebP",
+        "description": "Đặt mức 90–95% để chuyển PNG sang WebP không mất nét thấy rõ mà vẫn giảm mạnh dung lượng."
+      },
+      {
+        "title": "Tải file WebP hoặc gói ZIP",
+        "description": "Lưu từng ảnh WebP ngay lập tức hoặc tải trọn bộ ảnh đã chuyển đổi trong một file ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Chuyển PNG sang WebP có giữ được nền trong suốt không?",
+        "a": "Có. WebP hỗ trợ đầy đủ kênh alpha trong suốt giống PNG, nên logo nền trong suốt, ảnh tách nền và icon giao diện không bị biến thành nền trắng."
+      },
+      {
+        "q": "Làm sao chuyển PNG sang WebP mà không giảm chất lượng?",
+        "a": "Hãy giữ thanh chất lượng ở mức 90%–100%. Ở mức 92–95%, phần lớn ảnh chụp màn hình, icon và đồ họa web gần như không khác biệt mắt thường so với PNG gốc nhưng nhẹ hơn 40–70%."
+      },
+      {
+        "q": "Có chuyển hàng loạt nhiều file PNG sang WebP cùng lúc được không?",
+        "a": "Có. Bạn có thể chọn hoặc kéo thả nhiều file PNG cùng lúc. Toàn bộ được xử lý ngay trên trình duyệt và tải về chung trong một file ZIP."
+      },
+      {
+        "q": "File WebP nhẹ hơn PNG bao nhiêu?",
+        "a": "Vì PNG nén không mất dữ liệu (lossless), chuyển PNG sang WebP thường giảm 40% đến 80% dung lượng, đặc biệt rõ với ảnh chụp màn hình, banner và ảnh sản phẩm tách nền."
+      },
+      {
+        "q": "Ảnh PNG của tôi có bị gửi lên server không?",
+        "a": "Không. Công cụ chuyển PNG sang WebP chạy 100% cục bộ trên trình duyệt, giữ kín tài sản thương hiệu và ảnh chụp màn hình của bạn."
+      }
+    ],
+    "relatedTools": [
+      { "name": "JPG sang WebP", "path": "/convert-to-webp/jpg" },
+      { "name": "WebP sang JPG", "path": "/convert-to-jpg/webp" },
+      { "name": "Chuyển sang WebP", "path": "/convert-to-webp" },
+      { "name": "Chuyển sang PNG", "path": "/convert-to-png" }
+    ],
+    "quickGuide": {
+      "title": "Vì sao nên chuyển PNG sang WebP cho website?",
+      "description": "PNG rất tốt khi thiết kế nhưng thường là loại ảnh nặng nhất trên trang web. Chuyển PNG sang WebP giúp giữ nguyên nền trong suốt đồng thời tăng tốc đáng kể cho WordPress, Shopify và landing page."
+    },
+    "highlights": [
+      {
+        "title": "Giữ nguyên nền trong suốt",
+        "description": "Nền trong suốt và bóng đổ mềm từ file PNG được bảo toàn trọn vẹn khi chuyển sang WebP."
+      },
+      {
+        "title": "Nhẹ hơn 40–80%",
+        "description": "Thay thế ảnh chụp màn hình và banner PNG nặng bằng file WebP tải nhanh hơn hẳn."
+      },
+      {
+        "title": "Chuyển PNG hàng loạt",
+        "description": "Thả nhiều file PNG cùng lúc và tải toàn bộ ảnh WebP trong một file ZIP duy nhất."
+      },
+      {
+        "title": "Xử lý riêng tư trên trình duyệt",
+        "description": "Chạy trực tiếp trên thiết bị của bạn, không tải lên máy chủ và không cần đăng ký."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Cách chuyển PNG sang WebP không giảm chất lượng",
+        "paragraphs": [
+          "Với ảnh chụp giao diện, biểu đồ nhiều chữ và logo trong suốt, hãy dùng mức chất lượng từ 90% đến 100%. Mức cao giúp tránh viền răng cưa quanh nét chữ mảnh và mảng màu phẳng, đồng thời vẫn tiết kiệm băng thông vượt trội so với PNG gốc.",
+          "Nếu file PNG gốc có chiều rộng lớn hơn kích thước hiển thị trên web, hãy thu gọn trước bằng [Đổi kích thước ảnh](/resize-image) để tránh tải thừa pixel."
+        ]
+      },
+      {
+        "title": "Khi nào nên giữ PNG thay vì đổi sang WebP?",
+        "paragraphs": [
+          "Hãy giữ bản gốc dạng PNG (hoặc file vector) khi bạn còn cần chỉnh sửa nhiều lần, gửi in ấn hoặc mở trong phần mềm cũ. Dùng WebP làm bản xuất cuối khi đăng lên web và CMS.",
+          "Nếu bạn xử lý ảnh chụp thay vì đồ họa PNG, hãy dùng [JPG sang WebP](/convert-to-webp/jpg), hoặc chuyển ngược từ WebP bất cứ lúc nào bằng [WebP sang PNG](/convert-to-png/webp) và [WebP sang JPG](/convert-to-jpg/webp)."
+        ]
+      }
+    ]
+  },
+  "jpg-to-webp": {
+    "metaTitle": "Chuyển JPG sang WebP online miễn phí (Hàng loạt, Chất lượng cao)",
+    "metaDescription": "Chuyển ảnh JPG, JPEG sang WebP online không giảm chất lượng thấy rõ. Hỗ trợ chuyển hàng loạt ngay trên trình duyệt giúp giảm 25–35% dung lượng ảnh web.",
+    "title": "JPG sang WebP",
+    "description": "Chuyển hàng loạt ảnh JPG sang WebP nhẹ, tải nhanh ngay trên trình duyệt.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang WebP",
+      "current": "JPG sang WebP"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển JPG sang WebP",
+      "note": "Mức 80–90% thường giữ ảnh chụp sắc nét trong khi giảm 25–35% dung lượng so với JPG."
+    },
+    "steps": [
+      {
+        "title": "Tải lên một hoặc nhiều ảnh JPG",
+        "description": "Chọn ảnh JPEG lẻ hoặc kéo thả cả lô ảnh sản phẩm, ảnh bài viết vào công cụ."
+      },
+      {
+        "title": "Chọn mức chất lượng WebP",
+        "description": "Giữ mức khoảng 85–90% để ảnh chụp vẫn sắc nét mà dung lượng giảm rõ rệt."
+      },
+      {
+        "title": "Tải ảnh WebP hoặc gói ZIP",
+        "description": "Lưu ngay file WebP đã chuyển hoặc tải toàn bộ lô ảnh trong một file ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Làm sao chuyển JPG sang WebP không giảm chất lượng?",
+        "a": "Đặt thanh chất lượng khoảng 85%–92%. WebP mã hóa vùng chuyển màu ảnh chụp hiệu quả hơn JPEG, nên ảnh WebP ở mức 88% thường nét tương đương JPG chất lượng cao nhưng nhẹ hơn rất nhiều."
+      },
+      {
+        "q": "Có thể chuyển hàng loạt ảnh JPG sang WebP không?",
+        "a": "Có. Bạn chỉ cần chọn hoặc kéo thả nhiều ảnh JPG/JPEG cùng lúc, chuyển đổi đồng loạt trên trình duyệt với một mức chất lượng và tải tất cả dạng ZIP."
+      },
+      {
+        "q": "Chuyển JPG sang WebP tiết kiệm được bao nhiêu dung lượng?",
+        "a": "Đa số ảnh chụp và ảnh sản phẩm JPG giảm từ 25% đến 35% dung lượng ở độ nét tương đương. Với ảnh JPG lưu ở chất lượng tối đa, mức giảm có thể đạt 50% trở lên."
+      },
+      {
+        "q": "Ảnh WebP có chạy tốt trên WordPress, Shopify và mọi trình duyệt không?",
+        "a": "Có. Chrome, Safari, Firefox, Edge, WordPress và Shopify đều hỗ trợ WebP mặc định, giúp cải thiện nhanh chỉ số Largest Contentful Paint (LCP)."
+      },
+      {
+        "q": "Ảnh của tôi có bị tải lên máy chủ không?",
+        "a": "Không. Công cụ chuyển JPG sang WebP chạy hoàn toàn trên trình duyệt, ảnh cá nhân và ảnh khách hàng không bao giờ rời khỏi máy bạn."
+      }
+    ],
+    "relatedTools": [
+      { "name": "PNG sang WebP", "path": "/convert-to-webp/png" },
+      { "name": "WebP sang JPG", "path": "/convert-to-jpg/webp" },
+      { "name": "Chuyển sang WebP", "path": "/convert-to-webp" },
+      { "name": "Nén ảnh", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Tăng tốc tải ảnh chụp bằng JPG sang WebP",
+      "description": "Ảnh bìa lớn và thư viện sản phẩm là nguyên nhân hàng đầu khiến trang di động tải chậm. Chuyển JPG sang WebP giúp giảm mạnh dung lượng mà vẫn giữ màu sắc tự nhiên và chi tiết ảnh."
+    },
+    "highlights": [
+      {
+        "title": "Nhẹ hơn JPG 25–35%",
+        "description": "Hiển thị ảnh sản phẩm và ảnh blog sắc nét nhưng tốn ít băng thông hơn trên mạng di động."
+      },
+      {
+        "title": "Chuyển ảnh chụp hàng loạt",
+        "description": "Chuyển cả bộ ảnh sản phẩm từ JPG sang WebP và tải về gói ZIP sẵn sàng đăng tải."
+      },
+      {
+        "title": "Cải thiện Core Web Vitals",
+        "description": "Ảnh hero nhẹ hơn giúp cải thiện trực tiếp điểm Largest Contentful Paint (LCP)."
+      },
+      {
+        "title": "Xử lý cục bộ riêng tư",
+        "description": "Mọi file JPEG được chuyển đổi ngay trong trình duyệt, không tải lên máy chủ."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Mức chất lượng tốt nhất khi chuyển JPG sang WebP",
+        "paragraphs": [
+          "Với phần lớn bài blog, portfolio và ảnh sản phẩm thương mại điện tử, mức chất lượng WebP 82–90% là điểm cân bằng tối ưu giữa độ nét và tốc độ. Tránh đẩy lên 100% cho ảnh JPG đã nén sẵn vì dễ làm file nặng hơn mà không tăng thêm chi tiết thật.",
+          "Nếu cần xóa thông tin máy ảnh và tọa độ GPS trước khi đăng ảnh công khai, hãy chạy qua [Xóa dữ liệu EXIF](/remove-metadata), hoặc nén đúng mức dung lượng yêu cầu với [Nén ảnh](/compress-image)."
+        ]
+      },
+      {
+        "title": "Chuyển đổi kết hợp nhiều loại ảnh web",
+        "paragraphs": [
+          "Nếu bộ ảnh của bạn có cả đồ họa nền trong suốt, hãy dùng [PNG sang WebP](/convert-to-webp/png) để giữ kênh alpha, hoặc kéo thả nhiều định dạng cùng lúc vào trang [Chuyển sang WebP](/convert-to-webp).",
+          "Khi cần lại file JPEG tiêu chuẩn để gửi email hay mở bằng phần mềm cũ, bạn có thể chuyển ngược bằng [WebP sang JPG](/convert-to-jpg/webp)."
+        ]
+      }
+    ]
+  },
+  "webp-to-jpg": {
+    "metaTitle": "Chuyển WebP sang JPG online miễn phí (Hàng loạt, Chất lượng cao)",
+    "metaDescription": "Chuyển ảnh WebP sang JPG tiêu chuẩn online miễn phí. Hỗ trợ chuyển hàng loạt trên trình duyệt với thanh chỉnh chất lượng để mở được trên mọi ứng dụng.",
+    "title": "WebP sang JPG",
+    "description": "Chuyển hàng loạt ảnh WebP sang file JPG tương thích mọi ứng dụng ngay trên trình duyệt.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang JPG",
+      "current": "WebP sang JPG"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển WebP sang JPG",
+      "note": "Dùng mức 90–95% để giữ độ nét; vùng nền trong suốt sẽ được lấp màu trắng."
+    },
+    "steps": [
+      {
+        "title": "Tải lên một hoặc nhiều ảnh WebP",
+        "description": "Chọn ảnh WebP đã lưu từ web đơn lẻ hoặc theo lô nhiều ảnh."
+      },
+      {
+        "title": "Chỉnh chất lượng đầu ra JPG",
+        "description": "Đặt mức 90–95% để hạn chế phát sinh nhiễu nén khi lưu sang JPEG."
+      },
+      {
+        "title": "Tải file JPG hoặc gói ZIP",
+        "description": "Lưu từng file .jpg tương thích rộng rãi hoặc tải cả bộ ảnh trong một file ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Vì sao cần chuyển WebP sang JPG?",
+        "a": "Nhiều trang web lưu ảnh dạng WebP nhưng trình xem ảnh cũ, tài liệu Office, biểu mẫu tải lên hoặc dịch vụ in ấn lại không nhận định dạng này. Chuyển WebP sang JPG giúp ảnh mở được gần như ở mọi nơi."
+      },
+      {
+        "q": "Nền trong suốt của WebP sẽ ra sao khi chuyển sang JPG?",
+        "a": "JPG không hỗ trợ nền trong suốt nên các vùng trong suốt sẽ được lấp gọn bằng nền trắng. Nếu muốn giữ nền trong suốt, hãy chuyển WebP sang PNG."
+      },
+      {
+        "q": "Làm sao chuyển WebP sang JPG không giảm chất lượng?",
+        "a": "Hãy giữ thanh chất lượng ở 90%–95%. Dù JPG là định dạng nén có mất dữ liệu, xuất ở mức chất lượng cao giúp tránh hiện tượng vỡ khối và giữ màu sắc trung thực với ảnh WebP gốc."
+      },
+      {
+        "q": "Có chuyển hàng loạt nhiều ảnh WebP sang JPG được không?",
+        "a": "Có. Kéo thả nhiều file WebP vào khung tải lên cùng lúc, trình duyệt sẽ chuyển đổi tất cả và cho phép tải trọn bộ dưới dạng file ZIP."
+      },
+      {
+        "q": "Ảnh WebP có bị upload lên server không?",
+        "a": "Không. Toàn bộ quá trình chuyển WebP sang JPG chạy cục bộ ngay trên trình duyệt của bạn, không gửi dữ liệu ra máy chủ ngoài."
+      }
+    ],
+    "relatedTools": [
+      { "name": "WebP sang PNG", "path": "/convert-to-png/webp" },
+      { "name": "JPG sang WebP", "path": "/convert-to-webp/jpg" },
+      { "name": "PNG sang WebP", "path": "/convert-to-webp/png" },
+      { "name": "Nén ảnh", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Giúp ảnh WebP tải về mở được trên mọi ứng dụng",
+      "description": "WebP tối ưu cho trình duyệt nhưng chưa phải lúc nào cũng tiện trong quy trình văn phòng. Chuyển WebP sang JPG trong vài giây khi bạn cần chèn vào PowerPoint, gửi email, tải lên cổng hồ sơ cũ hoặc in ấn."
+    },
+    "highlights": [
+      {
+        "title": "Tương thích phổ quát",
+        "description": "Xuất file .jpg tiêu chuẩn được chấp nhận bởi mọi hệ điều hành, phần mềm sửa ảnh và biểu mẫu tải lên."
+      },
+      {
+        "title": "Chuyển WebP sang JPG hàng loạt",
+        "description": "Đổi hàng chục ảnh WebP tải về cùng lúc và xuất toàn bộ thành một gói ZIP."
+      },
+      {
+        "title": "Nền trắng gọn gàng",
+        "description": "Các vùng viền trong suốt của WebP được hòa mượt trên nền trắng sạch sẽ."
+      },
+      {
+        "title": "Xử lý riêng tư trên trình duyệt",
+        "description": "File ở nguyên trên máy bạn — không tốn thời gian chờ upload và không cần tài khoản."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Tránh giảm chất lượng khi chuyển WebP sang JPG",
+        "paragraphs": [
+          "Vì cả WebP lẫn JPG đều nén có mất dữ liệu, chọn mức JPEG quá thấp dễ khiến ảnh bị mờ thêm. Giữ thanh trượt ở 90–95% giúp bảo toàn độ nét trong khi dung lượng vẫn gọn gàng để gửi email hoặc đính kèm tài liệu.",
+          "Nếu ảnh WebP của bạn là logo hoặc vật thể tách nền cần giữ trong suốt, hãy dùng [WebP sang PNG](/convert-to-png/webp) thay cho JPG."
+        ]
+      },
+      {
+        "title": "Bước tiếp theo sau khi chuyển sang JPG",
+        "paragraphs": [
+          "Cần đưa file JPG xuống dưới giới hạn khắt khe như 100 KB hoặc 200 KB cho cổng nộp hồ sơ? Tiếp tục ngay với [Nén ảnh](/compress-image) hoặc [Đổi kích thước ảnh](/resize-image).",
+          "Khi chuẩn bị đăng ảnh ngược lại lên website cần tốc độ cao, bạn có thể đổi sang định dạng web hiện đại bằng [JPG sang WebP](/convert-to-webp/jpg) hoặc [PNG sang WebP](/convert-to-webp/png)."
+        ]
+      }
+    ]
+  }
+}

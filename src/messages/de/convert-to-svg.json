@@ -1,12 +1,12 @@
 {
-  "metaTitle": "Bild online in SVG konvertieren (kostenlos) - JPG, PNG, WebP zu SVG",
-  "metaDescription": "Bild kostenlos online in SVG konvertieren. JPG, PNG und WebP in skalierbare SVG-Dateien für Logos, Icons, Signaturen und einfache Grafiken umwandeln.",
-  "title": "Bild online in SVG konvertieren",
-  "description": "JPG, PNG und WebP in saubere SVG-Ausgabe umwandeln, ideal für Logos, Icons, Signaturen und einfache Grafiken mit skalierbaren Vektorergebnissen.",
+  "metaTitle": "PNG & JPG kostenlos online in SVG umwandeln — Vektorisierer",
+  "metaDescription": "PNG-, JPG- oder WebP-Bilder kostenlos online in skalierbare SVG-Vektordateien umwandeln. Echtes Vektor-Tracing für Logos, Icons, Signaturen und flache Grafiken.",
+  "title": "PNG & JPG in SVG umwandeln",
+  "description": "Logos, Icons und flache Grafiken aus PNG, JPG oder WebP in skalierbares SVG nachzeichnen.",
   "visualGuide": {
     "eyebrow": "Vektor-Nachzeichnung",
-    "title": "So wird Rastergrafik zu skalierbarem SVG",
-    "description": "Dieser Ablauf erstellt echtes SVG-Tracing und benennt nicht nur die Dateiendung um. Je sauberer die Ausgangsgrafik, desto sauberer die Vektorpfade."
+    "title": "So werden PNG- und JPG-Grafiken zu skalierbarem SVG",
+    "description": "Dieser Ablauf führt echtes Raster-zu-Vektor-Tracing durch, statt Pixel einfach in SVG einzubetten. Je sauberer die Vorlage, desto leichter und präziser die Vektorpfade."
   },
   "imageAlts": {
     "hero": "Illustration, die zeigt, wie ein Rasterbild in SVG-Vektorpfade umgewandelt wird",

@@ -18,10 +18,12 @@ export async function generateMetadata({
     title: {
       en: "SVG to WebP (Free Online Tool)",
       vi: "SVG sang WebP - Công cụ online miễn phí",
+      de: "SVG in WebP umwandeln (Kostenloses Online-Tool)",
     },
     description: {
-      en: "Rasterize SVG vectors into WebP images.",
-      vi: "Rasterize file vector SVG thành ảnh WebP.",
+      en: "Rasterize SVG vectors into lightweight WebP images directly in your browser.",
+      vi: "Raster hóa file vector SVG thành ảnh WebP nhẹ ngay trên trình duyệt.",
+      de: "SVG-Vektorgrafiken direkt im Browser in leichte WebP-Bilder rastern.",
     },
   });
 }

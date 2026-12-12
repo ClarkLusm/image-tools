@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { COMPRESS_SIZE_ENTRIES, COMPRESS_USE_CASE_ENTRIES } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 import { buildLocaleUrl } from "@/app/lib/metadata";
+import { BLOG_SLUGS } from "@/app/lib/blog";
 
 const staticRoutes = [
   "",
@@ -60,5 +61,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
-  return [...entries, ...compressEntries, ...useCaseEntries];
+  const blogEntries = routing.locales.flatMap((locale) =>
+    BLOG_SLUGS.map((slug) => ({
+      url: buildLocaleUrl(locale, `/blog/${slug}`),
+      changefreq: "monthly",
+      priority: 0.75,
+    })),
+  );
+
+  return [...entries, ...compressEntries, ...useCaseEntries, ...blogEntries];
 }

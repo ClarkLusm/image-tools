@@ -89,8 +89,8 @@ export default async function Page({
       faqs={content.faqs}
       relatedTools={[
         { name: "Convert to PNG", path: "/convert-to-png" },
+        { name: "Convert to WebP", path: "/convert-to-webp" },
         { name: "Remove Background", path: "/remove-background" },
-        { name: "Crop Image", path: "/crop-image" },
         { name: "Compress Image", path: "/compress-image" },
       ]}
     >
