@@ -29,7 +29,7 @@ export function NavToolGroup({ category, open, onToggle, onClose, onNavigate, pa
       }
     }}>
     <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={onToggle}
-      className={cn("ui-control flex items-center gap-1.5 rounded-ui-md px-2.5 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary 2xl:px-3", mobile ? "w-full justify-between text-left" : "whitespace-nowrap", (active || open) ? "bg-primary-soft text-primary" : "text-body")}>
+      className={cn("ui-control flex items-center gap-1.5 rounded-ui-md px-2.5 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary", mobile ? "w-full justify-between text-left" : "whitespace-nowrap", (active || open) ? "bg-primary-soft text-primary" : "text-body")}>
       {categoryLabel(languageCode, category)}
       <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
     </button>
