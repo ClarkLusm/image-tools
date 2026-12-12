@@ -23,6 +23,7 @@ export type GpsLocationInfo = {
 export type ExifInspectionResult = {
   format: "jpeg" | "png" | "webp" | "unknown";
   hasMetadata: boolean;
+  hasColorProfile: boolean;
   sections: MetadataSectionKind[];
   gps: GpsLocationInfo | null;
   camera: {
@@ -82,6 +83,7 @@ function createEmptyResult(
   return {
     format,
     hasMetadata: false,
+    hasColorProfile: false,
     sections: [],
     gps: null,
     camera: {},
@@ -97,7 +99,11 @@ function addSection(result: ExifInspectionResult, kind: MetadataSectionKind) {
   if (!result.sections.includes(kind)) {
     result.sections.push(kind);
   }
-  result.hasMetadata = true;
+  if (kind === "ICC") {
+    result.hasColorProfile = true;
+  } else {
+    result.hasMetadata = true;
+  }
 }
 
 function readTagString(
@@ -161,7 +167,7 @@ function readTagRationals(
   for (let i = 0; i < count; i++) {
     const num = view.getUint32(offset + i * 8, littleEndian);
     const den = view.getUint32(offset + i * 8 + 4, littleEndian);
-    values.push(den === 0 ? 0 : num / den);
+    values.push(den === 0 ? Number.NaN : num / den);
   }
   return values;
 }
@@ -344,8 +350,8 @@ function parseTiffExif(
 
   const gpsEntries = readIfdEntries(view, tiffStart, gpsIfdOffset, littleEndian, visited);
   if (gpsEntries.length > 0) {
-    let latRef = "N";
-    let lonRef = "E";
+    let latRef = "";
+    let lonRef = "";
     let latDms: number[] = [];
     let lonDms: number[] = [];
     let altRef = 0;
@@ -355,13 +361,13 @@ function parseTiffExif(
       result.tagCount += 1;
       switch (entry.tag) {
         case 0x0001:
-          latRef = readTagString(view, bytes, tiffStart, entry.offset, entry.count, littleEndian).toUpperCase() || "N";
+          latRef = readTagString(view, bytes, tiffStart, entry.offset, entry.count, littleEndian).toUpperCase();
           break;
         case 0x0002:
           latDms = readTagRationals(view, tiffStart, entry.offset, entry.count, littleEndian);
           break;
         case 0x0003:
-          lonRef = readTagString(view, bytes, tiffStart, entry.offset, entry.count, littleEndian).toUpperCase() || "E";
+          lonRef = readTagString(view, bytes, tiffStart, entry.offset, entry.count, littleEndian).toUpperCase();
           break;
         case 0x0004:
           lonDms = readTagRationals(view, tiffStart, entry.offset, entry.count, littleEndian);
@@ -377,7 +383,19 @@ function parseTiffExif(
 
     const latAbs = dmsToDecimal(latDms);
     const lonAbs = dmsToDecimal(lonDms);
-    if (latAbs !== null && lonAbs !== null) {
+    const validLatRef = !latRef || latRef === "N" || latRef === "S";
+    const validLonRef = !lonRef || lonRef === "E" || lonRef === "W";
+    if (
+      latAbs !== null &&
+      lonAbs !== null &&
+      validLatRef &&
+      validLonRef &&
+      latAbs >= 0 &&
+      latAbs <= 90 &&
+      lonAbs >= 0 &&
+      lonAbs <= 180 &&
+      !(latAbs === 0 && lonAbs === 0)
+    ) {
       addSection(result, "GPS");
       const latitude = latRef === "S" ? -latAbs : latAbs;
       const longitude = lonRef === "W" ? -lonAbs : lonAbs;
@@ -392,6 +410,77 @@ function parseTiffExif(
         formatted: formatGpsCoordinate(latitude, longitude),
       };
     }
+  }
+}
+
+function extractXmpField(xmpText: string, tagName: string): string | null {
+  const escaped = tagName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const elementMatch = new RegExp(`<${escaped}(?:\\s[^>]*)?>([\\s\\S]*?)</${escaped}>`, "i").exec(xmpText);
+  if (elementMatch?.[1]) {
+    const value = elementMatch[1].trim();
+    if (value) return value;
+  }
+  const attrMatch = new RegExp(`(?:^|[\\s<])${escaped}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "im").exec(xmpText);
+  const attrValue = (attrMatch?.[1] ?? attrMatch?.[2] ?? "").trim();
+  return attrValue || null;
+}
+
+function parseXmpGpsCoordinate(
+  raw: string | null,
+  axis: "lat" | "lon",
+  explicitRef?: string | null,
+): number | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const dirMatch = /[NSEW]/i.exec(trimmed);
+  const dir = (dirMatch?.[0] ?? explicitRef?.trim().charAt(0) ?? "").toUpperCase();
+  const numbers = trimmed.match(/[+-]?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  if (numbers.length === 0 || numbers.some((n) => !Number.isFinite(n))) return null;
+
+  let value: number;
+  if (numbers.length === 1) {
+    value = numbers[0];
+  } else if (numbers.length === 2) {
+    const sign = numbers[0] < 0 ? -1 : 1;
+    value = sign * (Math.abs(numbers[0]) + Math.abs(numbers[1]) / 60);
+  } else {
+    const sign = numbers[0] < 0 ? -1 : 1;
+    value = sign * (Math.abs(numbers[0]) + Math.abs(numbers[1]) / 60 + Math.abs(numbers[2]) / 3600);
+  }
+
+  if (dir === "S" || dir === "W") {
+    value = -Math.abs(value);
+  } else if (dir === "N" || dir === "E") {
+    value = Math.abs(value);
+  }
+
+  const limit = axis === "lat" ? 90 : 180;
+  if (!Number.isFinite(value) || Math.abs(value) > limit) return null;
+  return value;
+}
+
+function parseXmpMetadata(xmpText: string, result: ExifInspectionResult) {
+  const latRaw = extractXmpField(xmpText, "exif:GPSLatitude");
+  const lonRaw = extractXmpField(xmpText, "exif:GPSLongitude");
+  if (!latRaw || !lonRaw) return;
+
+  const latRef = extractXmpField(xmpText, "exif:GPSLatitudeRef");
+  const lonRef = extractXmpField(xmpText, "exif:GPSLongitudeRef");
+  const latitude = parseXmpGpsCoordinate(latRaw, "lat", latRef);
+  const longitude = parseXmpGpsCoordinate(lonRaw, "lon", lonRef);
+  if (latitude === null || longitude === null) return;
+  if (latitude === 0 && longitude === 0) return;
+
+  addSection(result, "GPS");
+  result.tagCount += 2;
+  if (!result.gps) {
+    result.gps = {
+      latitude,
+      longitude,
+      formatted: formatGpsCoordinate(latitude, longitude),
+    };
   }
 }
 
@@ -424,9 +513,12 @@ function inspectJpeg(bytes: Uint8Array, result: ExifInspectionResult) {
       ) {
         result.estimatedMetadataBytes += segmentLength + 2;
         addSection(result, "XMP");
+        parseXmpMetadata(
+          utf8Decoder.decode(bytes.subarray(payloadStart, payloadStart + payloadLength)),
+          result,
+        );
       }
     } else if (marker === 0xe2 && readAscii(bytes, payloadStart, 11) === "ICC_PROFILE") {
-      result.estimatedMetadataBytes += segmentLength + 2;
       addSection(result, "ICC");
     } else if (marker === 0xed) {
       result.estimatedMetadataBytes += segmentLength + 2;
@@ -462,8 +554,8 @@ function inspectWebp(bytes: Uint8Array, result: ExifInspectionResult) {
     } else if (fourCc === "XMP ") {
       result.estimatedMetadataBytes += chunkSize + 8;
       addSection(result, "XMP");
+      parseXmpMetadata(utf8Decoder.decode(bytes.subarray(payloadStart, payloadEnd)), result);
     } else if (fourCc === "ICCP") {
-      result.estimatedMetadataBytes += chunkSize + 8;
       addSection(result, "ICC");
     }
 
@@ -487,7 +579,6 @@ function inspectPng(bytes: Uint8Array, result: ExifInspectionResult) {
       result.estimatedMetadataBytes += length + 12;
       parseTiffExif(bytes, payloadStart, result);
     } else if (type === "iCCP") {
-      result.estimatedMetadataBytes += length + 12;
       addSection(result, "ICC");
     } else if (type === "tIME" && length === 7) {
       result.estimatedMetadataBytes += length + 12;
@@ -504,6 +595,19 @@ function inspectPng(bytes: Uint8Array, result: ExifInspectionResult) {
         const key = cleanText(asciiDecoder.decode(payload.subarray(0, nulIndex)), 48);
         if (key === "XML:com.adobe.xmp") {
           addSection(result, "XMP");
+          if (type === "tEXt") {
+            parseXmpMetadata(utf8Decoder.decode(payload.subarray(nulIndex + 1)), result);
+          } else if (type === "iTXt" && payload[nulIndex + 1] !== 1) {
+            let pos = nulIndex + 3;
+            const langEnd = payload.indexOf(0, pos);
+            if (langEnd !== -1) {
+              const transEnd = payload.indexOf(0, langEnd + 1);
+              if (transEnd !== -1) pos = transEnd + 1;
+            }
+            if (pos < payload.length) {
+              parseXmpMetadata(utf8Decoder.decode(payload.subarray(pos)), result);
+            }
+          }
         } else {
           addSection(result, "PNG Text");
           result.tagCount += 1;

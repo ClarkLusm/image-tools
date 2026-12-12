@@ -207,4 +207,131 @@ describe("inspectImageMetadata", () => {
     expect(truncatedJpeg.format).toBe("jpeg");
     expect(truncatedJpeg.hasMetadata).toBe(false);
   });
+
+  it("treats ICC-only JPEG, WebP, and PNG images as clean privacy-wise", () => {
+    // JPEG APP2 ICC_PROFILE
+    const iccHeader = new TextEncoder().encode("ICC_PROFILE\0\x01\x01mockicc");
+    const segLen = iccHeader.length + 2;
+    const jpegIcc = new Uint8Array(2 + 2 + segLen + 2);
+    jpegIcc.set([0xff, 0xd8, 0xff, 0xe2, (segLen >> 8) & 0xff, segLen & 0xff], 0);
+    jpegIcc.set(iccHeader, 6);
+    jpegIcc.set([0xff, 0xd9], jpegIcc.length - 2);
+    const jpegResult = inspectImageMetadata(jpegIcc.buffer);
+    expect(jpegResult.format).toBe("jpeg");
+    expect(jpegResult.hasMetadata).toBe(false);
+    expect(jpegResult.hasColorProfile).toBe(true);
+    expect(jpegResult.sections).toEqual(["ICC"]);
+    expect(jpegResult.estimatedMetadataBytes).toBe(0);
+
+    // WebP ICCP
+    const iccChunk = new Uint8Array([1, 2, 3, 4]);
+    const riffSize = 4 + 8 + iccChunk.length;
+    const webpIcc = new Uint8Array(8 + riffSize);
+    const webpView = new DataView(webpIcc.buffer);
+    webpIcc.set(Buffer.from("RIFF"), 0);
+    webpView.setUint32(4, riffSize, true);
+    webpIcc.set(Buffer.from("WEBPICCP"), 8);
+    webpView.setUint32(16, iccChunk.length, true);
+    webpIcc.set(iccChunk, 20);
+    const webpResult = inspectImageMetadata(webpIcc.buffer);
+    expect(webpResult.format).toBe("webp");
+    expect(webpResult.hasMetadata).toBe(false);
+    expect(webpResult.hasColorProfile).toBe(true);
+    expect(webpResult.sections).toEqual(["ICC"]);
+    expect(webpResult.estimatedMetadataBytes).toBe(0);
+
+    // PNG iCCP
+    const cleanPng = Uint8Array.from(
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVR4nGP4z8DQgA8zjAwFAJKHX8FJV0QtAAAAAElFTkSuQmCC",
+        "base64",
+      ),
+    );
+    const iccpPayload = Buffer.from("sRGB\0\0\x78\x9c", "latin1");
+    const iccpChunk = new Uint8Array(12 + iccpPayload.length);
+    new DataView(iccpChunk.buffer).setUint32(0, iccpPayload.length, false);
+    iccpChunk.set(Buffer.from("iCCP"), 4);
+    iccpChunk.set(iccpPayload, 8);
+    const pngWithIccp = new Uint8Array(cleanPng.length + iccpChunk.length);
+    pngWithIccp.set(cleanPng.subarray(0, cleanPng.length - 12), 0);
+    pngWithIccp.set(iccpChunk, cleanPng.length - 12);
+    pngWithIccp.set(cleanPng.subarray(cleanPng.length - 12), cleanPng.length - 12 + iccpChunk.length);
+    const pngResult = inspectImageMetadata(pngWithIccp.buffer);
+    expect(pngResult.format).toBe("png");
+    expect(pngResult.hasMetadata).toBe(false);
+    expect(pngResult.hasColorProfile).toBe(true);
+    expect(pngResult.sections).toEqual(["ICC"]);
+    expect(pngResult.estimatedMetadataBytes).toBe(0);
+  });
+
+  it("does not report empty or zero-denominator EXIF GPS tags as a real location", () => {
+    const tiff = buildValidTiff();
+    const view = new DataView(tiff.buffer);
+    // Zero out denominators for Lat/Lon DMS rationals (offsets 216..263)
+    for (const off of [216, 224, 232, 240, 248, 256]) {
+      view.setUint32(off, 0, true);
+      view.setUint32(off + 4, 0, true);
+    }
+    const zeroDenResult = inspectImageMetadata(wrapInJpegApp1(tiff));
+    expect(zeroDenResult.hasMetadata).toBe(true);
+    expect(zeroDenResult.sections).toEqual(["EXIF"]);
+    expect(zeroDenResult.gps).toBeNull();
+
+    // All 0/1 placeholder with empty refs
+    const tiffZero = buildValidTiff();
+    const viewZero = new DataView(tiffZero.buffer);
+    tiffZero[106] = 0; // empty LatRef
+    tiffZero[130] = 0; // empty LonRef
+    for (const off of [216, 224, 232, 240, 248, 256]) {
+      viewZero.setUint32(off, 0, true);
+      viewZero.setUint32(off + 4, 1, true);
+    }
+    const zeroValResult = inspectImageMetadata(wrapInJpegApp1(tiffZero));
+    expect(zeroValResult.sections).toEqual(["EXIF"]);
+    expect(zeroValResult.gps).toBeNull();
+  });
+
+  it("detects GPS coordinates embedded in XMP (attributes and elements) for JPEG and WebP", () => {
+    const xmpAttrPacket =
+      "http://ns.adobe.com/xap/1.0/\0" +
+      '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+      '<rdf:Description xmlns:exif="http://ns.adobe.com/exif/1.0/" exif:GPSLatitude="10,45.0N" exif:GPSLongitude="106,40.0E"/>' +
+      "</rdf:RDF></x:xmpmeta>";
+    const xmpBytes = new TextEncoder().encode(xmpAttrPacket);
+    const segLen = xmpBytes.length + 2;
+    const jpeg = new Uint8Array(2 + 2 + segLen + 2);
+    jpeg.set([0xff, 0xd8, 0xff, 0xe1, (segLen >> 8) & 0xff, segLen & 0xff], 0);
+    jpeg.set(xmpBytes, 6);
+    jpeg.set([0xff, 0xd9], jpeg.length - 2);
+
+    const jpegResult = inspectImageMetadata(jpeg.buffer);
+    expect(jpegResult.hasMetadata).toBe(true);
+    expect(jpegResult.sections).toEqual(["XMP", "GPS"]);
+    expect(jpegResult.gps?.latitude).toBeCloseTo(10.75, 4);
+    expect(jpegResult.gps?.longitude).toBeCloseTo(106.6667, 3);
+    expect(jpegResult.gps?.formatted).toContain("N");
+    expect(jpegResult.gps?.formatted).toContain("E");
+
+    const xmpElemPacket = new TextEncoder().encode(
+      '<x:xmpmeta><rdf:Description xmlns:exif="http://ns.adobe.com/exif/1.0/">' +
+        "<exif:GPSLatitude>37,46.494S</exif:GPSLatitude>" +
+        "<exif:GPSLongitude>122,25.164W</exif:GPSLongitude>" +
+        "</rdf:Description></x:xmpmeta>",
+    );
+    const pad = xmpElemPacket.length % 2;
+    const riffSize = 4 + 8 + xmpElemPacket.length + pad;
+    const webp = new Uint8Array(8 + riffSize);
+    const webpView = new DataView(webp.buffer);
+    webp.set(Buffer.from("RIFF"), 0);
+    webpView.setUint32(4, riffSize, true);
+    webp.set(Buffer.from("WEBPXMP "), 8);
+    webpView.setUint32(16, xmpElemPacket.length, true);
+    webp.set(xmpElemPacket, 20);
+
+    const webpResult = inspectImageMetadata(webp.buffer);
+    expect(webpResult.hasMetadata).toBe(true);
+    expect(webpResult.sections).toEqual(["XMP", "GPS"]);
+    expect(webpResult.gps?.latitude).toBeCloseTo(-37.7749, 4);
+    expect(webpResult.gps?.longitude).toBeCloseTo(-122.4194, 4);
+  });
 });

@@ -72,4 +72,34 @@ describe("SEO entries are translatable", () => {
     ];
     expect(new Set(slugs).size).toBe(slugs.length);
   });
+
+  const newSlugs = new Set([
+    "30kb",
+    "40kb",
+    "shopee-product",
+    "tiktok-shop",
+    "passport-photo",
+    "visa-application",
+    "cv-resume",
+  ]);
+  const newEntryStrings = [
+    ...COMPRESS_SIZE_ENTRIES,
+    ...COMPRESS_USE_CASE_ENTRIES,
+  ]
+    .filter((entry) => newSlugs.has(entry.slug))
+    .flatMap((entry) => [
+      ...entry.howTo,
+      ...entry.faqs.flatMap((faq) => [faq.q, faq.a]),
+    ]);
+
+  it.each([
+    ["vi", viLookup],
+    ["de", deLookup],
+  ] as const)("has a %s translation for every howTo and faqs entry of the 7 new slugs", (locale, lookup) => {
+    const missing = newEntryStrings.filter(
+      (text) => translateLookupText(text, locale, lookup as Record<string, string>) === text,
+    );
+
+    expect(missing).toEqual([]);
+  });
 });

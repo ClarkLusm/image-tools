@@ -178,11 +178,17 @@ export function ExifInspectionPanel({
                         vi: "File có chứa thẻ dữ liệu ẩn. Hãy làm sạch ảnh để gỡ toàn bộ metadata.",
                         de: "Eingebettete Datei-Tags gefunden. Bereinige das Bild, um sie zu entfernen.",
                       })
-                    : pickText(locale, {
-                        en: "This image already looks clean, or you can re-encode a fresh copy anyway.",
-                        vi: "Ảnh này khá sạch, hoặc bạn vẫn có thể xuất lại một bản sao mới hoàn toàn.",
-                        de: "Dieses Bild wirkt bereits sauber, du kannst dennoch eine frische Kopie exportieren.",
-                      })}
+                    : inspection.hasColorProfile
+                      ? pickText(locale, {
+                          en: "No private metadata found (only an ICC color profile is present). You can still re-encode a fresh copy.",
+                          vi: "Không có metadata riêng tư (chỉ có hồ sơ màu ICC). Bạn vẫn có thể xuất lại một bản sao mới hoàn toàn.",
+                          de: "Keine privaten Metadaten gefunden (nur ein ICC-Farbprofil ist vorhanden). Du kannst dennoch eine frische Kopie exportieren.",
+                        })
+                      : pickText(locale, {
+                          en: "This image already looks clean, or you can re-encode a fresh copy anyway.",
+                          vi: "Ảnh này khá sạch, hoặc bạn vẫn có thể xuất lại một bản sao mới hoàn toàn.",
+                          de: "Dieses Bild wirkt bereits sauber, du kannst dennoch eine frische Kopie exportieren.",
+                        })}
               </p>
             </div>
           </div>
@@ -193,12 +199,22 @@ export function ExifInspectionPanel({
               {inspection.sections.map((section) => (
                 <span
                   key={section}
-                  className="rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-foreground"
+                  className={
+                    section === "ICC"
+                      ? "rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                      : "rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-foreground"
+                  }
                 >
-                  {section}
+                  {section === "ICC"
+                    ? pickText(locale, {
+                        en: "ICC (Color profile)",
+                        vi: "ICC (Hồ sơ màu)",
+                        de: "ICC (Farbprofil)",
+                      })
+                    : section}
                 </span>
               ))}
-              {inspection.estimatedMetadataBytes > 0 && (
+              {hasMetadata && inspection.estimatedMetadataBytes > 0 && (
                 <span className="text-[11px] text-muted-foreground">
                   · ~{formatBytes(inspection.estimatedMetadataBytes)}
                 </span>

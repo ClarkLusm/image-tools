@@ -81,23 +81,64 @@ export default function RemoveMetadataClient() {
     before: ExifInspectionResult | null,
     after: ExifInspectionResult,
   ): string {
-    if (!after.hasMetadata) {
-      if (before?.gps) {
+    if (after.hasMetadata) {
+      const remaining = after.sections
+        .filter((section) => section !== "ICC")
+        .join(", ");
+      if (after.gps) {
         return pickText(locale, {
-          en: "Verified clean: GPS coordinates and EXIF metadata were stripped from the exported copy.",
-          vi: "Đã xác minh sạch: Tọa độ GPS và toàn bộ metadata EXIF đã được xóa khỏi bản xuất.",
-          de: "Geprüft sauber: GPS-Koordinaten und EXIF-Metadaten wurden aus der Exportdatei entfernt.",
+          en: `Warning: GPS coordinates and embedded metadata (${remaining || "EXIF"}) were still detected in the exported file. Try exporting in another format such as PNG.`,
+          vi: `Cảnh báo: Tọa độ GPS và metadata ẩn (${remaining || "EXIF"}) vẫn còn trong tệp xuất ra. Hãy thử xuất sang định dạng khác như PNG.`,
+          de: `Warnung: GPS-Koordinaten und eingebettete Metadaten (${remaining || "EXIF"}) wurden in der Exportdatei noch gefunden. Versuche ein anderes Format wie PNG.`,
         });
       }
-      if (before?.hasMetadata) {
-        return pickText(locale, {
-          en: "Verified clean: 0 embedded metadata tags remain in the exported image.",
-          vi: "Đã xác minh sạch: Không còn thẻ metadata nhúng nào trong ảnh xuất ra.",
-          de: "Geprüft sauber: Keine eingebetteten Metadaten-Tags mehr in der Exportdatei.",
-        });
-      }
+      return pickText(locale, {
+        en: `Warning: Embedded metadata (${remaining || "tags"}) is still present in the exported file.`,
+        vi: `Cảnh báo: Tệp xuất ra vẫn còn metadata riêng tư (${remaining || "thẻ ẩn"}).`,
+        de: `Warnung: Eingebettete Metadaten (${remaining || "Tags"}) sind in der exportierten Datei weiterhin vorhanden.`,
+      });
     }
-    return limitation;
+
+    const hasIcc = after.hasColorProfile || after.sections.includes("ICC");
+    if (before?.gps) {
+      return hasIcc
+        ? pickText(locale, {
+            en: "Verified clean: GPS coordinates and EXIF metadata were stripped from the exported copy (only the ICC color profile remains).",
+            vi: "Đã xác minh sạch: Tọa độ GPS và metadata EXIF đã được xóa khỏi bản xuất (chỉ giữ lại hồ sơ màu ICC).",
+            de: "Geprüft sauber: GPS-Koordinaten und EXIF-Metadaten wurden aus der Exportdatei entfernt (nur das ICC-Farbprofil bleibt erhalten).",
+          })
+        : pickText(locale, {
+            en: "Verified clean: GPS coordinates and EXIF metadata were stripped from the exported copy.",
+            vi: "Đã xác minh sạch: Tọa độ GPS và toàn bộ metadata EXIF đã được xóa khỏi bản xuất.",
+            de: "Geprüft sauber: GPS-Koordinaten und EXIF-Metadaten wurden aus der Exportdatei entfernt.",
+          });
+    }
+
+    if (before?.hasMetadata) {
+      return hasIcc
+        ? pickText(locale, {
+            en: "Verified clean: Private metadata was stripped from the exported image (only the ICC color profile remains).",
+            vi: "Đã xác minh sạch: Metadata riêng tư đã được xóa khỏi ảnh xuất ra (chỉ giữ lại hồ sơ màu ICC).",
+            de: "Geprüft sauber: Private Metadaten wurden aus dem exportierten Bild entfernt (nur das ICC-Farbprofil bleibt erhalten).",
+          })
+        : pickText(locale, {
+            en: "Verified clean: 0 embedded metadata tags remain in the exported image.",
+            vi: "Đã xác minh sạch: Không còn thẻ metadata nhúng nào trong ảnh xuất ra.",
+            de: "Geprüft sauber: Keine eingebetteten Metadaten-Tags mehr in der Exportdatei.",
+          });
+    }
+
+    return hasIcc
+      ? pickText(locale, {
+          en: "Verified clean: No private metadata found in the exported copy (only the ICC color profile is present).",
+          vi: "Đã xác minh sạch: Không có metadata riêng tư trong ảnh xuất ra (chỉ có hồ sơ màu ICC).",
+          de: "Geprüft sauber: Keine privaten Metadaten in der Exportdatei gefunden (nur das ICC-Farbprofil ist vorhanden).",
+        })
+      : pickText(locale, {
+          en: "Verified clean: 0 embedded metadata tags in the exported image.",
+          vi: "Đã xác minh sạch: Không có thẻ metadata nhúng nào trong ảnh xuất ra.",
+          de: "Geprüft sauber: Keine eingebetteten Metadaten-Tags in der Exportdatei.",
+        });
   }
 
   return (
