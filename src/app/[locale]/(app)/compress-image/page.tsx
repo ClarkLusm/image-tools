@@ -191,6 +191,36 @@ export default async function Page({
               >
                 LinkedIn banner
               </Link>
+              <Link
+                href="/compress-image/for/shopee-product"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              >
+                Shopee product
+              </Link>
+              <Link
+                href="/compress-image/for/tiktok-shop"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              >
+                TikTok Shop
+              </Link>
+              <Link
+                href="/compress-image/for/passport-photo"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              >
+                Passport photo
+              </Link>
+              <Link
+                href="/compress-image/for/visa-application"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              >
+                Visa portal
+              </Link>
+              <Link
+                href="/compress-image/for/cv-resume"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/40 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              >
+                CV & resume
+              </Link>
             </div>
           </section>
 

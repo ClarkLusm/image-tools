@@ -6,12 +6,16 @@ import { buildLocaleUrl, buildLanguageAlternates, localizeBreadcrumbUrl } from "
 const base = "https://optimges.example.test";
 
 describe("SEO route contracts", () => {
-  it("lists 150 unique indexable URLs, including all use cases and blog posts once per locale", () => {
+  it("lists 177 unique indexable URLs, including all use cases, SVG subpages, and blog posts once per locale", () => {
     const urls = sitemap().map(entry => entry.url);
-    expect(urls).toHaveLength(150);
+    expect(urls).toHaveLength(177);
     expect(new Set(urls).size).toBe(urls.length);
     for (const locale of ["en", "vi", "de"] as const) {
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/compress-image/for/gmail"))).toHaveLength(1);
+      expect(urls.filter(url => url === buildLocaleUrl(locale, "/compress-image/for/shopee-product"))).toHaveLength(1);
+      expect(urls.filter(url => url === buildLocaleUrl(locale, "/compress-image/for/passport-photo"))).toHaveLength(1);
+      expect(urls.filter(url => url === buildLocaleUrl(locale, "/compress-image-to/30kb"))).toHaveLength(1);
+      expect(urls.filter(url => url === buildLocaleUrl(locale, "/convert-to-svg/png"))).toHaveLength(1);
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/image-workflow"))).toHaveLength(1);
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/blog"))).toHaveLength(1);
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/blog/webp-vs-jpg-vs-png"))).toHaveLength(1);

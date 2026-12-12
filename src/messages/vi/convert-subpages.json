@@ -1,0 +1,656 @@
+{
+  "webp-to-png": {
+    "metaTitle": "Chuyển WebP sang PNG online miễn phí — Giữ nền trong suốt (Hàng loạt)",
+    "metaDescription": "Chuyển ảnh WebP sang PNG lossless online miễn phí. Giữ nguyên nền trong suốt, chuyển hàng loạt nhiều file WebP trên trình duyệt và tải ZIP.",
+    "title": "WebP sang PNG",
+    "description": "Chuyển hàng loạt ảnh WebP sang PNG không mất dữ liệu ngay trên trình duyệt, giữ nền trong suốt.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang PNG",
+      "current": "WebP sang PNG"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển WebP sang PNG",
+      "note": "PNG giữ nguyên độ nét từng pixel và đầy đủ kênh nền trong suốt."
+    },
+    "steps": [
+      {
+        "title": "Tải lên một hoặc nhiều file WebP",
+        "description": "Chọn ảnh WebP tải về từ web đơn lẻ hoặc kéo thả cả lô nhiều ảnh."
+      },
+      {
+        "title": "Chuyển sang PNG không mất dữ liệu",
+        "description": "Trình duyệt giải mã từng pixel WebP sang PNG sạch sẽ và bảo toàn nền trong suốt."
+      },
+      {
+        "title": "Tải PNG hoặc gói ZIP",
+        "description": "Lưu từng file PNG ngay lập tức hoặc tải toàn bộ lô ảnh trong một file ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Chuyển WebP sang PNG có giữ được nền trong suốt không?",
+        "a": "Có. Cả WebP lẫn PNG đều hỗ trợ đầy đủ kênh alpha, nên logo, sticker và ảnh tách nền vẫn giữ nguyên nền trong suốt mà không bị lấp trắng."
+      },
+      {
+        "q": "Khi nào nên chuyển WebP sang PNG thay vì JPG?",
+        "a": "Hãy chọn PNG khi ảnh có nền trong suốt, nhiều chữ UI sắc nét, logo hoặc cần đưa vào Photoshop, Figma, Canva chỉnh sửa tiếp. Chọn WebP sang JPG khi muốn file ảnh chụp nhẹ hơn để gửi email hoặc chèn tài liệu."
+      },
+      {
+        "q": "Có thể chuyển hàng loạt nhiều ảnh WebP sang PNG không?",
+        "a": "Có. Bạn có thể thả nhiều file .webp cùng lúc; toàn bộ được chuyển đổi cục bộ trên trình duyệt và tải về chung trong một file ZIP."
+      },
+      {
+        "q": "Vì sao file PNG đầu ra nặng hơn file WebP gốc?",
+        "a": "WebP sử dụng thuật toán nén web hiện đại còn PNG nén không mất dữ liệu (lossless). Đổi sang PNG giúp bạn có file tương thích mọi phần mềm thiết kế và không phát sinh nhiễu nén mới."
+      },
+      {
+        "q": "Ảnh WebP của tôi có bị upload lên server không?",
+        "a": "Không. Quy trình chuyển WebP sang PNG chạy 100% cục bộ ngay trên trình duyệt của bạn."
+      }
+    ],
+    "relatedTools": [
+      { "name": "WebP sang JPG", "path": "/convert-to-jpg/webp" },
+      { "name": "PNG sang WebP", "path": "/convert-to-webp/png" },
+      { "name": "Chuyển sang PNG", "path": "/convert-to-png" },
+      { "name": "Nén ảnh", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Khi nào nên chuyển WebP sang PNG?",
+      "description": "Website thường trả ảnh dạng WebP cho nhẹ, nhưng phần mềm thiết kế, trình chỉnh sửa cũ và kho icon nền trong suốt lại thường yêu cầu PNG. Bạn có thể đổi sang PNG sạch chỉ trong vài giây."
+    },
+    "highlights": [
+      {
+        "title": "Giữ nguyên nền trong suốt",
+        "description": "Sticker, icon và ảnh tách nền vẫn giữ độ trong suốt sau khi chuyển đổi."
+      },
+      {
+        "title": "Chất lượng Lossless",
+        "description": "Xuất file PNG sắc nét, không phát sinh nhiễu nén kiểu JPEG."
+      },
+      {
+        "title": "Chuyển hàng loạt sang PNG",
+        "description": "Chuyển nhiều file WebP cùng lúc và tải về trong một gói ZIP duy nhất."
+      },
+      {
+        "title": "100% riêng tư trên trình duyệt",
+        "description": "Ảnh không rời khỏi thiết bị của bạn — xử lý cục bộ trong tích tắc."
+      }
+    ],
+    "sections": [
+      {
+        "title": "So sánh WebP sang PNG và WebP sang JPG",
+        "paragraphs": [
+          "Nếu ảnh WebP tải về là logo trong suốt, đồ họa giao diện hoặc ảnh chụp màn hình nhiều chữ nhỏ, hãy chuyển sang PNG tại đây để viền chữ sắc nét và giữ được nền trong suốt.",
+          "Nếu đó là ảnh chụp thông thường không cần trong suốt và bạn muốn file nhẹ để gửi email hay chèn slide, hãy dùng [WebP sang JPG](/convert-to-jpg/webp)."
+        ]
+      },
+      {
+        "title": "Tối ưu lại PNG sau khi chỉnh sửa xong",
+        "paragraphs": [
+          "Khi đã chỉnh sửa xong trong phần mềm thiết kế, đừng quên file PNG gốc khá nặng cho website. Bạn có thể chuyển ngược về bản web nhẹ bằng [PNG sang WebP](/convert-to-webp/png), hoặc chỉnh kích thước và dung lượng qua [Đổi kích thước ảnh](/resize-image) và [Nén ảnh](/compress-image)."
+        ]
+      }
+    ]
+  },
+  "jpg-to-png": {
+    "metaTitle": "Chuyển JPG sang PNG online miễn phí — Lossless & Hàng loạt",
+    "metaDescription": "Chuyển ảnh JPG, JPEG sang PNG lossless online miễn phí. Hỗ trợ chuyển hàng loạt trên trình duyệt để chỉnh sửa đồ họa, lưu trữ hoặc tách nền.",
+    "title": "JPG sang PNG",
+    "description": "Chuyển hàng loạt ảnh chụp JPG sang file PNG lossless ngay trên trình duyệt.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang PNG",
+      "current": "JPG sang PNG"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển JPG sang PNG",
+      "note": "PNG giữ nguyên chất lượng hiện có và tránh mất nét thêm khi chỉnh sửa tiếp."
+    },
+    "steps": [
+      {
+        "title": "Tải lên một hoặc nhiều ảnh JPG",
+        "description": "Chọn ảnh JPG/JPEG lẻ hoặc kéo thả cả lô ảnh vào công cụ."
+      },
+      {
+        "title": "Chuyển sang định dạng PNG lossless",
+        "description": "Trình duyệt giải mã từng ảnh JPEG và tạo bản sao PNG không mất dữ liệu."
+      },
+      {
+        "title": "Tải file PNG hoặc gói ZIP",
+        "description": "Lưu từng file PNG riêng lẻ hoặc tải toàn bộ ảnh trong một file ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Chuyển JPG sang PNG có làm ảnh nét hơn không?",
+        "a": "Không công cụ nào khôi phục được chi tiết đã mất khi lưu JPG, nhưng chuyển JPG sang PNG giúp khóa chất lượng hiện tại để tránh mờ thêm khi bạn chỉnh sửa và lưu lại nhiều lần."
+      },
+      {
+        "q": "Đổi JPG sang PNG có tự động xóa nền không?",
+        "a": "Không — file JPG vốn không có dữ liệu nền trong suốt, nên chỉ đổi định dạng sẽ giữ nguyên nền cũ. Nếu muốn tách nền trong suốt, hãy dùng công cụ Xóa nền ngay sau đó."
+      },
+      {
+        "q": "Có thể chuyển hàng loạt nhiều ảnh JPG sang PNG không?",
+        "a": "Có. Chọn hoặc kéo thả nhiều ảnh JPG/JPEG cùng lúc, chuyển đổi cục bộ trên trình duyệt và tải tất cả file PNG trong một file ZIP."
+      },
+      {
+        "q": "Vì sao file PNG nặng hơn ảnh JPG ban đầu?",
+        "a": "JPG nén có mất dữ liệu để giảm dung lượng ảnh chụp, còn PNG nén không mất dữ liệu (lossless). Dung lượng tăng lên để đổi lấy độ ổn định khi chỉnh sửa."
+      },
+      {
+        "q": "Ảnh JPG của tôi có bị gửi lên máy chủ không?",
+        "a": "Không. Toàn bộ quá trình chuyển JPG sang PNG chạy trực tiếp trên trình duyệt."
+      }
+    ],
+    "relatedTools": [
+      { "name": "PNG sang JPG", "path": "/convert-to-jpg/png" },
+      { "name": "Xóa nền", "path": "/remove-background" },
+      { "name": "JPG sang WebP", "path": "/convert-to-webp/jpg" },
+      { "name": "Nén ảnh", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Vì sao cần chuyển JPG sang PNG?",
+      "description": "Mỗi lần chỉnh sửa và lưu đè file JPG, nhiễu nén lại tăng lên. Chuyển JPG sang PNG giúp khóa chất lượng hiện tại trong định dạng lossless trước khi retouch, chèn chữ hoặc tách nền."
+    },
+    "highlights": [
+      {
+        "title": "Không giảm chất lượng thêm",
+        "description": "Tạo bản PNG gốc trước khi cắt ghép, chú thích hoặc chỉnh sửa lặp lại nhiều lần."
+      },
+      {
+        "title": "Sẵn sàng cho nền trong suốt",
+        "description": "Chuẩn bị định dạng PNG trước khi tách nền hoặc xếp lớp trong phần mềm thiết kế."
+      },
+      {
+        "title": "Chuyển JPG hàng loạt",
+        "description": "Đổi nhiều ảnh JPEG cùng lúc và xuất thành một gói ZIP gọn gàng."
+      },
+      {
+        "title": "Xử lý riêng tư trên trình duyệt",
+        "description": "Ảnh nằm nguyên trên máy tính hoặc điện thoại — không hàng chờ upload."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Bước tiếp theo để tách nền trong suốt",
+        "paragraphs": [
+          "Rất nhiều người chuyển JPG sang PNG vì cần ảnh sản phẩm hoặc chân dung nền trong suốt. Sau khi đổi định dạng, bạn có thể tách nền ngay bằng [Xóa nền](/remove-background).",
+          "Nếu bạn chỉ muốn file web nhẹ hơn thay vì PNG dung lượng lớn, hãy thử [JPG sang WebP](/convert-to-webp/jpg)."
+        ]
+      },
+      {
+        "title": "Đổi lại định dạng nhẹ khi xuất bản",
+        "paragraphs": [
+          "Sau khi chỉnh sửa xong, bạn có thể chuyển file PNG nặng về định dạng nhẹ để chia sẻ bằng [PNG sang JPG](/convert-to-jpg/png) hoặc giảm dung lượng qua [Nén ảnh](/compress-image)."
+        ]
+      }
+    ]
+  },
+  "svg-to-png": {
+    "metaTitle": "Chuyển SVG sang PNG online miễn phí — Giữ nền trong suốt (Hàng loạt)",
+    "metaDescription": "Chuyển file vector SVG sang ảnh PNG sắc nét online miễn phí. Giữ nguyên nền trong suốt, chuyển hàng loạt nhiều file SVG trên trình duyệt và tải ZIP.",
+    "title": "SVG sang PNG",
+    "description": "Chuyển file vector SVG sang ảnh PNG nền trong suốt ngay trên trình duyệt.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang PNG",
+      "current": "SVG sang PNG"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển SVG sang PNG",
+      "note": "SVG được raster hóa theo kích thước gốc và giữ nguyên nền trong suốt."
+    },
+    "steps": [
+      {
+        "title": "Tải lên một hoặc nhiều file SVG",
+        "description": "Chọn icon, logo hoặc hình minh họa SVG đơn lẻ hay theo lô nhiều file."
+      },
+      {
+        "title": "Render sang PNG nền trong suốt",
+        "description": "Trình duyệt dựng mã vector SVG thành ảnh PNG sắc nét với nền trong suốt sạch sẽ."
+      },
+      {
+        "title": "Tải PNG hoặc gói ZIP",
+        "description": "Lưu từng ảnh PNG riêng lẻ hoặc tải trọn bộ icon trong một file ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Chuyển SVG sang PNG có giữ nền trong suốt không?",
+        "a": "Có. Trừ khi file SVG tự vẽ sẵn một khung nền màu, ảnh PNG xuất ra luôn giữ nguyên nền trong suốt."
+      },
+      {
+        "q": "Vì sao cần chuyển SVG sang PNG?",
+        "a": "Nhiều mạng xã hội, trình email, phiên bản PowerPoint/Word, biểu mẫu tải lên và ứng dụng chat chặn file .svg vì lý do bảo mật. Đổi SVG sang PNG giúp ảnh dùng được ở mọi nơi."
+      },
+      {
+        "q": "Ảnh PNG xuất ra có kích thước bao nhiêu?",
+        "a": "SVG được xuất theo kích thước viewBox/width/height tự nhiên trong file. Nếu bạn cần kích thước lớn hơn hoặc đúng chuẩn banner/icon, hãy chỉnh tiếp bằng Đổi kích thước ảnh."
+      },
+      {
+        "q": "Có thể chuyển hàng loạt cả thư mục icon SVG sang PNG không?",
+        "a": "Có. Kéo thả nhiều file .svg vào cùng lúc và tải toàn bộ ảnh PNG về trong một file ZIP."
+      },
+      {
+        "q": "File SVG có bị tải lên server không?",
+        "a": "Không. Toàn bộ quá trình chuyển SVG sang PNG chạy cục bộ ngay trên trình duyệt."
+      }
+    ],
+    "relatedTools": [
+      { "name": "SVG sang WebP", "path": "/convert-to-webp/svg" },
+      { "name": "SVG sang JPG", "path": "/convert-to-jpg/svg" },
+      { "name": "Đổi kích thước ảnh", "path": "/resize-image" },
+      { "name": "Chuyển sang SVG", "path": "/convert-to-svg" }
+    ],
+    "quickGuide": {
+      "title": "Biến vector SVG thành ảnh PNG trong suốt dùng được mọi nơi",
+      "description": "SVG rất tốt trên website, nhưng email, slide thuyết trình và các trang tải ảnh thường yêu cầu PNG. Xuất logo và icon sang PNG nhanh chóng với nền trong suốt sạch sẽ."
+    },
+    "highlights": [
+      {
+        "title": "Giữ nền trong suốt",
+        "description": "Xuất logo và icon UI lên nền PNG trong suốt không bị đóng khung trắng."
+      },
+      {
+        "title": "Xuất icon hàng loạt",
+        "description": "Chuyển nhiều file SVG cùng lúc và tải về trọn bộ trong một gói ZIP."
+      },
+      {
+        "title": "Tương thích mọi ứng dụng",
+        "description": "Chèn mượt vào Docs, Slides, Notion, Canva và bài đăng mạng xã hội."
+      },
+      {
+        "title": "Riêng tư trên trình duyệt",
+        "description": "Logo thương hiệu nằm nguyên trên máy bạn — không tải lên máy chủ."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Chọn SVG sang PNG, WebP hay JPG?",
+        "paragraphs": [
+          "Chọn SVG sang PNG khi bạn cần nền trong suốt cho slide, ảnh ghép mạng xã hội hoặc đưa vào phần mềm thiết kế. Nếu ưu tiên tốc độ web mà vẫn giữ trong suốt, hãy dùng [SVG sang WebP](/convert-to-webp/svg).",
+          "Nếu cần nền trắng gọn nhẹ để gửi tài liệu hoặc nộp hồ sơ, hãy dùng [SVG sang JPG](/convert-to-jpg/svg)."
+        ]
+      },
+      {
+        "title": "Chỉnh đúng kích thước hoặc chuyển ngược sang Vector",
+        "paragraphs": [
+          "Sau khi xuất từ SVG, bạn có thể phóng/thu đúng kích thước mong muốn bằng [Đổi kích thước ảnh](/resize-image) hoặc tối ưu dung lượng với [Nén ảnh](/compress-image). Ngược lại, nếu có logo ảnh cần dò nét thành vector, hãy dùng [Chuyển sang SVG](/convert-to-svg)."
+        ]
+      }
+    ]
+  },
+  "svg-to-jpg": {
+    "metaTitle": "Chuyển SVG sang JPG online miễn phí — Vector sang JPEG (Hàng loạt)",
+    "metaDescription": "Chuyển file vector SVG sang ảnh JPG tiêu chuẩn online miễn phí. Xuất SVG trên nền trắng sạch ngay trên trình duyệt với thanh chỉnh chất lượng.",
+    "title": "SVG sang JPG",
+    "description": "Chuyển đồ họa vector SVG sang file JPG gọn nhẹ, tùy chỉnh chất lượng.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang JPG",
+      "current": "SVG sang JPG"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển SVG sang JPG",
+      "note": "Vùng trong suốt của SVG sẽ được lấp bằng nền trắng sạch khi xuất JPG."
+    },
+    "steps": [
+      {
+        "title": "Tải lên một hoặc nhiều file SVG",
+        "description": "Chọn hình minh họa, huy hiệu hoặc sơ đồ SVG cần chuyển sang JPG."
+      },
+      {
+        "title": "Chỉnh chất lượng JPEG",
+        "description": "Giữ chất lượng 90–95% để đường nét vector và chữ viết luôn sắc nét."
+      },
+      {
+        "title": "Tải JPG hoặc gói ZIP",
+        "description": "Lưu từng file .jpg tiêu chuẩn hoặc tải cả lô trong một file ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Vùng nền trong suốt của SVG sẽ thành gì khi đổi sang JPG?",
+        "a": "Vì JPG không hỗ trợ nền trong suốt, vùng trống của SVG sẽ tự động được lấp bằng nền trắng sạch. Nếu muốn giữ nền trong suốt, hãy chọn SVG sang PNG hoặc SVG sang WebP."
+      },
+      {
+        "q": "Làm sao để đường nét SVG không bị mờ khi xuất JPG?",
+        "a": "Hãy giữ thanh chất lượng JPEG ở mức 90%–95%. Chất lượng cao giúp hạn chế nhiễu nén quanh các nét mảnh và chữ viết trên sơ đồ."
+      },
+      {
+        "q": "Có thể chuyển hàng loạt nhiều file SVG sang JPG không?",
+        "a": "Có. Thả nhiều file SVG cùng lúc, trình duyệt sẽ chuyển đổi tất cả và cho phép tải chung thành một file ZIP."
+      },
+      {
+        "q": "Ảnh JPG xuất ra có kích thước bao nhiêu?",
+        "a": "SVG được dựng theo kích thước viewBox/width/height gốc của file. Bạn có thể chỉnh lại đúng kích thước pixel sau đó bằng Đổi kích thước ảnh."
+      },
+      {
+        "q": "File SVG có bị upload lên server không?",
+        "a": "Không. Công cụ SVG sang JPG chạy hoàn toàn cục bộ trên trình duyệt."
+      }
+    ],
+    "relatedTools": [
+      { "name": "SVG sang PNG", "path": "/convert-to-png/svg" },
+      { "name": "SVG sang WebP", "path": "/convert-to-webp/svg" },
+      { "name": "Đổi kích thước ảnh", "path": "/resize-image" },
+      { "name": "Nén ảnh", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Biến hình minh họa SVG thành file JPG nhẹ, tương thích mọi nơi",
+      "description": "Khi biểu mẫu nộp file, sàn thương mại điện tử hoặc tài liệu chỉ nhận định dạng JPG trên nền trắng, SVG sang JPG giúp bạn tạo bản raster tương thích chỉ trong vài giây."
+    },
+    "highlights": [
+      {
+        "title": "Nền trắng gọn gàng",
+        "description": "Vùng nền trong suốt của SVG tự động xuất lên nền trắng sạch sẽ."
+      },
+      {
+        "title": "Tùy chỉnh chất lượng",
+        "description": "Đặt chất lượng JPEG tới 95% để chữ và đường nét sơ đồ luôn sắc."
+      },
+      {
+        "title": "Chuyển SVG hàng loạt",
+        "description": "Chuyển nhiều file SVG cùng lúc và xuất toàn bộ thành một gói ZIP."
+      },
+      {
+        "title": "100% riêng tư trên trình duyệt",
+        "description": "Chạy trực tiếp trên thiết bị của bạn mà không tải file lên mạng."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Khi nào nên dùng SVG sang PNG thay cho JPG?",
+        "paragraphs": [
+          "Nếu logo SVG của bạn cần đặt lên nền màu, giao diện tối hoặc ảnh sản phẩm, hãy tránh nền trắng của JPG và dùng [SVG sang PNG](/convert-to-png/svg) hoặc [SVG sang WebP](/convert-to-webp/svg) để giữ nền trong suốt."
+        ]
+      },
+      {
+        "title": "Chỉnh kích thước & giới hạn dung lượng",
+        "paragraphs": [
+          "Cần đúng chiều rộng cho banner hoặc giới hạn KB khắt khe cho biểu mẫu tải lên? Tiếp tục ngay với [Đổi kích thước ảnh](/resize-image) hoặc [Nén ảnh](/compress-image) sau khi xuất."
+        ]
+      }
+    ]
+  },
+  "svg-to-webp": {
+    "metaTitle": "Chuyển SVG sang WebP online miễn phí — Giữ nền trong suốt (Hàng loạt)",
+    "metaDescription": "Chuyển đồ họa vector SVG sang ảnh WebP nhẹ online miễn phí. Giữ nguyên nền trong suốt, chuyển hàng loạt trên trình duyệt và tải ZIP.",
+    "title": "SVG sang WebP",
+    "description": "Chuyển đồ họa SVG sang ảnh WebP gọn nhẹ, giữ nền trong suốt ngay trên trình duyệt.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang WebP",
+      "current": "SVG sang WebP"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển SVG sang WebP",
+      "note": "SVG giữ nguyên nền trong suốt; đặt 90–95% chất lượng để viền vector sắc nét."
+    },
+    "steps": [
+      {
+        "title": "Tải lên một hoặc nhiều file SVG",
+        "description": "Chọn hình minh họa, huy hiệu hoặc đồ họa SVG đơn lẻ hay theo lô."
+      },
+      {
+        "title": "Chọn chất lượng WebP",
+        "description": "Giữ mức 90–95% để viền vector rõ nét mà file vẫn nhẹ hơn PNG nhiều."
+      },
+      {
+        "title": "Tải WebP hoặc gói ZIP",
+        "description": "Lưu từng file WebP hoặc xuất toàn bộ lô ảnh thành một file ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Chuyển SVG sang WebP có giữ nền trong suốt không?",
+        "a": "Có. Giống như PNG, WebP bảo toàn đầy đủ kênh alpha nên logo và hình minh họa SVG không có nền sẽ vẫn giữ nền trong suốt."
+      },
+      {
+        "q": "Vì sao nên đổi SVG sang WebP thay vì giữ nguyên SVG?",
+        "a": "Icon đơn giản rất hợp để nhúng SVG trực tiếp, nhưng các hình minh họa xuất từ Figma hay Illustrator có hàng nghìn đường nét thường rất nặng hoặc bị WordPress/CMS chặn upload. Đổi sang WebP cho file nhẹ hơn và dễ đăng hơn."
+      },
+      {
+        "q": "Có thể chuyển hàng loạt nhiều file SVG sang WebP không?",
+        "a": "Có. Kéo thả nhiều file .svg cùng lúc, chuyển đổi cục bộ trên trình duyệt và tải trọn bộ WebP trong một gói ZIP."
+      },
+      {
+        "q": "SVG sang WebP khác gì so với SVG sang PNG?",
+        "a": "Cả hai đều giữ nền trong suốt, nhưng WebP thường nhẹ hơn PNG từ 40% đến 70% — rất phù hợp khi đăng lên website cần tốc độ cao."
+      },
+      {
+        "q": "File SVG có bị tải lên server không?",
+        "a": "Không. SVG sang WebP chạy 100% cục bộ ngay trên trình duyệt."
+      }
+    ],
+    "relatedTools": [
+      { "name": "SVG sang PNG", "path": "/convert-to-png/svg" },
+      { "name": "PNG sang WebP", "path": "/convert-to-webp/png" },
+      { "name": "Chuyển sang WebP", "path": "/convert-to-webp" },
+      { "name": "Chuyển sang SVG", "path": "/convert-to-svg" }
+    ],
+    "quickGuide": {
+      "title": "Giảm tải cho các hình minh họa SVG phức tạp trên web",
+      "description": "File SVG nhiều gradient hoặc hàng nghìn điểm neo dễ làm chậm trình duyệt và bị CMS chặn tải lên. Đổi SVG sang WebP giúp giữ nguyên nền trong suốt với dung lượng nhẹ hơn hẳn."
+    },
+    "highlights": [
+      {
+        "title": "Giữ nguyên nền trong suốt",
+        "description": "Xuất hình minh họa và logo trong suốt dùng tốt trên cả nền sáng lẫn nền tối."
+      },
+      {
+        "title": "Nhẹ hơn PNG",
+        "description": "File WebP thường gọn hơn nhiều so với xuất SVG sang PNG cùng kích thước."
+      },
+      {
+        "title": "Thân thiện với CMS",
+        "description": "Tải lên trực tiếp WordPress, Shopify và blog khi hệ thống không cho upload SVG thô."
+      },
+      {
+        "title": "Xử lý cục bộ riêng tư",
+        "description": "Mọi thao tác diễn ra trong trình duyệt, không gửi file lên máy chủ."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Khi nào SVG sang WebP tốt hơn dùng SVG gốc?",
+        "paragraphs": [
+          "Icon hình học đơn giản nên giữ dạng SVG, nhưng hình minh họa chi tiết xuất từ phần mềm vector thường nặng hàng trăm KB. Đổi chúng sang WebP tạo ra tài sản web gọn nhẹ và ổn định — trong khi [SVG sang PNG](/convert-to-png/svg) vẫn sẵn sàng nếu phần mềm máy tính yêu cầu PNG."
+        ]
+      },
+      {
+        "title": "Chuyển đổi đồng bộ các định dạng web khác",
+        "paragraphs": [
+          "Đang tối ưu toàn bộ ảnh cho trang web? Kết hợp thêm với [PNG sang WebP](/convert-to-webp/png) và [JPG sang WebP](/convert-to-webp/jpg), hoặc xử lý nhiều định dạng cùng lúc tại [Chuyển sang WebP](/convert-to-webp)."
+        ]
+      }
+    ]
+  },
+  "png-to-svg": {
+    "metaTitle": "Chuyển PNG sang SVG online miễn phí — Dò nét Logo & Icon thành Vector",
+    "metaDescription": "Chuyển ảnh PNG sang file vector SVG online miễn phí. Dò nét logo, icon, chữ ký và đồ họa phẳng từ PNG nền trong suốt thành mã SVG sắc nét.",
+    "title": "PNG sang SVG",
+    "description": "Dò nét logo, icon và đồ họa PNG trong suốt thành đường vector SVG sắc nét.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang SVG",
+      "current": "PNG sang SVG"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển PNG sang SVG",
+      "note": "Phù hợp nhất cho logo, icon, chữ ký và đồ họa phẳng có viền rõ nét."
+    },
+    "steps": [
+      {
+        "title": "Tải lên file PNG sạch",
+        "description": "Chọn logo, icon, con dấu hoặc chữ ký PNG có hình khối rõ ràng và ít màu."
+      },
+      {
+        "title": "Dò nét pixel thành vector SVG",
+        "description": "Hệ thống dò nét chuyển các biên PNG thành đường vector SVG thật thay vì bọc ảnh bitmap."
+      },
+      {
+        "title": "Tải file SVG phóng to vô hạn",
+        "description": "Lưu file SVG để dùng cho website, Figma, Illustrator, slide hoặc in ấn."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Chuyển PNG sang SVG có phải dò nét vector thật không?",
+        "a": "Có. Công cụ dò nét các hình khối PNG thành mã SVG vector thật để logo hay icon giữ nguyên độ sắc nét ở mọi kích thước."
+      },
+      {
+        "q": "Ảnh PNG nào cho file SVG đẹp và sạch nhất?",
+        "a": "Logo nền trong suốt hoặc tương phản cao, icon giao diện, chữ ký, huy hiệu và minh họa phẳng cho kết quả sạch nhất. Ảnh chụp nhiều chi tiết sẽ tạo rất nhiều đường nét phức tạp."
+      },
+      {
+        "q": "Có nên xóa nền ảnh PNG trước khi chuyển sang SVG không?",
+        "a": "Nên. Ảnh PNG đã tách nền sạch hoặc cắt gọn giúp bộ dò nét tách đúng đường viền vật thể mà không dò nhầm nhiễu nền."
+      },
+      {
+        "q": "Có thể chuyển hàng loạt nhiều file PNG sang SVG không?",
+        "a": "Có. Kéo thả nhiều logo hoặc icon PNG cùng lúc và tải toàn bộ SVG về trong một file ZIP."
+      },
+      {
+        "q": "Ảnh PNG có được tải lên máy chủ để xử lý không?",
+        "a": "Có. Tác vụ dò nét vector chạy qua API vì cần nhiều tài nguyên tính toán hơn đổi định dạng thông thường, và file tạm được dọn tự động sau khi xong."
+      }
+    ],
+    "relatedTools": [
+      { "name": "JPG sang SVG", "path": "/convert-to-svg/jpg" },
+      { "name": "Chuyển sang SVG", "path": "/convert-to-svg" },
+      { "name": "Xóa nền", "path": "/remove-background" },
+      { "name": "SVG sang PNG", "path": "/convert-to-png/svg" }
+    ],
+    "quickGuide": {
+      "title": "Biến logo và icon PNG thành vector sắc nét",
+      "description": "Logo PNG nhỏ thường bị mờ khi hiển thị trên màn hình Retina hoặc in ấn cỡ lớn. Chuyển PNG sang SVG tạo ra đường nét vector độc lập độ phân giải cho web và thiết kế."
+    },
+    "highlights": [
+      {
+        "title": "Đường vector thật",
+        "description": "Sinh mã đường cong SVG thật thay vì chỉ nhúng ảnh bitmap PNG vào bên trong thẻ SVG."
+      },
+      {
+        "title": "Tối ưu cho Logo & Icon",
+        "description": "Viền sắc nét và mảng màu phẳng được dò nét thành SVG gọn nhẹ, dễ dùng."
+      },
+      {
+        "title": "Chuyển PNG hàng loạt",
+        "description": "Dò nét cả bộ icon hoặc huy hiệu và tải toàn bộ SVG trong một gói ZIP."
+      },
+      {
+        "title": "Dùng ngay cho Web & Thiết kế",
+        "description": "Mở file SVG trực tiếp trong Figma, Illustrator hoặc nhúng vào giao diện web."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Chuẩn bị ảnh PNG để dò nét SVG đẹp hơn",
+        "paragraphs": [
+          "Nếu file PNG còn dính phông nền hoặc khoảng trắng thừa, hãy dọn trước bằng [Xóa nền](/remove-background) hoặc cắt gọn bằng [Cắt ảnh](/crop-image). Ảnh nguồn càng sạch và tương phản cao thì đường cong SVG càng mượt."
+        ]
+      },
+      {
+        "title": "Xử lý ảnh JPG hoặc xuất ngược từ SVG sang ảnh pixel",
+        "paragraphs": [
+          "Bạn đang có logo dạng JPEG thay vì PNG? Hãy dùng [JPG sang SVG](/convert-to-svg/jpg) hoặc trang [Chuyển sang SVG](/convert-to-svg). Khi cần xuất SVG ngược ra ảnh thường, hãy dùng [SVG sang PNG](/convert-to-png/svg) hoặc [SVG sang WebP](/convert-to-webp/svg)."
+        ]
+      }
+    ]
+  },
+  "jpg-to-svg": {
+    "metaTitle": "Chuyển JPG sang SVG online miễn phí — Dò nét ảnh JPEG thành Vector",
+    "metaDescription": "Chuyển ảnh JPG, JPEG sang file vector SVG online miễn phí. Dò nét logo, phác thảo, chữ ký và đồ họa phẳng thành đường vector SVG sắc nét.",
+    "title": "JPG sang SVG",
+    "description": "Dò nét logo, bản vẽ nét và đồ họa phẳng JPG thành file vector SVG.",
+    "breadcrumbs": {
+      "home": "Trang chủ",
+      "parent": "Chuyển sang SVG",
+      "current": "JPG sang SVG"
+    },
+    "converter": {
+      "buttonLabel": "Chuyển JPG sang SVG",
+      "note": "Hiệu quả nhất với logo JPG tương phản cao, bản vẽ nét và đồ họa phẳng."
+    },
+    "steps": [
+      {
+        "title": "Tải lên ảnh JPG hoặc JPEG",
+        "description": "Chọn logo JPG, bản vẽ mực, con dấu hoặc chữ ký tương phản rõ cần chuyển vector."
+      },
+      {
+        "title": "Dò nét JPEG thành đường vector",
+        "description": "Bộ dò nét SVG tách các hình khối và đường biên rõ ràng thành đường cong vector."
+      },
+      {
+        "title": "Tải file SVG đầu ra",
+        "description": "Lưu file SVG để dùng cho thiết kế logo, biển hiệu, slide hoặc phần mềm vector."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Mọi ảnh JPG đều chuyển thành SVG đẹp được chứ?",
+        "a": "Logo đơn giản, tranh nét, chữ ký và huy hiệu phẳng cho kết quả SVG sạch nhất. Ảnh chụp nhiều chi tiết và chuyển sắc vẫn chuyển được nhưng sẽ tạo file vector nặng và khó sửa."
+      },
+      {
+        "q": "Làm sao cải thiện kết quả SVG từ ảnh JPG đã nén?",
+        "a": "Nên tránh ảnh JPEG quá mờ hoặc độ phân giải quá thấp. Cắt gọn khung hình và tách nền trước cũng giúp nhiễu nén JPG không biến thành các chấm vector thừa."
+      },
+      {
+        "q": "Chuyển JPG sang SVG có giữ nền trắng không?",
+        "a": "Vì JPG luôn có nền đặc, bộ dò nét có thể ghi nhận luôn vùng nền trừ khi bạn xóa nền trước hoặc xóa lớp nền trong phần mềm sửa SVG."
+      },
+      {
+        "q": "Có thể chuyển hàng loạt nhiều file JPG sang SVG không?",
+        "a": "Có. Chọn hoặc kéo thả nhiều file JPG/JPEG vào cùng lúc và tải toàn bộ file SVG về trong một gói ZIP."
+      },
+      {
+        "q": "Ảnh JPG có bị gửi lên server không?",
+        "a": "Có. Quá trình dò nét vector được xử lý an toàn qua API và tệp tạm sẽ tự động xóa sau khi hoàn tất."
+      }
+    ],
+    "relatedTools": [
+      { "name": "PNG sang SVG", "path": "/convert-to-svg/png" },
+      { "name": "Chuyển sang SVG", "path": "/convert-to-svg" },
+      { "name": "Xóa nền", "path": "/remove-background" },
+      { "name": "SVG sang JPG", "path": "/convert-to-jpg/svg" }
+    ],
+    "quickGuide": {
+      "title": "Vector hóa bản phác thảo, con dấu và logo JPG",
+      "description": "Cần phóng to chữ ký scan, con dấu hay logo JPEG cũ mà không bị răng cưa? JPG sang SVG dò nét các đường biên rõ ràng thành hình khối vector phóng to vô hạn."
+    },
+    "highlights": [
+      {
+        "title": "Đầu ra Vector thật",
+        "description": "Tạo các đường vector SVG thật chứ không phải ảnh JPEG bọc trong khung SVG."
+      },
+      {
+        "title": "Hợp với nét vẽ & chữ ký",
+        "description": "Lý tưởng cho phác thảo đen trắng, con dấu, chữ ký và icon phẳng."
+      },
+      {
+        "title": "Dò nét hàng loạt",
+        "description": "Xử lý nhiều đồ họa JPEG cùng lúc và tải trọn bộ dạng ZIP."
+      },
+      {
+        "title": "Chỉnh sửa dễ dàng",
+        "description": "Tinh chỉnh lại từng đường nét trong Illustrator, Inkscape hoặc Figma."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Tăng chất lượng JPG trước khi chuyển thành vector",
+        "paragraphs": [
+          "Nén JPEG mạnh quanh chữ hoặc logo dễ tạo viền răng cưa khi dò nét. Nếu ảnh JPG gốc quá nhỏ hoặc mờ, hãy làm nét trước bằng [Tăng độ nét ảnh](/upscale-image) hoặc tách nền bằng [Xóa nền](/remove-background)."
+        ]
+      },
+      {
+        "title": "Dùng nguồn PNG hoặc xuất ngược lại ảnh pixel",
+        "paragraphs": [
+          "Nếu đã có bản logo PNG nền trong suốt, hãy dùng [PNG sang SVG](/convert-to-svg/png) để đường viền sạch hơn, hoặc dùng [SVG sang JPG](/convert-to-jpg/svg) và [SVG sang PNG](/convert-to-png/svg) khi cần xuất ngược ra ảnh thường."
+        ]
+      }
+    ]
+  }
+}

@@ -48,6 +48,52 @@ const useCaseMetadataVi: Record<
     title: "Nén ảnh cho banner LinkedIn",
     description: "Tối ưu banner LinkedIn để hiển thị sắc nét và tải nhanh hơn.",
   },
+  "shopee-product": {
+    title: "Nén ảnh cho sản phẩm Shopee",
+    description: "Tối ưu ảnh sản phẩm và banner Shopee để tải nhanh trên di động mà vẫn nét khi phóng to.",
+  },
+  "tiktok-shop": {
+    title: "Nén ảnh cho sản phẩm TikTok Shop",
+    description: "Giảm dung lượng ảnh sản phẩm TikTok Shop để đăng tải nhanh và hiển thị mượt trên app.",
+  },
+  "passport-photo": {
+    title: "Nén ảnh thẻ hộ chiếu & CCCD",
+    description: "Giảm dung lượng ảnh thẻ, hộ chiếu xuống 30 KB, 50 KB hoặc 100 KB đúng chuẩn cổng nộp hồ sơ.",
+  },
+  "visa-application": {
+    title: "Nén ảnh nộp hồ sơ Visa & kỳ thi",
+    description: "Nén ảnh chân dung và giấy tờ đáp ứng giới hạn KB khắt khe trên cổng visa, học bổng và thi cử.",
+  },
+  "cv-resume": {
+    title: "Nén ảnh cho CV & hồ sơ xin việc",
+    description: "Thu gọn ảnh đại diện và tài liệu để file CV nhẹ, dễ qua cổng tuyển dụng trực tuyến.",
+  },
+};
+
+const useCaseMetadataDe: Record<
+  string,
+  { title: string; description: string }
+> = {
+  "shopee-product": {
+    title: "Bilder für Shopee-Produktseiten komprimieren",
+    description: "Shopee-Produktfotos für schnelle mobile Ladezeiten und scharfe Zoom-Ansichten optimieren.",
+  },
+  "tiktok-shop": {
+    title: "Bilder für TikTok-Shop-Angebote komprimieren",
+    description: "Produktbilder für TikTok Shop verkleinern, damit Kataloge schnell hochladen und mobil flüssig laden.",
+  },
+  "passport-photo": {
+    title: "Passbilder & Ausweisfotos komprimieren",
+    description: "Pass- und Bewerbungsfotos gezielt auf strenge 30-KB-, 50-KB- oder 100-KB-Limits verkleinern.",
+  },
+  "visa-application": {
+    title: "Bilder für Visa- & Prüfungsportale komprimieren",
+    description: "Strenge KB-Obergrenzen bei Visa-, Stipendien- und Behördenportalen sicher einhalten.",
+  },
+  "cv-resume": {
+    title: "Fotos für Lebenslauf & Bewerbung komprimieren",
+    description: "Bewerbungsfotos verkleinern, damit dein Lebenslauf leicht bleibt und Jobportale ihn problemlos akzeptieren.",
+  },
 };
 
 export function generateStaticParams() {
@@ -68,12 +114,16 @@ export async function generateMetadata({
     title: {
       en: `${entry.title} (Free Online Tool)`,
       vi: `${useCaseMetadataVi[entry.slug]?.title ?? entry.title} - Công cụ online miễn phí`,
+      de: useCaseMetadataDe[entry.slug]
+        ? `${useCaseMetadataDe[entry.slug].title} (Kostenloses Online-Tool)`
+        : undefined,
     },
     description: {
       en: entry.description,
       vi:
         useCaseMetadataVi[entry.slug]?.description ??
         "Tối ưu ảnh cho đúng ngữ cảnh sử dụng với workflow nén ảnh thực tế hơn.",
+      de: useCaseMetadataDe[entry.slug]?.description,
     },
   });
 }

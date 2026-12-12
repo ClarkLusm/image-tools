@@ -3,7 +3,7 @@ import { resolveSupportedLanguage } from "@/app/lib/metadata";
 import { getToolNextActions } from "@/app/lib/tool-next-actions";
 import type { ComponentProps } from "react";
 
-type FormatConvertTask = "convert-to-png" | "convert-to-jpg" | "convert-to-webp";
+type FormatConvertTask = "convert-to-png" | "convert-to-jpg" | "convert-to-webp" | "convert-to-svg";
 
 type FormatConvertNextActionsProps = {
   locale: string;

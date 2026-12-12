@@ -88,10 +88,10 @@ export default async function Page({
       steps={content.steps}
       faqs={content.faqs}
       relatedTools={[
-        { name: "Convert to PNG", path: "/convert-to-png" },
-        { name: "Convert to WebP", path: "/convert-to-webp" },
+        { name: "PNG to SVG", path: "/convert-to-svg/png" },
+        { name: "JPG to SVG", path: "/convert-to-svg/jpg" },
         { name: "Remove Background", path: "/remove-background" },
-        { name: "Compress Image", path: "/compress-image" },
+        { name: "Convert to PNG", path: "/convert-to-png" },
       ]}
     >
       <div className="space-y-12">

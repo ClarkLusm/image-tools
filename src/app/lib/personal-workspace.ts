@@ -5,6 +5,8 @@ export const TOOL_LABELS = {
   "/compress-image": { en: "Compress Image", vi: "Nén ảnh", de: "Bild komprimieren" },
   "/compress-image-to/10kb": { en: "Compress to 10 KB", vi: "Nén xuống 10 KB", de: "Auf 10 KB komprimieren" },
   "/compress-image-to/20kb": { en: "Compress to 20 KB", vi: "Nén xuống 20 KB", de: "Auf 20 KB komprimieren" },
+  "/compress-image-to/30kb": { en: "Compress to 30 KB", vi: "Nén xuống 30 KB", de: "Auf 30 KB komprimieren" },
+  "/compress-image-to/40kb": { en: "Compress to 40 KB", vi: "Nén xuống 40 KB", de: "Auf 40 KB komprimieren" },
   "/compress-image-to/300kb": { en: "Compress to 300 KB", vi: "Nén xuống 300 KB", de: "Auf 300 KB komprimieren" },
   "/compress-image-to/1mb": { en: "Compress to 1 MB", vi: "Nén xuống 1 MB", de: "Auf 1 MB komprimieren" },
   "/compress-image-to/2mb": { en: "Compress to 2 MB", vi: "Nén xuống 2 MB", de: "Auf 2 MB komprimieren" },
@@ -32,7 +34,8 @@ export function toolPath(path: unknown): ToolPath | null {
   // Only explicitly supported nested routes; no arbitrary URL or query storage.
   const conversion = /^\/(convert-to-(?:jpg|png|webp))\/(?:jpg|png|webp|svg)$/.exec(path);
   if (conversion) return ("/" + conversion[1]) as ToolPath;
-  if (/^\/compress-image\/for\/(?:email-attachments|gmail|whatsapp|telegram|shopify-product|etsy-listing|wordpress|linkedin-banner)$/.test(path)) return "/compress-image";
+  if (/^\/convert-to-svg\/(?:png|jpg)$/.test(path)) return "/convert-to-svg";
+  if (/^\/compress-image\/for\/(?:email-attachments|gmail|whatsapp|telegram|shopify-product|etsy-listing|wordpress|linkedin-banner|shopee-product|tiktok-shop|passport-photo|visa-application|cv-resume)$/.test(path)) return "/compress-image";
   return null;
 }
 const OPERATIONS = ["resize", "crop", "remove-metadata", "remove-background", "png-to-jpg", "convert-to-jpg", "convert-to-png", "convert-to-webp", "server-job", "local-operation"] as const;

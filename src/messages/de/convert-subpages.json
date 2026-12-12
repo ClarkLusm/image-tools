@@ -1,0 +1,656 @@
+{
+  "webp-to-png": {
+    "metaTitle": "WebP kostenlos online in PNG umwandeln — Mit Transparenz (Batch)",
+    "metaDescription": "WebP-Bilder kostenlos online in verlustfreies PNG umwandeln. Transparente Hintergründe behalten, mehrere WebPs im Browser stapelweise konvertieren und als ZIP laden.",
+    "title": "WebP in PNG",
+    "description": "WebP-Bilder stapelweise im Browser mit voller Transparenz in verlustfreies PNG umwandeln.",
+    "breadcrumbs": {
+      "home": "Startseite",
+      "parent": "In PNG konvertieren",
+      "current": "WebP in PNG"
+    },
+    "converter": {
+      "buttonLabel": "WebP in PNG konvertieren",
+      "note": "PNG bewahrt volle Pixelqualität und vollständige Alpha-Transparenz."
+    },
+    "steps": [
+      {
+        "title": "Eine oder mehrere WebP-Dateien hochladen",
+        "description": "Wähle heruntergeladene WebP-Bilder einzeln aus oder ziehe einen ganzen Stapel hinein."
+      },
+      {
+        "title": "In verlustfreies PNG umwandeln",
+        "description": "Dein Browser dekodiert jedes WebP pixelgenau in sauberes PNG inklusive transparentem Hintergrund."
+      },
+      {
+        "title": "PNG oder Batch-ZIP herunterladen",
+        "description": "Speichere einzelne PNGs sofort oder lade den gesamten Stapel als ZIP herunter."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Bleibt Transparenz beim Konvertieren von WebP in PNG erhalten?",
+        "a": "Ja. Sowohl WebP als auch PNG unterstützen volle Alpha-Transparenz, sodass transparente Logos, Sticker und Produktfreisteller transparent bleiben und keinen weißen Hintergrund bekommen."
+      },
+      {
+        "q": "Warum WebP in PNG statt in JPG umwandeln?",
+        "a": "Wähle PNG für Grafiken mit Transparenz, scharfe UI-Texte, Logos oder die Weiterbearbeitung in Photoshop, Figma und Canva. Wähle WebP zu JPG, wenn du leichtere Fotodateien für E-Mails oder Office brauchst."
+      },
+      {
+        "q": "Kann ich mehrere WebP-Bilder gleichzeitig in PNG umwandeln?",
+        "a": "Ja. Ziehe mehrere .webp-Dateien auf einmal hinein; alle Bilder werden lokal im Browser konvertiert und lassen sich zusammen als ZIP herunterladen."
+      },
+      {
+        "q": "Warum ist das exportierte PNG größer als das Original-WebP?",
+        "a": "WebP komprimiert sehr effizient fürs Web, während PNG strikt verlustfrei speichert. Du tauschst etwas Dateigröße gegen universelle Bearbeitbarkeit ohne neue Artefakte."
+      },
+      {
+        "q": "Werden meine WebP-Dateien auf einen Server hochgeladen?",
+        "a": "Nein. Die Konvertierung von WebP zu PNG läuft zu 100 % lokal in deinem Browser."
+      }
+    ],
+    "relatedTools": [
+      { "name": "WebP in JPG", "path": "/convert-to-jpg/webp" },
+      { "name": "PNG in WebP", "path": "/convert-to-webp/png" },
+      { "name": "In PNG konvertieren", "path": "/convert-to-png" },
+      { "name": "Bild komprimieren", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Wann sich WebP zu PNG lohnt",
+      "description": "Websites liefern Bilder für schnelle Ladezeiten als WebP aus, doch Design-Programme, ältere Editoren und Asset-Bibliotheken erwarten oft PNG. Mit wenigen Klicks erhältst du eine saubere, transparente PNG-Datei."
+    },
+    "highlights": [
+      {
+        "title": "Alpha-Transparenz bleibt",
+        "description": "Transparente Sticker, Icons und Freisteller bleiben nach dem Export sauber transparent."
+      },
+      {
+        "title": "Verlustfreie Ausgabe",
+        "description": "Exportiere scharfe PNGs ohne zusätzliche Kompressionsartefakte."
+      },
+      {
+        "title": "Batch WebP zu PNG",
+        "description": "Wandle mehrere WebP-Bilder gemeinsam um und lade sie als ZIP."
+      },
+      {
+        "title": "100 % Browser-Datenschutz",
+        "description": "Keine Datei verlässt dein Gerät — lokale Verarbeitung in Millisekunden."
+      }
+    ],
+    "sections": [
+      {
+        "title": "WebP zu PNG vs. WebP zu JPG",
+        "paragraphs": [
+          "Handelt es sich beim gespeicherten WebP um ein transparentes Logo, eine UI-Grafik oder einen Screenshot mit feinem Text, wandle es hier in PNG um, damit Kanten scharf und Hintergründe transparent bleiben.",
+          "Für normale Kamerafotos ohne Transparenz, die leicht per E-Mail oder in Präsentationen geteilt werden sollen, nutze besser [WebP in JPG](/convert-to-jpg/webp)."
+        ]
+      },
+      {
+        "title": "PNG nach der Bearbeitung wieder fürs Web optimieren",
+        "paragraphs": [
+          "Sobald du dein PNG fertig bearbeitet hast, denke daran, dass reine PNGs für Websites schwer sein können. Wechsle für schnelle Auslieferung zurück mit [PNG in WebP](/convert-to-webp/png) oder passe Abmessungen und Dateigröße mit [Bildgröße ändern](/resize-image) und [Bild komprimieren](/compress-image) an."
+        ]
+      }
+    ]
+  },
+  "jpg-to-png": {
+    "metaTitle": "JPG kostenlos online in PNG umwandeln — Verlustfrei & Batch",
+    "metaDescription": "JPG- und JPEG-Bilder kostenlos online in verlustfreies PNG konvertieren. Mehrere JPGs im Browser stapelweise für Bearbeitung, Archiv oder Freistellen umwandeln.",
+    "title": "JPG in PNG",
+    "description": "JPG-Fotos stapelweise direkt im Browser in verlustfreie PNG-Dateien umwandeln.",
+    "breadcrumbs": {
+      "home": "Startseite",
+      "parent": "In PNG konvertieren",
+      "current": "JPG in PNG"
+    },
+    "converter": {
+      "buttonLabel": "JPG in PNG konvertieren",
+      "note": "PNG erhält die aktuelle Bildqualität ohne weitere verlustbehaftete Neukomprimierung."
+    },
+    "steps": [
+      {
+        "title": "Eine oder mehrere JPG-Dateien hochladen",
+        "description": "Wähle ein einzelnes JPG/JPEG oder ziehe einen ganzen Stapel hinein."
+      },
+      {
+        "title": "In verlustfreies PNG umwandeln",
+        "description": "Dein Browser dekodiert jedes JPEG und erstellt eine saubere, verlustfreie PNG-Kopie."
+      },
+      {
+        "title": "PNG oder Batch-ZIP herunterladen",
+        "description": "Speichere einzelne PNGs oder lade den kompletten Stapel als ZIP herunter."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Verbessert das Konvertieren von JPG in PNG die Bildqualität?",
+        "a": "Kein Konverter kann Details zurückholen, die beim JPG-Speichern verloren gingen, aber JPG zu PNG verhindert weiteren Qualitätsverlust bei künftigen Bearbeitungen und wiederholtem Speichern."
+      },
+      {
+        "q": "Wird der Hintergrund bei JPG zu PNG automatisch transparent?",
+        "a": "Nein — JPG speichert keine Transparenz, daher bleibt beim reinen Formatwechsel der vorhandene Hintergrund erhalten. Für transparente Freisteller nutze danach Hintergrund entfernen."
+      },
+      {
+        "q": "Kann ich mehrere JPG-Dateien im Stapel in PNG konvertieren?",
+        "a": "Ja. Wähle mehrere JPG- oder JPEG-Dateien gleichzeitig aus, wandle sie lokal im Browser um und lade alle PNGs als ZIP herunter."
+      },
+      {
+        "q": "Warum ist die PNG-Datei größer als das Ausgangs-JPG?",
+        "a": "JPG nutzt verlustbehaftete Komprimierung für kleine Fotodateien, während PNG verlustfrei arbeitet. Die größere Datei sorgt für verlustfreies Weiterbearbeiten."
+      },
+      {
+        "q": "Werden meine JPG-Fotos auf einen Server hochgeladen?",
+        "a": "Nein. JPG zu PNG läuft vollständig lokal in deinem Browser."
+      }
+    ],
+    "relatedTools": [
+      { "name": "PNG in JPG", "path": "/convert-to-jpg/png" },
+      { "name": "Hintergrund entfernen", "path": "/remove-background" },
+      { "name": "JPG in WebP", "path": "/convert-to-webp/jpg" },
+      { "name": "Bild komprimieren", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Warum JPG in PNG umwandeln?",
+      "description": "Bei jedem erneuten Speichern eines JPGs entstehen neue Kompressionsartefakte. JPG zu PNG sichert den aktuellen Stand verlustfrei vor Retusche, Overlays oder Hintergrundentfernung."
+    },
+    "highlights": [
+      {
+        "title": "Kein weiterer Qualitätsverlust",
+        "description": "Erstelle eine verlustfreie PNG-Arbeitskopie vor mehrfachen Zuschnitten oder Annotationen."
+      },
+      {
+        "title": "Bereit für Transparenz",
+        "description": "Wechsle zu PNG, bevor du Hintergründe entfernst oder Ebenen in Design-Tools anlegst."
+      },
+      {
+        "title": "Batch JPG zu PNG",
+        "description": "Konvertiere mehrere JPEGs gleichzeitig und exportiere ein ZIP-Archiv."
+      },
+      {
+        "title": "Private Browser-Verarbeitung",
+        "description": "Alle Dateien bleiben auf deinem Gerät — ohne Server-Warteschlange."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Nächster Schritt für transparente Freisteller",
+        "paragraphs": [
+          "Viele wandeln JPG in PNG um, weil sie ein freigestelltes Produkt- oder Profilbild benötigen. Nach dem Formatwechsel kannst du den Hintergrund direkt mit [Hintergrund entfernen](/remove-background) löschen.",
+          "Wenn du statt eines großen PNGs einfach eine leichtere Webdatei suchst, probiere [JPG in WebP](/convert-to-webp/jpg)."
+        ]
+      },
+      {
+        "title": "Später zurück zu kleineren Formaten wechseln",
+        "paragraphs": [
+          "Nach Abschluss der Bearbeitung kannst du schwere PNG-Arbeitsdateien wieder mit [PNG in JPG](/convert-to-jpg/png) leicht machen oder per [Bild komprimieren](/compress-image) verkleinern."
+        ]
+      }
+    ]
+  },
+  "svg-to-png": {
+    "metaTitle": "SVG kostenlos online in PNG umwandeln — Transparent (Batch)",
+    "metaDescription": "SVG-Vektorgrafiken kostenlos online in scharfe PNG-Bilder umwandeln. Transparente Hintergründe behalten, mehrere SVGs im Browser stapelweise konvertieren und als ZIP laden.",
+    "title": "SVG in PNG",
+    "description": "SVG-Vektorgrafiken im Browser in transparente PNG-Dateien umwandeln.",
+    "breadcrumbs": {
+      "home": "Startseite",
+      "parent": "In PNG konvertieren",
+      "current": "SVG in PNG"
+    },
+    "converter": {
+      "buttonLabel": "SVG in PNG konvertieren",
+      "note": "SVGs werden in ihrer nativen Größe mit erhaltener Transparenz gerastert."
+    },
+    "steps": [
+      {
+        "title": "Eine oder mehrere SVG-Dateien hochladen",
+        "description": "Wähle SVG-Icons, Logos oder Illustrationen einzeln oder im Stapel aus."
+      },
+      {
+        "title": "Als transparentes PNG rastern",
+        "description": "Dein Browser rendert das SVG-Markup in scharfe PNG-Pixel mit transparentem Hintergrund."
+      },
+      {
+        "title": "PNG oder Batch-ZIP herunterladen",
+        "description": "Speichere einzelne PNGs oder lade das komplette Icon-Set als ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Bleibt der Hintergrund bei SVG zu PNG transparent?",
+        "a": "Ja. Sofern dein SVG kein festes Hintergrund-Rechteck zeichnet, behält das exportierte PNG einen sauberen transparenten Hintergrund."
+      },
+      {
+        "q": "Warum SVG in PNG konvertieren?",
+        "a": "Viele soziale Netzwerke, E-Mail-Programme, PowerPoint/Word-Versionen, Upload-Formulare und Messenger lehnen .svg-Dateien aus Sicherheitsgründen ab. Als PNG funktioniert die Grafik überall."
+      },
+      {
+        "q": "Welche Abmessungen hat das exportierte PNG?",
+        "a": "Das SVG wird in seiner natürlichen viewBox-/Breiten-/Höhengröße gerastert. Für größere oder exakte Pixelmaße skaliere das Ergebnis direkt mit Bildgröße ändern."
+      },
+      {
+        "q": "Kann ich einen ganzen Ordner voller SVG-Icons in PNG umwandeln?",
+        "a": "Ja. Ziehe mehrere .svg-Dateien gleichzeitig in den Uploader und lade alle konvertierten PNGs zusammen als ZIP herunter."
+      },
+      {
+        "q": "Werden meine SVG-Dateien auf einen Server hochgeladen?",
+        "a": "Nein. Die SVG-zu-PNG-Rasterung läuft lokal in deinem Browser."
+      }
+    ],
+    "relatedTools": [
+      { "name": "SVG in WebP", "path": "/convert-to-webp/svg" },
+      { "name": "SVG in JPG", "path": "/convert-to-jpg/svg" },
+      { "name": "Bildgröße ändern", "path": "/resize-image" },
+      { "name": "In SVG konvertieren", "path": "/convert-to-svg" }
+    ],
+    "quickGuide": {
+      "title": "Vektor-SVGs in universelle transparente PNGs verwandeln",
+      "description": "SVG ist stark auf Websites, doch Newsletter, Präsentationen und Upload-Formulare verlangen meist PNG. Rastere Logos und Icons sauber mit erhaltener Transparenz."
+    },
+    "highlights": [
+      {
+        "title": "Transparenz bereit",
+        "description": "Exportiere Logos und UI-Icons auf einer sauberen transparenten PNG-Fläche."
+      },
+      {
+        "title": "Batch-Icon-Export",
+        "description": "Konvertiere mehrere SVG-Assets auf einmal und lade sie als ZIP."
+      },
+      {
+        "title": "Überall einsetzbar",
+        "description": "Nutze deine PNGs in Docs, Slides, Notion, Canva und Social Posts."
+      },
+      {
+        "title": "Datenschutz im Browser",
+        "description": "Markenlogos bleiben lokal auf deinem Gerät — kein Server-Upload."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Wahl zwischen SVG zu PNG, WebP oder JPG",
+        "paragraphs": [
+          "Wähle SVG zu PNG, wenn du Transparenz für Präsentationen, Overlays oder Design-Imports brauchst. Für schnellere Webseiten mit voller Transparenz probiere [SVG in WebP](/convert-to-webp/svg).",
+          "Wenn du lieber einen weißen Hintergrund in einer kleineren Datei möchtest, nutze [SVG in JPG](/convert-to-jpg/svg)."
+        ]
+      },
+      {
+        "title": "Exakte Pixelmaße oder Rückweg zu Vektor?",
+        "paragraphs": [
+          "Nach dem Rastern kannst du das PNG mit [Bildgröße ändern](/resize-image) exakt skalieren oder mit [Bild komprimieren](/compress-image) verkleinern. Du hast umgekehrt ein Pixel-Logo für Vektor-Tracing? Nutze [In SVG konvertieren](/convert-to-svg)."
+        ]
+      }
+    ]
+  },
+  "svg-to-jpg": {
+    "metaTitle": "SVG kostenlos online in JPG umwandeln — Vektor zu JPEG (Batch)",
+    "metaDescription": "SVG-Vektordateien kostenlos online in Standard-JPG konvertieren. SVG-Grafiken im Browser auf weißem Hintergrund mit wählbarer Qualität rastern.",
+    "title": "SVG in JPG",
+    "description": "SVG-Vektoren mit einstellbarer Qualität in kompakte JPG-Dateien rastern.",
+    "breadcrumbs": {
+      "home": "Startseite",
+      "parent": "In JPG konvertieren",
+      "current": "SVG in JPG"
+    },
+    "converter": {
+      "buttonLabel": "SVG in JPG konvertieren",
+      "note": "Transparente SVG-Bereiche werden im JPG sauber mit weißem Hintergrund gefüllt."
+    },
+    "steps": [
+      {
+        "title": "Eine oder mehrere SVG-Dateien hochladen",
+        "description": "Wähle SVG-Illustrationen, Abzeichen oder Diagramme zum Rastern aus."
+      },
+      {
+        "title": "JPEG-Qualität wählen",
+        "description": "Halte die Qualität bei 90–95 %, damit Vektorlinien und Text scharf bleiben."
+      },
+      {
+        "title": "JPG oder Batch-ZIP herunterladen",
+        "description": "Speichere Standard-.jpg-Dateien einzeln oder gemeinsam als ZIP-Archiv."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Was passiert mit transparenten Flächen bei SVG zu JPG?",
+        "a": "Da JPG keine Transparenz unterstützt, werden transparente SVG-Bereiche automatisch sauber weiß gefüllt. Wenn Transparenz bleiben soll, wähle stattdessen SVG zu PNG oder SVG zu WebP."
+      },
+      {
+        "q": "Wie vermeide ich unscharfe Linien bei SVG zu JPG?",
+        "a": "Stelle den JPEG-Qualitätsregler auf 90–95 %. Hohe Qualität verhindert Artefakte an feinen Vektorlinien und Beschriftungen."
+      },
+      {
+        "q": "Kann ich mehrere SVG-Dateien gleichzeitig in JPG konvertieren?",
+        "a": "Ja. Ziehe mehrere SVG-Dateien auf einmal hinein, konvertiere sie lokal im Browser und lade alle JPGs als ZIP herunter."
+      },
+      {
+        "q": "Welche Abmessungen hat das exportierte JPG?",
+        "a": "Das SVG wird in seiner natürlichen viewBox-/Breiten-/Höhengröße gerendert. Exakte Pixelmaße kannst du danach mit Bildgröße ändern festlegen."
+      },
+      {
+        "q": "Werden meine SVG-Dateien auf einen Server hochgeladen?",
+        "a": "Nein. SVG zu JPG läuft lokal in deinem Browser."
+      }
+    ],
+    "relatedTools": [
+      { "name": "SVG in PNG", "path": "/convert-to-png/svg" },
+      { "name": "SVG in WebP", "path": "/convert-to-webp/svg" },
+      { "name": "Bildgröße ändern", "path": "/resize-image" },
+      { "name": "Bild komprimieren", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "SVG-Illustrationen in leichte JPG-Dateien umwandeln",
+      "description": "Wenn ein Upload-Portal, Marktplatz oder Dokument nur klassische JPGs auf weißem Hintergrund akzeptiert, liefert SVG zu JPG in Sekunden kompatible Rasterdateien."
+    },
+    "highlights": [
+      {
+        "title": "Sauberer weißer Hintergrund",
+        "description": "Transparente SVG-Flächen werden automatisch auf reinem Weiß ausgegeben."
+      },
+      {
+        "title": "Einstellbare Qualität",
+        "description": "Bis zu 95 % JPEG-Qualität für scharfe Vektortexte und Diagramme."
+      },
+      {
+        "title": "Batch SVG zu JPG",
+        "description": "Konvertiere mehrere SVGs gleichzeitig und exportiere ein ZIP."
+      },
+      {
+        "title": "100 % Browser-Datenschutz",
+        "description": "Läuft lokal auf deinem Gerät ohne Datei-Upload."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Wann SVG zu PNG die bessere Wahl ist",
+        "paragraphs": [
+          "Soll dein SVG-Logo auf farbigen Headern, dunklen Hintergründen oder Produktfotos liegen, vermeide den weißen JPG-Kasten und nutze [SVG in PNG](/convert-to-png/svg) oder [SVG in WebP](/convert-to-webp/svg) für Transparenz."
+        ]
+      },
+      {
+        "title": "Größenanpassung & Dateilimits",
+        "paragraphs": [
+          "Du brauchst eine exakte Bannerbreite oder ein festes KB-Limit für Formulare? Mache direkt nach dem Export mit [Bildgröße ändern](/resize-image) oder [Bild komprimieren](/compress-image) weiter."
+        ]
+      }
+    ]
+  },
+  "svg-to-webp": {
+    "metaTitle": "SVG kostenlos online in WebP umwandeln — Mit Transparenz (Batch)",
+    "metaDescription": "SVG-Vektorgrafiken kostenlos online in leichte WebP-Bilder rastern. Transparente Hintergründe behalten, im Browser stapelweise konvertieren und als ZIP laden.",
+    "title": "SVG in WebP",
+    "description": "SVG-Grafiken im Browser in schnelle, transparente WebP-Bilder rastern.",
+    "breadcrumbs": {
+      "home": "Startseite",
+      "parent": "In WebP konvertieren",
+      "current": "SVG in WebP"
+    },
+    "converter": {
+      "buttonLabel": "SVG in WebP konvertieren",
+      "note": "SVGs behalten volle Transparenz; 90–95 % Qualität halten Vektorkanten gestochen scharf."
+    },
+    "steps": [
+      {
+        "title": "Eine oder mehrere SVG-Dateien hochladen",
+        "description": "Wähle SVG-Illustrationen, Abzeichen oder Grafiken einzeln oder im Stapel."
+      },
+      {
+        "title": "WebP-Qualität wählen",
+        "description": "Nutze 90–95 % für gestochen scharfe Kanten bei deutlich kleinerer Datei als PNG."
+      },
+      {
+        "title": "WebP oder Batch-ZIP herunterladen",
+        "description": "Speichere einzelne WebPs oder exportiere den gesamten Stapel als ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Bleibt Transparenz bei SVG zu WebP erhalten?",
+        "a": "Ja. Genau wie PNG unterstützt WebP vollständige Alpha-Transparenz, sodass SVG-Logos und Illustrationen ohne Hintergrund transparent bleiben."
+      },
+      {
+        "q": "Warum SVG in WebP umwandeln statt SVG direkt zu nutzen?",
+        "a": "Für schlichte Icons ist Inline-SVG ideal, doch komplexe Illustrationen aus Figma oder Illustrator werden oft sehr groß oder von CMS-Uploadern wie WordPress blockiert. SVG zu WebP liefert meist eine viel leichtere, sichere Bilddatei."
+      },
+      {
+        "q": "Kann ich mehrere SVG-Dateien gleichzeitig in WebP umwandeln?",
+        "a": "Ja. Ziehe mehrere .svg-Dateien gleichzeitig hinein, konvertiere sie lokal im Browser und lade alle WebP-Bilder in einem ZIP herunter."
+      },
+      {
+        "q": "Wie schlägt sich SVG zu WebP im Vergleich zu SVG zu PNG?",
+        "a": "Beide bewahren Transparenz, aber WebP erzeugt meist 40–70 % kleinere Dateien als PNG — ideal für schnelle Web-Auslieferung."
+      },
+      {
+        "q": "Werden meine SVG-Dateien auf einen Server hochgeladen?",
+        "a": "Nein. SVG zu WebP läuft zu 100 % lokal in deinem Browser."
+      }
+    ],
+    "relatedTools": [
+      { "name": "SVG in PNG", "path": "/convert-to-png/svg" },
+      { "name": "PNG in WebP", "path": "/convert-to-webp/png" },
+      { "name": "In WebP konvertieren", "path": "/convert-to-webp" },
+      { "name": "In SVG konvertieren", "path": "/convert-to-svg" }
+    ],
+    "quickGuide": {
+      "title": "Leichtere Web-Auslieferung für komplexe SVG-Illustrationen",
+      "description": "Große SVG-Exporte mit Verläufen oder tausenden Pfaden bremsen das Rendering und werden oft von CMS-Uploadern abgelehnt. SVG zu WebP bewahrt Transparenz bei minimaler Dateigröße."
+    },
+    "highlights": [
+      {
+        "title": "Transparenz erhalten",
+        "description": "Exportiere transparente Illustrationen und Logos für helle und dunkle Themes."
+      },
+      {
+        "title": "Kleiner als PNG",
+        "description": "Erhalte WebP-Dateien deutlich leichter als vergleichbare SVG-zu-PNG-Exporte."
+      },
+      {
+        "title": "CMS-kompatibel",
+        "description": "Direkt in WordPress, Shopify und Blogs hochladen, wenn rohe SVGs gesperrt sind."
+      },
+      {
+        "title": "Lokale Privatsphäre",
+        "description": "Alles konvertiert direkt im Browser ohne Server-Upload."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Wann SVG zu WebP besser ist als rohes SVG",
+        "paragraphs": [
+          "Schlichte geometrische Icons bleiben am besten Inline-SVG, doch detailreiche Illustrationen aus Vektorprogrammen erreichen schnell Hunderte Kilobyte. Als WebP werden sie zu schnellen, berechenbaren Assets — während [SVG in PNG](/convert-to-png/svg) bereitsteht, falls Desktop-Apps PNG erwarten."
+        ]
+      },
+      {
+        "title": "Weitere Web-Formate im Verbund konvertieren",
+        "paragraphs": [
+          "Du optimierst eine ganze Seite? Kombiniere dieses Tool mit [PNG in WebP](/convert-to-webp/png) und [JPG in WebP](/convert-to-webp/jpg) oder ziehe gemischte Dateien direkt in [In WebP konvertieren](/convert-to-webp)."
+        ]
+      }
+    ]
+  },
+  "png-to-svg": {
+    "metaTitle": "PNG kostenlos online in SVG umwandeln — Logos & Icons vektorisieren",
+    "metaDescription": "PNG-Bilder kostenlos online in skalierbare SVG-Vektordateien umwandeln. Transparente PNG-Logos, Icons, Signaturen und flache Grafiken sauber nachzeichnen.",
+    "title": "PNG in SVG",
+    "description": "PNG-Logos, Icons und transparente Grafiken in skalierbare SVG-Vektorpfade nachzeichnen.",
+    "breadcrumbs": {
+      "home": "Startseite",
+      "parent": "In SVG konvertieren",
+      "current": "PNG in SVG"
+    },
+    "converter": {
+      "buttonLabel": "PNG in SVG konvertieren",
+      "note": "Ideal für Logos, Icons, Signaturen und flache Grafiken mit klaren Kanten."
+    },
+    "steps": [
+      {
+        "title": "Sauberes PNG hochladen",
+        "description": "Wähle ein PNG-Logo, Icon, Stempelmotiv oder eine Signatur mit klaren Formen und wenigen Farben."
+      },
+      {
+        "title": "Pixel in SVG-Vektoren nachzeichnen",
+        "description": "Unser Tracer wandelt PNG-Konturen in echte skalierbare SVG-Pfade um statt Pixel einzubetten."
+      },
+      {
+        "title": "Skalierbares SVG herunterladen",
+        "description": "Speichere das Vektor-SVG für Websites, Figma, Illustrator, Präsentationen und Druck-Mockups."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Ist PNG zu SVG echtes Vektor-Tracing?",
+        "a": "Ja. Das Tool zeichnet PNG-Formen in echtes SVG-Vektor-Markup nach, sodass Logos und Icons in jeder Größe gestochen scharf bleiben."
+      },
+      {
+        "q": "Welche PNG-Bilder liefern das sauberste SVG?",
+        "a": "Transparente oder kontrastreiche Logos, UI-Icons, Signaturen, Badges und flache Illustrationen funktionieren am besten. Detailreiche Fotos erzeugen sehr dichte SVG-Pfade."
+      },
+      {
+        "q": "Sollte ich vor dem Tracing den PNG-Hintergrund entfernen?",
+        "a": "Ja. Ein transparentes oder eng zugeschnittenes PNG hilft dem Tracer, die Motivkanten sauber ohne Hintergrundrauschen zu erfassen."
+      },
+      {
+        "q": "Kann ich mehrere PNGs gleichzeitig in SVG umwandeln?",
+        "a": "Ja. Ziehe mehrere PNG-Logos oder Icons auf einmal hinein und lade alle nachgezeichneten SVGs zusammen als ZIP herunter."
+      },
+      {
+        "q": "Werden meine PNG-Dateien zur Verarbeitung hochgeladen?",
+        "a": "Ja. Vektor-Tracing läuft über unsere API, da die Pfadberechnung aufwendiger ist als reine Browser-Konvertierung; temporäre Dateien werden danach automatisch gelöscht."
+      }
+    ],
+    "relatedTools": [
+      { "name": "JPG in SVG", "path": "/convert-to-svg/jpg" },
+      { "name": "In SVG konvertieren", "path": "/convert-to-svg" },
+      { "name": "Hintergrund entfernen", "path": "/remove-background" },
+      { "name": "SVG in PNG", "path": "/convert-to-png/svg" }
+    ],
+    "quickGuide": {
+      "title": "PNG-Logos und Icons in skalierbare Vektoren verwandeln",
+      "description": "Kleine PNG-Logos wirken auf Retina-Displays und Druckbannern schnell unscharf. PNG zu SVG erzeugt auflösungsunabhängige Pfade für Code, Design-Tools und Branding."
+    },
+    "highlights": [
+      {
+        "title": "Echte Vektorpfade",
+        "description": "Erzeugt echte SVG-Geometrie statt ein Raster-PNG in ein SVG-Tag einzubetten."
+      },
+      {
+        "title": "Für Logos & Icons gebaut",
+        "description": "Klare Kanten und flache Markenfarben ergeben sauberes, leichtes SVG-Markup."
+      },
+      {
+        "title": "Batch PNG zu SVG",
+        "description": "Zeichne ganze Icon- oder Badge-Sets nach und lade alle SVGs als ein ZIP."
+      },
+      {
+        "title": "Bereit für Design & Web",
+        "description": "Öffne nachgezeichnete SVGs direkt in Figma, Illustrator oder responsiven Layouts."
+      }
+    ],
+    "sections": [
+      {
+        "title": "PNG vor dem SVG-Tracing optimal vorbereiten",
+        "paragraphs": [
+          "Enthält dein PNG noch einen unruhigen Hintergrund oder viel Rand, entferne zuerst den Hintergrund mit [Hintergrund entfernen](/remove-background) oder schneide enger mit [Bild zuschneiden](/crop-image). Saubere, kontrastreiche Vorlagen liefern immer glattere SVG-Kurven."
+        ]
+      },
+      {
+        "title": "JPG-Vorlagen oder Zurück-Konvertierung",
+        "paragraphs": [
+          "Du hast ein JPEG-Logo statt PNG? Nutze [JPG in SVG](/convert-to-svg/jpg) oder das allgemeine Tool [In SVG konvertieren](/convert-to-svg). Wenn du später wieder ein Pixelbild brauchst, stehen [SVG in PNG](/convert-to-png/svg) und [SVG in WebP](/convert-to-webp/svg) bereit."
+        ]
+      }
+    ]
+  },
+  "jpg-to-svg": {
+    "metaTitle": "JPG kostenlos online in SVG umwandeln — JPEG zu Vektor tracen",
+    "metaDescription": "JPG- und JPEG-Bilder kostenlos online in skalierbare SVG-Vektordateien umwandeln. Logos, Skizzen, Signaturen und flache Grafiken in saubere SVG-Pfade nachzeichnen.",
+    "title": "JPG in SVG",
+    "description": "JPG-Logos, Skizzen und flache Grafiken in skalierbare SVG-Vektoren nachzeichnen.",
+    "breadcrumbs": {
+      "home": "Startseite",
+      "parent": "In SVG konvertieren",
+      "current": "JPG in SVG"
+    },
+    "converter": {
+      "buttonLabel": "JPG in SVG konvertieren",
+      "note": "Funktioniert am besten mit kontrastreichen JPG-Logos, Skizzen und flachen Grafiken."
+    },
+    "steps": [
+      {
+        "title": "JPG- oder JPEG-Bild hochladen",
+        "description": "Wähle ein kontrastreiches JPG-Logo, eine Tuscheskizze, einen Stempel oder eine Signatur zum Vektorisieren."
+      },
+      {
+        "title": "JPEG in Vektorpfade nachzeichnen",
+        "description": "Unser SVG-Tracer wandelt klare Formen und Kanten in skalierbare Vektorkurven um."
+      },
+      {
+        "title": "SVG-Datei herunterladen",
+        "description": "Speichere das nachgezeichnete SVG für Logos, Schilder, Präsentationen oder Grafikprogramme."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Lässt sich jedes JPG in ein sauberes SVG umwandeln?",
+        "a": "Einfache Logos, Strichzeichnungen, Signaturen und flache Abzeichen ergeben saubere SVGs. Detailreiche Fotos mit Verläufen lassen sich ebenfalls konvertieren, erzeugen aber dichte, komplexe Vektordateien."
+      },
+      {
+        "q": "Wie erhalte ich bessere SVG-Ergebnisse aus einem komprimierten JPG?",
+        "a": "Vermeide möglichst stark verpixelte JPEGs. Enges Zuschneiden und das Entfernen des Hintergrunds verhindern, dass Kompressionsartefakte als störende Vektorpunkte nachgezeichnet werden."
+      },
+      {
+        "q": "Behält JPG zu SVG einen weißen Hintergrund?",
+        "a": "Da JPG immer einen festen Hintergrund hat, kann das Tracing Hintergrundflächen mit erfassen, sofern du nicht vorab freistellst oder die Fläche später im SVG-Editor löschst."
+      },
+      {
+        "q": "Kann ich mehrere JPG-Dateien gleichzeitig in SVG konvertieren?",
+        "a": "Ja. Wähle mehrere JPG/JPEG-Dateien gleichzeitig aus und lade alle erzeugten SVGs gemeinsam als ZIP herunter."
+      },
+      {
+        "q": "Werden meine JPG-Dateien auf den Server hochgeladen?",
+        "a": "Ja. Vektor-Tracing wird sicher über unsere API verarbeitet und temporäre Dateien nach Abschluss automatisch entfernt."
+      }
+    ],
+    "relatedTools": [
+      { "name": "PNG in SVG", "path": "/convert-to-svg/png" },
+      { "name": "In SVG konvertieren", "path": "/convert-to-svg" },
+      { "name": "Hintergrund entfernen", "path": "/remove-background" },
+      { "name": "SVG in JPG", "path": "/convert-to-jpg/svg" }
+    ],
+    "quickGuide": {
+      "title": "JPG-Skizzen, Stempel und Markenzeichen vektorisieren",
+      "description": "Du möchtest eine gescannte Signatur, einen Stempel oder ein altes JPEG-Logo ohne Treppchen vergrößern? JPG zu SVG zeichnet klare Kanten in beliebig skalierbare Vektorformen nach."
+    },
+    "highlights": [
+      {
+        "title": "Echte Vektorausgabe",
+        "description": "Erstellt echte SVG-Vektorpfade statt eines eingebetteten JPEG-Bitmaps."
+      },
+      {
+        "title": "Ideal für Strichzeichnungen",
+        "description": "Perfekt für Schwarz-Weiß-Skizzen, Stempel, Signaturen und flache Icons."
+      },
+      {
+        "title": "Stapel-Tracing",
+        "description": "Verarbeite mehrere JPEG-Grafiken gleichzeitig und lade alles als ZIP."
+      },
+      {
+        "title": "Editierbares Markup",
+        "description": "Bearbeite nachgezeichnete Pfade bequem in Illustrator, Inkscape oder Figma weiter."
+      }
+    ],
+    "sections": [
+      {
+        "title": "JPG-Qualität vor dem Vektorisieren verbessern",
+        "paragraphs": [
+          "Starke JPEG-Kompression rund um Schrift oder Logos führt beim Tracing leicht zu unruhigen Kanten. Wenn dein Ausgangs-JPG winzig oder unscharf ist, verbessere es vorab mit [Bild hochskalieren](/upscale-image) oder stelle das Motiv mit [Hintergrund entfernen](/remove-background) frei."
+        ]
+      },
+      {
+        "title": "PNG-Vorlage oder Raster-Export",
+        "paragraphs": [
+          "Du hast bereits eine transparente PNG-Version des Logos? Wechsle zu [PNG in SVG](/convert-to-svg/png) für noch sauberere Kantenerkennung oder nutze [SVG in JPG](/convert-to-jpg/svg) und [SVG in PNG](/convert-to-png/svg), sobald du wieder Rasterdateien brauchst."
+        ]
+      }
+    ]
+  }
+}

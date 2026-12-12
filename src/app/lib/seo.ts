@@ -61,6 +61,48 @@ export const COMPRESS_SIZE_ENTRIES: CompressSizeEntry[] = [
     ],
   },
   {
+    slug: "30kb",
+    label: "30 KB",
+    sizeKB: 30,
+    purpose: "passport photos, government portals, and strict ID upload forms",
+    howTo: [
+      "Crop tightly around the face or subject before compressing.",
+      "Resize dimensions to the portal requirement (for example 400×500 px) first.",
+      "Use JPG format to reach 30 KB with clearer facial details.",
+    ],
+    faqs: [
+      {
+        q: "Can a passport or ID photo fit under 30 KB?",
+        a: "Yes. Resizing to standard ID pixel dimensions first makes hitting 30 KB easy while keeping facial features sharp.",
+      },
+      {
+        q: "Should I use JPG or PNG for a 30 KB photo?",
+        a: "Use JPG for portraits and ID photos. PNG files are lossless and usually too large for a 30 KB limit.",
+      },
+    ],
+  },
+  {
+    slug: "40kb",
+    label: "40 KB",
+    sizeKB: 40,
+    purpose: "visa forms, exam registrations, and lightweight profile avatars",
+    howTo: [
+      "Crop unused background margins before compressing to 40 KB.",
+      "Use JPG for photos or WebP for crisp website graphics.",
+      "Remove EXIF metadata to save extra kilobytes.",
+    ],
+    faqs: [
+      {
+        q: "Is 40 KB good for exam and visa upload portals?",
+        a: "Yes. Many university, exam, and visa portals set caps between 30 KB and 50 KB, making 40 KB a safe target.",
+      },
+      {
+        q: "How do I keep text or ID numbers readable at 40 KB?",
+        a: "Avoid shrinking pixel dimensions too aggressively; crop out empty borders and convert to JPG before targeting 40 KB.",
+      },
+    ],
+  },
+  {
     slug: "50kb",
     label: "50 KB",
     sizeKB: 50,
@@ -424,6 +466,141 @@ export const COMPRESS_USE_CASE_ENTRIES: CompressUseCaseEntry[] = [
       { label: "200 KB", slug: "200kb" },
       { label: "300 KB", slug: "300kb" },
       { label: "500 KB", slug: "500kb" },
+    ],
+  },
+  {
+    slug: "shopee-product",
+    title: "Compress Image for Shopee Product Pages",
+    description:
+      "Optimize Shopee product photos and banners for crisp zoom and fast mobile browsing.",
+    purpose: "Shopee product listings and fast mobile storefronts",
+    howTo: [
+      "Keep product photos square (around 1000×1000 px or 1200×1200 px) before compressing.",
+      "Target 200–500 KB so buyers on mobile data load galleries instantly.",
+      "Use JPG for lifestyle photos and PNG or WebP for crisp promotional badges.",
+    ],
+    faqs: [
+      {
+        q: "What image size works best for Shopee products?",
+        a: "Square images at 1000×1000 px or 1200×1200 px compressed to 200–500 KB load fast on mobile while staying sharp when zoomed.",
+      },
+      {
+        q: "Will compressing product photos hurt conversion on Shopee?",
+        a: "Not when kept in the 200–500 KB range—lighter galleries reduce bounce rates on mobile connections.",
+      },
+    ],
+    recommendedSizes: [
+      { label: "200 KB", slug: "200kb" },
+      { label: "300 KB", slug: "300kb" },
+      { label: "500 KB", slug: "500kb" },
+    ],
+  },
+  {
+    slug: "tiktok-shop",
+    title: "Compress Image for TikTok Shop Listings",
+    description:
+      "Shrink TikTok Shop product images so catalogs upload smoothly and load fast in-app.",
+    purpose: "TikTok Shop product cards and mobile checkout galleries",
+    howTo: [
+      "Resize product visuals to 800×800 px or 1200×1200 px before compressing.",
+      "Aim for 200–500 KB per product image to stay well under upload limits.",
+      "Keep product labels sharp by choosing 300–500 KB for text-heavy infographics.",
+    ],
+    faqs: [
+      {
+        q: "What is a safe file size for TikTok Shop product photos?",
+        a: "Keeping each photo between 200 KB and 500 KB ensures quick seller-center uploads and smooth mobile viewing.",
+      },
+      {
+        q: "JPG or PNG for TikTok Shop?",
+        a: "Use JPG for regular product photos and PNG only when sharp graphic text or transparency is needed.",
+      },
+    ],
+    recommendedSizes: [
+      { label: "200 KB", slug: "200kb" },
+      { label: "300 KB", slug: "300kb" },
+      { label: "500 KB", slug: "500kb" },
+    ],
+  },
+  {
+    slug: "passport-photo",
+    title: "Compress Image for Passport & ID Photos",
+    description:
+      "Reduce passport and ID portrait photos to strict 30 KB, 50 KB, or 100 KB portal limits.",
+    purpose: "passport, national ID, and official portrait uploads",
+    howTo: [
+      "Crop and resize to the exact pixel ratio required by the portal first.",
+      "Use JPG format so facial detail stays clear at 30–100 KB.",
+      "Strip EXIF metadata before submitting personal portrait files.",
+    ],
+    faqs: [
+      {
+        q: "How do I compress a passport photo under 50 KB without blurring?",
+        a: "Resize the photo down to standard ID dimensions (such as 600×600 px or 400×500 px) before compressing to 30 KB or 50 KB.",
+      },
+      {
+        q: "Are my ID photos uploaded permanently?",
+        a: "Target-size compression processes images temporarily to generate your output without keeping personal files.",
+      },
+    ],
+    recommendedSizes: [
+      { label: "30 KB", slug: "30kb" },
+      { label: "50 KB", slug: "50kb" },
+      { label: "100 KB", slug: "100kb" },
+    ],
+  },
+  {
+    slug: "visa-application",
+    title: "Compress Image for Visa & Exam Portals",
+    description:
+      "Meet strict KB limits on visa, scholarship, and government application upload forms.",
+    purpose: "visa, scholarship, and official exam portal uploads",
+    howTo: [
+      "Check whether the form requires JPG format and a cap like 50 KB, 100 KB, or 200 KB.",
+      "Resize oversized phone scans before targeting a small KB budget.",
+      "Keep text or passport numbers legible by cropping excess table space.",
+    ],
+    faqs: [
+      {
+        q: "Why do visa and exam portals reject large photos?",
+        a: "Most official portals enforce strict 50 KB–200 KB caps to handle high application volume reliably.",
+      },
+      {
+        q: "What if my scanned document is still over 100 KB?",
+        a: "Resize the scan's pixel width to around 1200 px and convert to JPG before compressing to 100 KB.",
+      },
+    ],
+    recommendedSizes: [
+      { label: "50 KB", slug: "50kb" },
+      { label: "100 KB", slug: "100kb" },
+      { label: "200 KB", slug: "200kb" },
+    ],
+  },
+  {
+    slug: "cv-resume",
+    title: "Compress Image for CV & Resume Uploads",
+    description:
+      "Shrink headshots and portfolio scans so your CV stays lightweight and passes job portal limits.",
+    purpose: "CV profile photos and job application portals",
+    howTo: [
+      "Keep CV headshots compact—around 300×300 px to 600×600 px—before compressing.",
+      "Target 50 KB or 100 KB so embedding the photo does not bloat your PDF resume.",
+      "Use JPG for clean portrait photos.",
+    ],
+    faqs: [
+      {
+        q: "What file size should a CV headshot be?",
+        a: "Between 50 KB and 100 KB keeps your headshot crisp in PDFs while ensuring your entire resume stays well under 1–2 MB.",
+      },
+      {
+        q: "Does a smaller image help pass ATS or job portals?",
+        a: "Yes. Many recruitment portals reject CVs over 2 MB, and oversized unoptimized headshots are the most common culprit.",
+      },
+    ],
+    recommendedSizes: [
+      { label: "50 KB", slug: "50kb" },
+      { label: "100 KB", slug: "100kb" },
+      { label: "200 KB", slug: "200kb" },
     ],
   },
 ];

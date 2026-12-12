@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LayoutDashboard } from "lucide-react";
+import { BookOpen, LayoutDashboard } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { BrandLogo } from "./brand-logo";
 import { DesktopLanguageMenu } from "./language-switcher";
@@ -22,7 +22,7 @@ export function Navbar() {
 }
 
 function NavbarContent({ pathname }: { pathname: string }) {
-  const { languageCode } = useI18n();
+  const { t, languageCode } = useI18n();
   const [open, setOpen] = useState<ToolCategory | null>(null);
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -34,6 +34,7 @@ function NavbarContent({ pathname }: { pathname: string }) {
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
   const navLabel = pickText(languageCode, { en: "Main navigation", vi: "Điều hướng chính", de: "Hauptnavigation" });
+  const isBlogActive = pathname === "/blog" || pathname.startsWith("/blog/");
   return <header className="sticky top-0 z-50 w-full border-b border-border bg-surface">
     <div className="mx-auto flex h-14 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:px-6 xl:h-16 xl:px-8">
       <Link href="/" prefetch={false} aria-label={SITE_NAME} className="min-w-0 shrink-0 rounded-ui-md">
@@ -43,6 +44,11 @@ function NavbarContent({ pathname }: { pathname: string }) {
         {toolCategories.map((category) => <NavToolGroup key={category} category={category} pathname={pathname}
           open={open === category} onToggle={() => setOpen((current) => current === category ? null : category)}
           onClose={() => setOpen((current) => current === category ? null : current)} onNavigate={() => setOpen(null)} />)}
+        <Link href="/blog" aria-current={isBlogActive ? "page" : undefined} onClick={() => setOpen(null)}
+          className={cn("ui-control flex items-center gap-1.5 rounded-ui-md px-3 text-sm font-medium hover:bg-muted", isBlogActive ? "bg-primary-soft text-primary" : "text-body")}>
+          <BookOpen aria-hidden="true" className="size-4 shrink-0" />
+          <span>{t("navItems.blog.name")}</span>
+        </Link>
         <Link href="/workspace" aria-current={pathname === "/workspace" ? "page" : undefined} onClick={() => setOpen(null)}
           className={cn("ui-control flex items-center gap-1.5 rounded-ui-md px-3 text-sm font-medium hover:bg-muted", pathname === "/workspace" ? "bg-primary-soft text-primary" : "text-body")}>
           <LayoutDashboard aria-hidden="true" className="size-4 shrink-0" />

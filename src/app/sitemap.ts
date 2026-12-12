@@ -26,6 +26,8 @@ const staticRoutes = [
   "/convert-to-png/webp",
   "/convert-to-png/svg",
   "/convert-to-svg",
+  "/convert-to-svg/png",
+  "/convert-to-svg/jpg",
   "/resize-instagram",
   "/resize-tiktok",
   "/resize-youtube",

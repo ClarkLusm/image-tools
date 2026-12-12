@@ -39,7 +39,7 @@ type FormatConvertSubpageProps = {
   locale: string;
   path: string;
   parentPath: string;
-  task: "convert-to-png" | "convert-to-jpg" | "convert-to-webp";
+  task: "convert-to-png" | "convert-to-jpg" | "convert-to-webp" | "convert-to-svg";
   accept: Record<string, string[]>;
   outputExt: string;
   outputMime: string;
