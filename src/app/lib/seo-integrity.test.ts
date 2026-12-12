@@ -13,6 +13,7 @@ describe("SEO route contracts", () => {
     for (const locale of ["en", "vi", "de"] as const) {
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/compress-image/for/gmail"))).toHaveLength(1);
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/image-workflow"))).toHaveLength(1);
+      expect(urls.filter(url => url === buildLocaleUrl(locale, "/blog"))).toHaveLength(1);
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/blog/webp-vs-jpg-vs-png"))).toHaveLength(1);
       expect(urls.filter(url => url === buildLocaleUrl(locale, "/blog/how-to-check-if-photo-has-gps"))).toHaveLength(1);
       expect(urls).not.toContain(buildLocaleUrl(locale, "/png-to-jpg"));

@@ -20,6 +20,7 @@ const routes = [
   ...staticRoutes,
   ...["10kb", "20kb", "50kb", "100kb", "200kb", "300kb", "500kb", "1mb", "2mb"].map(size => "/compress-image-to/" + size),
   ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
+  ...["webp-vs-jpg-vs-png", "how-to-upload-webp-wordpress-shopify", "what-is-exif-and-why-remove-it", "how-to-check-if-photo-has-gps"].map(slug => "/blog/" + slug),
 ];
 const localized = (prefix: string, path: string) => path === "/" ? prefix || "/" : prefix + path;
 const indexable = locales.flatMap(({ prefix }) => routes.map(path => localized(prefix, path)));
@@ -123,16 +124,32 @@ for (const locale of locales) {
     expect(privateMeta.canonical).toEqual([origin + locale.prefix + "/workspace"]);
   });
 
+  test("PNG-to-JPG links visibly to the general converter: " + locale.code, async ({ page }) => {
+    const label = {
+      en: { nav: "More JPG conversion options", link: "Convert other images to JPG" },
+      vi: { nav: "Các lựa chọn chuyển sang JPG khác", link: "Chuyển định dạng khác sang JPG" },
+      de: { nav: "Weitere JPG-Konvertierungsoptionen", link: "Andere Bilder in JPG umwandeln" },
+    }[locale.code];
+    await page.goto(localized(locale.prefix, "/convert-to-jpg/png"));
+    const options = page.getByRole("navigation", {name: label.nav});
+    const link = options.getByRole("link", {name: label.link, exact: true});
+    await expect(options).toBeVisible();
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", localized(locale.prefix, "/convert-to-jpg"));
+  });
+
   test("rendered JSON-LD aligns with localized canonical paths: " + locale.code, async ({ page, baseURL }) => {
     test.setTimeout(90_000);
     const origin = siteOrigin(baseURL);
-    for (const path of ["/", "/resize-image", "/image-workflow", "/convert-to-jpg/png", "/compress-image-to/100kb", "/compress-image/for/gmail", "/blog"]) {
+    for (const path of ["/", "/resize-image", "/image-workflow", "/convert-to-jpg/png", "/compress-image-to/100kb", "/compress-image/for/gmail", "/blog", "/blog/webp-vs-jpg-vs-png"]) {
       const route = localized(locale.prefix, path);
       await test.step(route, async () => {
         await page.goto(route);
         const scripts = page.locator('script[type="application/ld+json"]');
         const required = path === "/" ? ["BreadcrumbList", "ItemList", "FAQPage"]
-          : path === "/blog" ? ["BreadcrumbList"] : ["BreadcrumbList", "SoftwareApplication", "HowTo", "FAQPage"];
+          : path === "/blog" ? ["BreadcrumbList", "ItemList"]
+          : path.startsWith("/blog/") ? ["BreadcrumbList", "BlogPosting"]
+          : ["BreadcrumbList", "SoftwareApplication", "HowTo", "FAQPage"];
         await expect.poll(async () => {
           const raw = await scripts.allTextContents();
           return raw.map(value => {
@@ -154,7 +171,13 @@ for (const locale of locales) {
             expect(indexable).toContain(parsed.pathname);
             expect(parsed.pathname.startsWith(locale.prefix + "/")).toBe(true);
           }
-        } else if (path !== "/blog") {
+        } else if (path === "/blog") {
+          const postList = schemas.find(value => value["@type"] === "ItemList");
+          expect(postList.itemListElement).toHaveLength(4);
+        } else if (path.startsWith("/blog/")) {
+          const posting = schemas.find(value => value["@type"] === "BlogPosting");
+          expect(posting).toMatchObject({ inLanguage: locale.code, mainEntityOfPage: { "@id": origin + route } });
+        } else {
           const application = schemas.find(value => value["@type"] === "SoftwareApplication");
           const howTo = schemas.find(value => value["@type"] === "HowTo");
           expect(application).toMatchObject({ inLanguage: locale.code, url: origin + route, mainEntityOfPage: origin + route });
@@ -174,14 +197,15 @@ test("sitemap and robots expose exactly the canonical route inventory", async ({
     if (doc.querySelector("parsererror")) throw new Error("Invalid sitemap XML");
     return [...doc.getElementsByTagName("loc")].map(node => node.textContent?.trim());
   }, await response.text());
-  expect(urls).toHaveLength(138);
-  expect(new Set(urls).size).toBe(138);
+  expect(urls).toHaveLength(150);
+  expect(new Set(urls).size).toBe(150);
   expect(urls.sort()).toEqual(indexable.map(path => origin + path).sort());
   const robots = await request.get("/robots.txt", { maxRedirects: 0 });
   expect(robots.status()).toBe(200);
   const text = await robots.text();
   expect(text).toContain("User-Agent: *");
   expect(text).toContain("Allow: /");
+  expect(text).not.toMatch(/^Disallow:\s*\/(?:vi\/|de\/)?blog(?:\/|$)/m);
   expect(text).toContain("Sitemap: " + origin + "/sitemap.xml");
 });
 
@@ -220,5 +244,27 @@ test("root metadata assets remain unlocalized and unknown localized pages return
   for (const prefix of ["/vi", "/de"]) {
     const missing = await request.get(prefix + "/__p3_unknown_route__", { maxRedirects: 0, headers });
     expect(missing.status()).toBe(404);
+  }
+});
+
+
+test("unprefixed URLs ignore conflicting Accept-Language and NEXT_LOCALE", async ({ browser, baseURL }) => {
+  for (const cookieLocale of ["vi", "de"]) {
+    const context = await browser.newContext({ baseURL, locale: "de-DE", extraHTTPHeaders: { "accept-language": "vi-VN,vi;q=0.9" } });
+    try {
+      await context.addCookies([{ name: "NEXT_LOCALE", value: cookieLocale, url: baseURL! }]);
+      const page = await context.newPage();
+      for (const path of ["/", "/compress-image", "/convert-to-jpg"]) {
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        expect(new URL(page.url()).pathname).toBe(path);
+        await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      }
+      for (const [prefix, lang] of [["/vi", "vi"], ["/de", "de"]] as const) {
+        const response = await page.goto(prefix + "/compress-image");
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      }
+    } finally { await context.close(); }
   }
 });

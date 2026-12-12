@@ -93,10 +93,15 @@ describe("exact public sitemap inventory", () => {
       ...staticRoutes,
       ...["10kb", "20kb", "50kb", "100kb", "200kb", "300kb", "500kb", "1mb", "2mb"].map(size => "/compress-image-to/" + size),
       ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
+      ...["webp-vs-jpg-vs-png", "how-to-upload-webp-wordpress-shopify", "what-is-exif-and-why-remove-it", "how-to-check-if-photo-has-gps"].map(slug => "/blog/" + slug),
     ];
     const urls = ["", "/vi", "/de"].flatMap(prefix => routes.map(path => PRODUCTION_ORIGIN + (path === "/" ? prefix || "/" : prefix + path)));
-    expect(urls).toHaveLength(138);
+    expect(urls).toHaveLength(150);
     expect(validSitemapInventory([...urls].reverse(), PRODUCTION_ORIGIN)).toBe(true);
+    for (const prefix of ["", "/vi", "/de"]) {
+      expect(urls).toContain(PRODUCTION_ORIGIN + prefix + "/blog");
+      expect(urls).toContain(PRODUCTION_ORIGIN + prefix + "/blog/webp-vs-jpg-vs-png");
+    }
     const substituted = [...urls]; substituted[20] = PRODUCTION_ORIGIN + "/not-a-canonical-tool";
     expect(validSitemapInventory(substituted, PRODUCTION_ORIGIN)).toBe(false);
     const duplicates = [...urls]; duplicates[20] = duplicates[21];

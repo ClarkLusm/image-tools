@@ -6,7 +6,7 @@ import { validImageProxyQuery, validReleaseHealth, publicImageContract } from ".
 
 export const PRODUCTION_ORIGIN = "https://optimges.com";
 const locales = [{ code: "en", prefix: "" }, { code: "vi", prefix: "/vi" }, { code: "de", prefix: "/de" }];
-const pages = ["/", "/resize-image", "/image-workflow", "/convert-to-jpg", "/compress-image", "/workspace"];
+const pages = ["/", "/resize-image", "/image-workflow", "/convert-to-jpg", "/compress-image", "/blog", "/workspace"];
 // Independent release acceptance inventory; do not import the site's sitemap generator.
 const staticRoutes = [
   "/", "/compress-image", "/resize-image", "/image-workflow", "/upscale-image", "/remove-metadata",
@@ -21,6 +21,7 @@ const routes = [
   ...staticRoutes,
   ...["10kb", "20kb", "50kb", "100kb", "200kb", "300kb", "500kb", "1mb", "2mb"].map(size => "/compress-image-to/" + size),
   ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
+  ...["webp-vs-jpg-vs-png", "how-to-upload-webp-wordpress-shopify", "what-is-exif-and-why-remove-it", "how-to-check-if-photo-has-gps"].map(slug => "/blog/" + slug),
 ];
 export function validSitemapInventory(urls, origin) {
   const expected = locales.flatMap(({ prefix }) => routes.map(path => origin + localPath(prefix, path)));
