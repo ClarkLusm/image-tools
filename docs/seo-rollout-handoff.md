@@ -26,7 +26,7 @@ From a clean checkout of this PR branch, configure the *local* `NEXT_PUBLIC_IMAG
 
 Test: English `/`, `/compress-image`, `/convert-to-jpg` with `Accept-Language: vi-VN` or `de-DE` and a conflicting `NEXT_LOCALE` cookie must remain English and HTTP 200. Explicit `/vi` and `/de` must work and the language menu must navigate to the selected language. Inspect one canonical and EN/VI/DE/x-default hreflang for each, and verify `/png-to-jpg` aliases and unprefixed `/opengraph-image` still work.
 
-Placeholder blog pages at `/blog`, `/vi/blog`, `/de/blog` retain HTTP 200, `noindex, follow`, canonical and hreflang. Their URLs must **not** appear in sitemap, leaving **135** entries (from **138**); keep robots.txt permissive so Googlebot can see `noindex`. **When real articles are published**, remove `noindex` and restore exactly these three canonical blog URLs to sitemap as part of the editorial launch.
+Published blog pages at `/blog` and `/blog/<slug>` across EN (`/blog`), VI (`/vi/blog`), and DE (`/de/blog`) return HTTP 200, remain indexable with canonical and hreflang tags, and are included in `sitemap.xml` (**150** total canonical entries). Keep `robots.txt` permissive so Googlebot can crawl both tool pages and supporting blog guides.
 
 ## Search Console measurement
 The source code contains no Search Console performance evidence; do not invent baseline statistics or forecast traffic. After an approved rollout and crawl, inspect the domain property in Google Search Console:

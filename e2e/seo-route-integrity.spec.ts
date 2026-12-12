@@ -14,17 +14,17 @@ const staticRoutes = [
   "/convert-to-webp/jpg", "/convert-to-webp/png", "/convert-to-webp/svg",
   "/convert-to-png", "/convert-to-png/jpg", "/convert-to-png/webp",
   "/convert-to-png/svg", "/convert-to-svg", "/resize-instagram", "/resize-tiktok",
-  "/resize-youtube", "/resize-facebook", "/about", "/privacy", "/terms",
+  "/resize-youtube", "/resize-facebook", "/blog", "/about", "/privacy", "/terms",
 ];
 const routes = [
   ...staticRoutes,
   ...["10kb", "20kb", "50kb", "100kb", "200kb", "300kb", "500kb", "1mb", "2mb"].map(size => "/compress-image-to/" + size),
   ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
+  ...["webp-vs-jpg-vs-png", "how-to-upload-webp-wordpress-shopify", "what-is-exif-and-why-remove-it", "how-to-check-if-photo-has-gps"].map(slug => "/blog/" + slug),
 ];
 const localized = (prefix: string, path: string) => path === "/" ? prefix || "/" : prefix + path;
-const placeholderBlogs = locales.map(({prefix}) => prefix + "/blog");
 const indexable = locales.flatMap(({ prefix }) => routes.map(path => localized(prefix, path)));
-const known = new Set([...indexable, ...placeholderBlogs, ...locales.flatMap(({ prefix }) => [prefix + "/png-to-jpg", prefix + "/coming-soon", prefix + "/workspace"])]);
+const known = new Set([...indexable, ...locales.flatMap(({ prefix }) => [prefix + "/png-to-jpg", prefix + "/coming-soon", prefix + "/workspace"])]);
 
 function siteOrigin(baseURL: string | undefined) {
   return new URL(process.env.NEXT_PUBLIC_SITE_URL || baseURL || "http://localhost:3100").origin;
@@ -66,7 +66,7 @@ for (const locale of locales) {
     const origin = siteOrigin(baseURL);
     const headers = { "accept-language": "en-US,en;q=0.9" };
     const titles = new Map<string, string>();
-    for (const path of [...routes, "/blog"]) {
+    for (const path of routes) {
       const route = localized(locale.prefix, path);
       await test.step(route, async () => {
         const response = await request.get(route, { maxRedirects: 0, headers });
@@ -83,13 +83,7 @@ for (const locale of locales) {
         expect.soft(data.titles[0]?.trim() ?? "", route + " title").not.toBe("");
         expect.soft(data.description, route + " description count").toHaveLength(1);
         expect.soft(data.description[0]?.trim() ?? "", route + " description").not.toBe("");
-        if (path === "/blog") {
-          expect.soft(data.robots.join(",").toLowerCase(), route + " robots").toContain("noindex");
-          expect.soft(data.robots.join(",").toLowerCase(), route + " robots").toContain("follow");
-          expect.soft(data.robots.join(",").toLowerCase(), route + " robots").not.toContain("nofollow");
-        } else {
-          expect.soft(data.robots.join(",").toLowerCase(), route + " robots").not.toContain("noindex");
-        }
+        expect.soft(data.robots.join(",").toLowerCase(), route + " robots").not.toContain("noindex");
         expect.soft(data.graph.url.map(value => normalizeRootUrl(value, origin)), route + " og:url").toEqual([origin + route]);
         expect.soft(data.graph.locale, route + " og:locale").toEqual([locale.graph]);
         for (const values of [data.graph.title, data.graph.description, data.graph.image, data.twitter.title, data.twitter.description, data.twitter.image]) {
@@ -147,13 +141,15 @@ for (const locale of locales) {
   test("rendered JSON-LD aligns with localized canonical paths: " + locale.code, async ({ page, baseURL }) => {
     test.setTimeout(90_000);
     const origin = siteOrigin(baseURL);
-    for (const path of ["/", "/resize-image", "/image-workflow", "/convert-to-jpg/png", "/compress-image-to/100kb", "/compress-image/for/gmail", "/blog"]) {
+    for (const path of ["/", "/resize-image", "/image-workflow", "/convert-to-jpg/png", "/compress-image-to/100kb", "/compress-image/for/gmail", "/blog", "/blog/webp-vs-jpg-vs-png"]) {
       const route = localized(locale.prefix, path);
       await test.step(route, async () => {
         await page.goto(route);
         const scripts = page.locator('script[type="application/ld+json"]');
         const required = path === "/" ? ["BreadcrumbList", "ItemList", "FAQPage"]
-          : path === "/blog" ? ["BreadcrumbList"] : ["BreadcrumbList", "SoftwareApplication", "HowTo", "FAQPage"];
+          : path === "/blog" ? ["BreadcrumbList", "ItemList"]
+          : path.startsWith("/blog/") ? ["BreadcrumbList", "BlogPosting"]
+          : ["BreadcrumbList", "SoftwareApplication", "HowTo", "FAQPage"];
         await expect.poll(async () => {
           const raw = await scripts.allTextContents();
           return raw.map(value => {
@@ -175,7 +171,13 @@ for (const locale of locales) {
             expect(indexable).toContain(parsed.pathname);
             expect(parsed.pathname.startsWith(locale.prefix + "/")).toBe(true);
           }
-        } else if (path !== "/blog") {
+        } else if (path === "/blog") {
+          const postList = schemas.find(value => value["@type"] === "ItemList");
+          expect(postList.itemListElement).toHaveLength(4);
+        } else if (path.startsWith("/blog/")) {
+          const posting = schemas.find(value => value["@type"] === "BlogPosting");
+          expect(posting).toMatchObject({ inLanguage: locale.code, mainEntityOfPage: { "@id": origin + route } });
+        } else {
           const application = schemas.find(value => value["@type"] === "SoftwareApplication");
           const howTo = schemas.find(value => value["@type"] === "HowTo");
           expect(application).toMatchObject({ inLanguage: locale.code, url: origin + route, mainEntityOfPage: origin + route });
@@ -195,10 +197,9 @@ test("sitemap and robots expose exactly the canonical route inventory", async ({
     if (doc.querySelector("parsererror")) throw new Error("Invalid sitemap XML");
     return [...doc.getElementsByTagName("loc")].map(node => node.textContent?.trim());
   }, await response.text());
-  expect(urls).toHaveLength(135);
-  expect(new Set(urls).size).toBe(135);
+  expect(urls).toHaveLength(150);
+  expect(new Set(urls).size).toBe(150);
   expect(urls.sort()).toEqual(indexable.map(path => origin + path).sort());
-  for (const blog of placeholderBlogs) expect(urls).not.toContain(origin + blog);
   const robots = await request.get("/robots.txt", { maxRedirects: 0 });
   expect(robots.status()).toBe(200);
   const text = await robots.text();

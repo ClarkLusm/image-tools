@@ -38,6 +38,10 @@
       "title": "Convert to PNG",
       "description": "Convert JPG or WebP files to lossless PNG with transparency support."
     },
+    "convertToSvg": {
+      "title": "Convert to SVG",
+      "description": "Trace PNG, JPG, or WebP logos and icons into scalable SVG vectors."
+    },
     "cropImage": {
       "title": "Crop Image",
       "description": "Crop pictures online to the exact area you need."
@@ -74,7 +78,7 @@
     "compressBySizeTitle": "Compress by Size",
     "compressBySizeDescription": "Target file-size limits like 50 KB, 100 KB, or 200 KB.",
     "convertFormatsTitle": "Convert Formats",
-    "convertFormatsDescription": "Convert between PNG, JPG, JPEG, and WebP for compatibility and speed.",
+    "convertFormatsDescription": "Convert between PNG, JPG, WebP, and vector SVG for speed, transparency, and compatibility.",
     "socialPresetsTitle": "Social Presets",
     "socialPresetsDescription": "Resize for popular platforms with ready dimensions.",
     "resizeForInstagram": "Resize for Instagram",

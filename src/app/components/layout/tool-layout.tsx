@@ -1,5 +1,7 @@
 import { ReactNode } from "react";
 import Script from "next/script";
+import { ArrowRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { FAQAccordion } from "@/app/components/shared/faq-accordion";
 import ToolJsonLd from "@/app/components/seo/tool-jsonld";
 import { getRequestLanguage } from "@/app/lib/i18n-server";
@@ -40,6 +42,7 @@ export async function ToolLayout({
   children,
   steps,
   faqs,
+  relatedTools,
   collapseHeaderOnActiveImage = true,
   schemaPath,
   locale,
@@ -63,6 +66,10 @@ export async function ToolLayout({
   const localizedFaqs = faqs.map((faq) => ({
     q: translateLookupText(faq.q, languageCode, lookup),
     a: translateLookupText(faq.a, languageCode, lookup),
+  }));
+  const localizedRelatedTools = (relatedTools ?? []).map((tool) => ({
+    name: translateLookupText(tool.name, languageCode, lookup),
+    path: tool.path,
   }));
   const localizedChildren = localizeReactTree(children, languageCode, lookup);
   const faqSchema =
@@ -152,6 +159,34 @@ export async function ToolLayout({
                 </h2>
                 <FAQAccordion items={localizedFaqs} />
               </section>
+
+              {/* Related Tools */}
+              {localizedRelatedTools.length > 0 && (
+                <section className="mx-auto max-w-5xl border-t border-border pt-10">
+                  <h2 className="mb-6 text-center text-xl font-display font-bold text-foreground">
+                    {t("ui.relatedTools")}
+                  </h2>
+                  <nav
+                    aria-label={t("ui.relatedTools")}
+                    className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                  >
+                    {localizedRelatedTools.map((tool) => (
+                      <Link
+                        key={tool.path}
+                        href={tool.path}
+                        prefetch={false}
+                        className="group flex items-center justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary"
+                      >
+                        <span className="truncate">{tool.name}</span>
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                        />
+                      </Link>
+                    ))}
+                  </nav>
+                </section>
+              )}
             </div>
           </div>
         </div>

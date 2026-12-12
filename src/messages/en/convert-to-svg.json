@@ -1,12 +1,12 @@
 {
-  "metaTitle": "Convert Image to SVG Online (Free) - JPG, PNG, WebP to SVG",
-  "metaDescription": "Convert image to SVG online free. Trace JPG, PNG, and WebP into scalable SVG files for logos, icons, signatures, and simple artwork.",
-  "title": "Convert Image to SVG Online",
-  "description": "Trace JPG, PNG, and WebP into clean SVG output for logos, icons, signatures, and simple graphics that need scalable vector results.",
+  "metaTitle": "Convert PNG & JPG to SVG Online Free — Image Vectorizer Tool",
+  "metaDescription": "Convert PNG, JPG, or WebP images to scalable SVG vector files online free. True raster-to-SVG tracing for logos, icons, signatures, and flat graphics.",
+  "title": "Convert PNG & JPG to SVG",
+  "description": "Trace logos, icons, and flat graphics from PNG, JPG, or WebP into scalable SVG vectors.",
   "visualGuide": {
     "eyebrow": "Vector Tracing",
-    "title": "See how raster artwork turns into scalable SVG",
-    "description": "This workflow is built for true SVG tracing, not fake file extension swaps. Cleaner source graphics lead to cleaner vector paths."
+    "title": "See how PNG and JPG artwork turns into scalable SVG",
+    "description": "This workflow performs real raster-to-vector tracing rather than wrapping pixels in an SVG container. Cleaner source graphics produce lighter, sharper vector paths."
   },
   "imageAlts": {
     "hero": "Illustration showing a raster image being traced into SVG vector paths",

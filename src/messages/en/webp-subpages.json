@@ -1,0 +1,287 @@
+{
+  "png-to-webp": {
+    "metaTitle": "Convert PNG to WebP Without Losing Quality (Batch & Free)",
+    "metaDescription": "Convert PNG to WebP online free while keeping transparent backgrounds and crisp edges. Batch convert multiple PNG files in your browser and download as a ZIP.",
+    "title": "PNG to WebP",
+    "description": "Batch convert PNG to WebP in your browser while keeping transparency.",
+    "breadcrumbs": {
+      "home": "Home",
+      "parent": "Convert to WebP",
+      "current": "PNG to WebP"
+    },
+    "converter": {
+      "buttonLabel": "Convert PNG to WebP",
+      "note": "Keep quality at 90–100% for sharp graphics and transparent edges."
+    },
+    "steps": [
+      {
+        "title": "Upload One or Multiple PNG Files",
+        "description": "Select a single PNG or drop an entire batch of transparent icons, product cutouts, or screenshots."
+      },
+      {
+        "title": "Choose WebP Quality",
+        "description": "Use 90–95% quality to convert PNG to WebP without visible quality loss while cutting file weight sharply."
+      },
+      {
+        "title": "Download WebP or Batch ZIP",
+        "description": "Save each converted WebP immediately or export the entire batch in one ZIP archive."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Does converting PNG to WebP keep transparency?",
+        "a": "Yes. WebP supports full alpha transparency just like PNG, so transparent logos, product cutouts, and UI icons stay clean without getting a white background."
+      },
+      {
+        "q": "Can I convert PNG to WebP without losing quality?",
+        "a": "Set the quality slider to 90%–100%. At 92–95%, most screenshots, icons, and web graphics look indistinguishable from the original PNG while dropping 40–70% in file size."
+      },
+      {
+        "q": "Can I batch convert multiple PNG files to WebP?",
+        "a": "Yes. You can select or drag multiple PNG files at once. All files convert locally in your browser and can be downloaded together as a single ZIP."
+      },
+      {
+        "q": "How much smaller is WebP compared to PNG?",
+        "a": "Because PNG is strictly lossless, converting PNG to WebP typically reduces file size by 40% to 80%, especially for screenshots, hero banners, and detailed product cutouts."
+      },
+      {
+        "q": "Are my PNG files uploaded to a server?",
+        "a": "No. PNG to WebP conversion runs 100% locally in your browser, keeping your brand assets and screenshots private."
+      }
+    ],
+    "relatedTools": [
+      { "name": "JPG to WebP", "path": "/convert-to-webp/jpg" },
+      { "name": "WebP to JPG", "path": "/convert-to-jpg/webp" },
+      { "name": "Convert to WebP", "path": "/convert-to-webp" },
+      { "name": "Convert to PNG", "path": "/convert-to-png" }
+    ],
+    "quickGuide": {
+      "title": "Why Convert PNG to WebP for the Web?",
+      "description": "PNG files are great for design editing, but they are often the heaviest assets on a web page. Converting PNG to WebP keeps transparency intact while dramatically speeding up WordPress, Shopify, and landing-page load times."
+    },
+    "highlights": [
+      {
+        "title": "Full Alpha Transparency",
+        "description": "Transparent backgrounds and soft drop shadows carry over cleanly from PNG into WebP."
+      },
+      {
+        "title": "40–80% Smaller Files",
+        "description": "Replace oversized PNG screenshots and banners with fast-loading WebP files."
+      },
+      {
+        "title": "Batch PNG to WebP",
+        "description": "Drop multiple PNG files at once and download every converted WebP in one ZIP."
+      },
+      {
+        "title": "Browser-Only Privacy",
+        "description": "Conversion happens directly on your device with no server uploads or sign-up."
+      }
+    ],
+    "sections": [
+      {
+        "title": "How to Convert PNG to WebP Without Losing Quality",
+        "paragraphs": [
+          "For UI screenshots, text-heavy diagrams, and transparent logos, use a quality setting between 90% and 100%. Higher settings prevent compression halos around thin letters and flat brand colors while still saving significant bandwidth over raw PNG.",
+          "If your original PNG is wider than your website layout needs, resize it first with [Resize Image](/resize-image) so you are not shipping unnecessary pixels."
+        ]
+      },
+      {
+        "title": "When Should You Keep PNG Instead of WebP?",
+        "paragraphs": [
+          "Keep your master design files in PNG (or source vector format) when you plan to edit them repeatedly or send them to print shops and legacy desktop software. Use WebP as the final publishing export for browsers and CMS uploads.",
+          "Working with photographs instead of PNG graphics? Switch to [JPG to WebP](/convert-to-webp/jpg), or convert WebP assets back anytime with [WebP to PNG](/convert-to-png/webp) and [WebP to JPG](/convert-to-jpg/webp)."
+        ]
+      }
+    ]
+  },
+  "jpg-to-webp": {
+    "metaTitle": "Convert JPG to WebP Online Free (Batch & High Quality)",
+    "metaDescription": "Convert JPG and JPEG photos to WebP online without visible quality loss. Batch convert multiple JPG images in your browser to cut page weight by 25–35%.",
+    "title": "JPG to WebP",
+    "description": "Batch convert JPG photos into lighter, fast-loading WebP files in your browser.",
+    "breadcrumbs": {
+      "home": "Home",
+      "parent": "Convert to WebP",
+      "current": "JPG to WebP"
+    },
+    "converter": {
+      "buttonLabel": "Convert JPG to WebP",
+      "note": "80–90% quality usually keeps photos sharp while cutting 25–35% off JPG size."
+    },
+    "steps": [
+      {
+        "title": "Upload One or More JPG Photos",
+        "description": "Choose a single JPEG or drag a batch of product and blog photos into the converter."
+      },
+      {
+        "title": "Pick Your WebP Quality Level",
+        "description": "Keep quality around 85–90% for crisp photography with noticeably smaller file sizes."
+      },
+      {
+        "title": "Download WebP Files or ZIP",
+        "description": "Save your converted WebP photo instantly or grab the entire batch in one ZIP download."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "How do I convert JPG to WebP without losing quality?",
+        "a": "Keep the quality slider between 85% and 92%. WebP encodes photographic gradients more efficiently than JPEG, so an 88% WebP typically looks just as sharp as a high-quality JPG while using far fewer kilobytes."
+      },
+      {
+        "q": "Can I batch convert JPG to WebP at once?",
+        "a": "Yes. Select or drag multiple JPG or JPEG photos into the uploader, convert them all in your browser with one quality preset, and download the complete set as a ZIP."
+      },
+      {
+        "q": "How much file size do I save converting JPG to WebP?",
+        "a": "Most camera and ecommerce JPG files shrink by 25% to 35% at comparable visual quality. If your original JPG was saved at maximum quality, savings can reach 50% or more."
+      },
+      {
+        "q": "Will WebP photos work on WordPress, Shopify, and modern browsers?",
+        "a": "Yes. Chrome, Safari, Firefox, Edge, WordPress, and Shopify all support WebP natively, making JPG to WebP one of the easiest ways to improve Largest Contentful Paint (LCP)."
+      },
+      {
+        "q": "Are my photos uploaded to a server?",
+        "a": "No. JPG to WebP runs completely in your browser, so personal and client photos never leave your device."
+      }
+    ],
+    "relatedTools": [
+      { "name": "PNG to WebP", "path": "/convert-to-webp/png" },
+      { "name": "WebP to JPG", "path": "/convert-to-jpg/webp" },
+      { "name": "Convert to WebP", "path": "/convert-to-webp" },
+      { "name": "Compress Image", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Faster Photo Loading with JPG to WebP",
+      "description": "Large hero photos and product galleries are the #1 cause of slow mobile pages. Converting JPG to WebP trims file weight while preserving natural colors, skin tones, and fine texture."
+    },
+    "highlights": [
+      {
+        "title": "25–35% Smaller Than JPG",
+        "description": "Deliver sharper product and blog photos with less bandwidth on mobile networks."
+      },
+      {
+        "title": "Batch Photo Conversion",
+        "description": "Convert entire product shoots from JPG to WebP and export a ready-to-upload ZIP."
+      },
+      {
+        "title": "Better Core Web Vitals",
+        "description": "Lighter hero images directly improve Largest Contentful Paint (LCP) scores."
+      },
+      {
+        "title": "Private Local Processing",
+        "description": "Every JPEG converts directly inside your browser with zero server upload."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Best Quality Setting for JPG to WebP",
+        "paragraphs": [
+          "For most blog posts, portfolios, and ecommerce product cards, 82–90% WebP quality hits the sweet spot between visual fidelity and speed. Avoid pushing quality to 100% on already-compressed JPGs, as that can bloat the output without adding real detail.",
+          "If you also need to remove camera GPS coordinates before uploading photos publicly, clean them first with [Remove EXIF](/remove-metadata), or target an exact file budget with [Compress Image](/compress-image)."
+        ]
+      },
+      {
+        "title": "Converting Mixed Web Assets Together",
+        "paragraphs": [
+          "Working with transparent graphics alongside photos? Use [PNG to WebP](/convert-to-webp/png) to preserve alpha backgrounds, or drop mixed formats directly into the main [Convert to WebP](/convert-to-webp) tool.",
+          "Need standard JPEG files again for an email attachment or older app? Convert back anytime using [WebP to JPG](/convert-to-jpg/webp)."
+        ]
+      }
+    ]
+  },
+  "webp-to-jpg": {
+    "metaTitle": "Convert WebP to JPG Online Free (Batch & High Quality)",
+    "metaDescription": "Convert WebP images to standard JPG online free. Batch convert multiple WebP files in your browser with adjustable quality so they open in any app or editor.",
+    "title": "WebP to JPG",
+    "description": "Batch convert WebP images into universally compatible JPG files in your browser.",
+    "breadcrumbs": {
+      "home": "Home",
+      "parent": "Convert to JPG",
+      "current": "WebP to JPG"
+    },
+    "converter": {
+      "buttonLabel": "Convert WebP to JPG",
+      "note": "Use 90–95% quality to preserve detail; transparent areas are filled with white."
+    },
+    "steps": [
+      {
+        "title": "Upload One or Multiple WebP Files",
+        "description": "Select downloaded WebP images individually or in a batch."
+      },
+      {
+        "title": "Set JPG Output Quality",
+        "description": "Keep quality around 90–95% to prevent extra compression artifacts when saving as JPEG."
+      },
+      {
+        "title": "Download Standard JPG or ZIP",
+        "description": "Save compatible .jpg files individually or download the entire batch as a ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Why convert WebP to JPG?",
+        "a": "Many websites save images as WebP, which older photo viewers, Office documents, marketplace upload forms, and print services still reject. Converting WebP to JPG makes the file open cleanly almost everywhere."
+      },
+      {
+        "q": "What happens to transparent backgrounds when converting WebP to JPG?",
+        "a": "JPG does not support transparency, so transparent pixels are cleanly filled with a solid white background. If you want to keep transparency, convert WebP to PNG instead."
+      },
+      {
+        "q": "Can I convert WebP to JPG without losing quality?",
+        "a": "Keep the quality slider at 90%–95%. While JPG is a lossy format, exporting at high quality avoids visible blockiness and keeps colors faithful to the WebP source."
+      },
+      {
+        "q": "Can I batch convert multiple WebP files to JPG?",
+        "a": "Yes. Drop multiple WebP images into the uploader at once, convert them in your browser, and download every JPG together in a single ZIP file."
+      },
+      {
+        "q": "Are my WebP images uploaded to a server?",
+        "a": "No. All WebP to JPG conversions happen locally inside your browser—nothing is sent to external servers."
+      }
+    ],
+    "relatedTools": [
+      { "name": "WebP to PNG", "path": "/convert-to-png/webp" },
+      { "name": "JPG to WebP", "path": "/convert-to-webp/jpg" },
+      { "name": "PNG to WebP", "path": "/convert-to-webp/png" },
+      { "name": "Compress Image", "path": "/compress-image" }
+    ],
+    "quickGuide": {
+      "title": "Make Downloaded WebP Images Work Everywhere",
+      "description": "WebP is built for browsers, not always for desktop workflows. Convert WebP to JPG in seconds when you need a file that opens reliably in PowerPoint, email clients, legacy CMS portals, or mobile galleries."
+    },
+    "highlights": [
+      {
+        "title": "Universal Compatibility",
+        "description": "Export standard .jpg files accepted by every operating system, editor, and upload form."
+      },
+      {
+        "title": "Batch WebP to JPG",
+        "description": "Convert dozens of downloaded WebP files in one click and export them as a ZIP."
+      },
+      {
+        "title": "Clean White Matte",
+        "description": "Transparent WebP edges are automatically blended onto a crisp white background."
+      },
+      {
+        "title": "Private Browser Processing",
+        "description": "Files stay on your device—no upload waiting time and no account needed."
+      }
+    ],
+    "sections": [
+      {
+        "title": "Avoiding Quality Loss When Converting WebP to JPG",
+        "paragraphs": [
+          "Because both WebP and JPG use lossy compression, saving at a low JPEG setting can introduce extra softness. Keeping the slider at 90–95% preserves sharp detail while still keeping file sizes reasonable for email and document sharing.",
+          "If your WebP image has a transparent logo or cutout that you need to keep transparent, use [WebP to PNG](/convert-to-png/webp) instead of JPG."
+        ]
+      },
+      {
+        "title": "Next Steps After Converting to JPG",
+        "paragraphs": [
+          "Need the final JPG under a strict portal limit like 100 KB or 200 KB? Continue straight into [Compress Image](/compress-image) or [Resize Image](/resize-image).",
+          "Preparing assets to upload back onto a fast website later? Switch them to modern web delivery with [JPG to WebP](/convert-to-webp/jpg) or [PNG to WebP](/convert-to-webp/png)."
+        ]
+      }
+    ]
+  }
+}

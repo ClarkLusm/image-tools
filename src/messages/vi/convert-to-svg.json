@@ -1,12 +1,12 @@
 {
-  "metaTitle": "Chuyển ảnh sang SVG online miễn phí - JPG, PNG, WebP sang SVG",
-  "metaDescription": "Chuyển ảnh sang SVG online miễn phí. Chuyển ảnh JPG, PNG và WebP thành SVG có thể phóng to thu nhỏ linh hoạt cho logo, biểu tượng, chữ ký và đồ họa đơn giản.",
-  "title": "Chuyển ảnh sang SVG online",
-  "description": "Chuyển ảnh JPG, PNG và WebP thành SVG cho logo, biểu tượng, chữ ký và đồ họa đơn giản khi bạn cần đầu ra vector dễ phóng to thu nhỏ hơn.",
+  "metaTitle": "Chuyển PNG, JPG sang SVG online miễn phí — Dò nét ảnh thành Vector",
+  "metaDescription": "Chuyển ảnh PNG, JPG, WebP sang file vector SVG online miễn phí. Dò nét vector thật cho logo, biểu tượng, chữ ký và đồ họa phẳng sắc nét khi phóng to.",
+  "title": "Chuyển PNG & JPG sang SVG",
+  "description": "Dò nét logo, icon và đồ họa phẳng từ PNG, JPG, WebP thành file vector SVG sắc nét.",
   "visualGuide": {
     "eyebrow": "Dò nét vector",
-    "title": "Xem cách ảnh bitmap được dò nét thành SVG dễ phóng to thu nhỏ",
-    "description": "Quy trình này được tối ưu cho việc dò nét hình khối thật, không phải kiểu đổi đuôi tệp giả. Ảnh nguồn càng sạch thì các đường vector đầu ra càng đẹp."
+    "title": "Xem cách ảnh PNG và JPG được dò nét thành SVG sắc nét",
+    "description": "Quy trình này thực hiện dò nét bitmap sang vector thật chứ không nhúng ảnh pixel vào vỏ SVG. Ảnh nguồn càng sạch thì đường vector đầu ra càng nhẹ và mượt."
   },
   "imageAlts": {
     "hero": "Minh họa quá trình dò nét ảnh bitmap thành các đường SVG vector",

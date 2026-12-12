@@ -38,6 +38,10 @@
       "title": "In PNG konvertieren",
       "description": "JPG- oder WebP-Dateien in verlustfreies PNG mit Transparenzunterstützung umwandeln."
     },
+    "convertToSvg": {
+      "title": "In SVG konvertieren",
+      "description": "PNG-, JPG- oder WebP-Logos und Icons in skalierbare SVG-Vektoren nachzeichnen."
+    },
     "cropImage": {
       "title": "Bild zuschneiden",
       "description": "Bilder online exakt auf den benötigten Bereich zuschneiden."
@@ -74,7 +78,7 @@
     "compressBySizeTitle": "Nach Zielgröße komprimieren",
     "compressBySizeDescription": "Dateigrößen wie 50 KB, 100 KB oder 200 KB gezielt erreichen.",
     "convertFormatsTitle": "Formate konvertieren",
-    "convertFormatsDescription": "Zwischen PNG, JPG, JPEG und WebP für Kompatibilität und Geschwindigkeit wechseln.",
+    "convertFormatsDescription": "Zwischen PNG, JPG, WebP und Vektor-SVG für Geschwindigkeit, Transparenz und Kompatibilität wechseln.",
     "socialPresetsTitle": "Social-Presets",
     "socialPresetsDescription": "Für beliebte Plattformen mit fertigen Abmessungen skalieren.",
     "resizeForInstagram": "Für Instagram skalieren",

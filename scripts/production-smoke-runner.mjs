@@ -15,12 +15,13 @@ const staticRoutes = [
   "/convert-to-webp/jpg", "/convert-to-webp/png", "/convert-to-webp/svg",
   "/convert-to-png", "/convert-to-png/jpg", "/convert-to-png/webp",
   "/convert-to-png/svg", "/convert-to-svg", "/resize-instagram", "/resize-tiktok",
-  "/resize-youtube", "/resize-facebook", "/about", "/privacy", "/terms",
+  "/resize-youtube", "/resize-facebook", "/blog", "/about", "/privacy", "/terms",
 ];
 const routes = [
   ...staticRoutes,
   ...["10kb", "20kb", "50kb", "100kb", "200kb", "300kb", "500kb", "1mb", "2mb"].map(size => "/compress-image-to/" + size),
   ...["email-attachments", "gmail", "whatsapp", "telegram", "shopify-product", "etsy-listing", "wordpress", "linkedin-banner"].map(slug => "/compress-image/for/" + slug),
+  ...["webp-vs-jpg-vs-png", "how-to-upload-webp-wordpress-shopify", "what-is-exif-and-why-remove-it", "how-to-check-if-photo-has-gps"].map(slug => "/blog/" + slug),
 ];
 export function validSitemapInventory(urls, origin) {
   const expected = locales.flatMap(({ prefix }) => routes.map(path => origin + localPath(prefix, path)));
@@ -104,7 +105,7 @@ export function validMetadata(data, locale, path, origin) {
     data.description.length === 1 && !!data.description[0].trim() &&
     data.canonical.length === 1 && cleanRoot(data.canonical[0], origin) === expected &&
     JSON.stringify(actual.sort()) === JSON.stringify(alternate.sort()) &&
-    (["/workspace", "/blog"].includes(path) ? data.robots.includes("noindex") && (path !== "/blog" || (data.robots.includes("follow") && !data.robots.includes("nofollow"))) : !data.robots.includes("noindex"));
+    (path === "/workspace" ? data.robots.includes("noindex") : !data.robots.includes("noindex"));
 }
 
 export async function runSmoke(browser, { origin, expectedSha }) {

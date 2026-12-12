@@ -44,6 +44,7 @@ export default async function Page({
       showQuality
       sourceIcon={FileImage}
       content={content}
+      blogCluster="webp"
     />
   );
 }

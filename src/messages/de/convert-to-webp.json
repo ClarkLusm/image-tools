@@ -1,8 +1,8 @@
 {
-  "metaTitle": "Bild online in WebP konvertieren (kostenlos) - JPG-zu-WebP-Konverter",
-  "metaDescription": "Bild kostenlos online in WebP konvertieren. Nutze diesen JPG-zu-WebP-Konverter für kleinere Website-Bilder, schnellere Ladezeiten und moderne Bildoptimierungs-Workflows.",
-  "title": "Bild online in WebP konvertieren",
-  "description": "JPG, PNG, GIF oder SVG in WebP umwandeln, ideal für kleinere Dateien, schnellere Ladezeiten und modernere Bildauslieferung im Web.",
+  "metaTitle": "Bilder stapelweise ohne Qualitätsverlust in WebP konvertieren (Kostenlos)",
+  "metaDescription": "PNG, JPG, GIF oder SVG online ohne sichtbaren Qualitätsverlust in WebP umwandeln. Mehrere Bilder im Browser stapelweise konvertieren und als ZIP herunterladen.",
+  "title": "Bilder in WebP umwandeln",
+  "description": "JPG, PNG, GIF oder SVG direkt im Browser stapelweise und qualitätsgenau in WebP konvertieren.",
   "breadcrumbs": {
     "home": "Startseite",
     "current": "In WebP konvertieren"
@@ -13,127 +13,131 @@
   },
   "steps": [
     {
-      "title": "Quelldatei hochladen",
-      "description": "Wähle die JPG-, PNG-, GIF- oder SVG-Datei aus, die du in WebP umwandeln möchtest."
+      "title": "Einzelne oder mehrere Bilder hochladen",
+      "description": "Ziehe JPG-, PNG-, GIF- oder SVG-Dateien einzeln oder im Stapel hinein, um sie in WebP umzuwandeln."
     },
     {
-      "title": "WebP-Qualität festlegen",
-      "description": "Passe die Ausgabequalität an, um sichtbare Qualität und Dateigröße auszubalancieren."
+      "title": "WebP-Qualität wählen (Details erhalten)",
+      "description": "Wähle 85–95 % Qualität, um Bilder ohne sichtbaren Qualitätsverlust in WebP umzuwandeln und dennoch deutlich Platz zu sparen."
     },
     {
-      "title": "WebP-Datei herunterladen",
-      "description": "Speichere das konvertierte WebP-Bild für Websites, Produktseiten, Blogs oder Apps."
+      "title": "Einzeldatei oder Batch-ZIP herunterladen",
+      "description": "Speichere einzelne WebP-Bilder oder lade den gesamten Stapel als ZIP für WordPress, Shopify oder Webprojekte herunter."
     }
   ],
   "faqs": [
     {
-      "q": "Was ist das WebP-Format?",
-      "a": "WebP ist ein modernes Bildformat, das die Dateigröße reduziert und gleichzeitig eine starke sichtbare Qualität beibehält. Besonders nützlich ist es für Websites, weil leichtere Bilder die Seitengeschwindigkeit, Nutzererfahrung und Performance auf Mobil- und Desktop-Geräten verbessern können."
+      "q": "Wie konvertiere ich Bilder ohne Qualitätsverlust in WebP?",
+      "a": "Stelle den Qualitätsregler für Fotos auf 85–95 % oder für scharfe UI-Grafiken und Screenshots auf 95–100 %. Bei 90 % behält WebP feine Details ohne sichtbare Artefakte bei und erzeugt dennoch deutlich kleinere Dateien als JPG oder PNG."
     },
     {
-      "q": "Wann sollte ich JPG in WebP umwandeln?",
-      "a": "Wandle JPG in WebP um, wenn dein Ziel eine schnellere Website-Auslieferung mit kleineren Dateien ist. Das ist ein praktischer Schritt für Blogs, Landingpages, E-Commerce-Galerien und contentlastige Seiten, bei denen das Bildgewicht Ladezeit und UX beeinflusst."
+      "q": "Kann ich mehrere Bilder gleichzeitig im Stapel in WebP umwandeln?",
+      "a": "Ja. Wähle einfach mehrere JPG-, PNG-, GIF- oder SVG-Dateien aus oder ziehe sie in den Uploader. Alle Bilder werden lokal im Browser mit derselben Qualität konvertiert und lassen sich gemeinsam als ZIP herunterladen."
+    },
+    {
+      "q": "Wann sollte ich PNG oder JPG in WebP konvertieren?",
+      "a": "Konvertiere PNG oder JPG in WebP, sobald die Bilder im Web veröffentlicht werden — etwa in Blogs, auf Landingpages, in WordPress oder in Shopify-Shops. Kleinere WebP-Dateien verbessern Core Web Vitals (LCP) und mobile Ladezeiten."
     },
     {
       "q": "Unterstützt WebP Transparenz?",
-      "a": "Ja. WebP kann Transparenz bewahren, weshalb es oft mit PNG verglichen wird. Dadurch ist es flexibler als JPG, wenn du kleinere Dateien möchtest, ohne transparente Hintergründe aufzugeben."
+      "a": "Ja. WebP unterstützt vollständige Alpha-Transparenz wie PNG, erzeugt aber meist deutlich kleinere Dateien. Dadurch eignet sich PNG zu WebP ideal für transparente Logos, Produktfreisteller und Icons."
     },
     {
       "q": "Ist WebP besser als JPG oder PNG?",
-      "a": "WebP ist oft besser für die Web-Auslieferung, weil es kleinere Dateien bei guter Qualität erzeugen kann. JPG ist weiterhin stärker für maximale Kompatibilität in älteren Workflows, und PNG bleibt für bestimmte Grafiken ein einfaches Bearbeitungsformat. WebP ist besonders stark, wenn das finale Ziel das Web ist."
+      "a": "Für die Web-Auslieferung ist WebP meist überlegen, weil Dateien bei gleicher sichtbarer Qualität kleiner ausfallen. JPG bleibt praktisch für ältere Programme oder E-Mails, PNG für die verlustfreie Bearbeitung. Für den Rückweg gibt es unseren WebP-zu-JPG-Konverter."
     },
     {
-      "q": "Werden meine Dateien hochgeladen?",
-      "a": "Nein. Die Konvertierung läuft lokal in deinem Browser, daher bleibt das Quellbild während des WebP-Konvertierungsprozesses auf deinem Gerät."
+      "q": "Werden meine Dateien auf einen Server hochgeladen?",
+      "a": "Nein. Sowohl Einzel- als auch Batch-Konvertierungen in WebP laufen vollständig lokal in deinem Browser."
     }
   ],
   "relatedTools": [
-    { "name": "In JPG konvertieren", "path": "/convert-to-jpg" },
-    { "name": "In PNG konvertieren", "path": "/convert-to-png" },
-    { "name": "Bild komprimieren", "path": "/compress-image" },
-    { "name": "Bildgröße ändern", "path": "/resize-image" }
+    { "name": "PNG in WebP", "path": "/convert-to-webp/png" },
+    { "name": "JPG in WebP", "path": "/convert-to-webp/jpg" },
+    { "name": "WebP in JPG", "path": "/convert-to-jpg/webp" },
+    { "name": "Bild komprimieren", "path": "/compress-image" }
   ],
   "sourceLinks": [
     {
-      "title": "JPG zu WebP",
-      "description": "JPEG-Bilder in WebP umwandeln, ideal für leichtere Website-Auslieferung.",
-      "path": "/convert-to-webp/jpg"
-    },
-    {
-      "title": "PNG zu WebP",
-      "description": "PNG-Dateien in WebP umwandeln und Transparenz erhalten.",
+      "title": "PNG in WebP",
+      "description": "PNG-Bilder mit Transparenz und scharfen Kanten in WebP umwandeln.",
       "path": "/convert-to-webp/png"
     },
     {
-      "title": "SVG zu WebP",
-      "description": "SVG-Grafiken in WebP rastern, passend für moderne Web-Workflows.",
-      "path": "/convert-to-webp/svg"
+      "title": "JPG in WebP",
+      "description": "JPG-Fotos für 25–35 % leichtere Webseiten in WebP umwandeln.",
+      "path": "/convert-to-webp/jpg"
+    },
+    {
+      "title": "WebP in JPG",
+      "description": "Mehr Kompatibilität nötig? WebP zurück in Standard-JPG konvertieren.",
+      "path": "/convert-to-jpg/webp"
     }
   ],
   "quickGuide": {
-    "title": "Kurzanleitung zur WebP-Konvertierung",
-    "description": "Wenn du nur die Kurzfassung brauchst: WebP ist das richtige Format, wenn Website-Performance wichtig ist. Es eignet sich besonders für Blogs, Landingpages, Produktlisten und medienlastige Seiten, bei denen leichtere Bilder die Ladegeschwindigkeit verbessern."
+    "title": "So konvertierst du Bilder stapelweise ohne Qualitätsverlust in WebP",
+    "description": "WebP liefert kleinere Dateien als JPG und PNG bei hoher Bildschärfe. Mit einer einheitlichen Qualitätseinstellung wandelst du Produktgalerien, Blog-Screenshots und Landingpage-Assets direkt im Browser um."
   },
   "highlights": [
     {
-      "title": "Ideal für Websites",
-      "description": "WebP ist für moderne Website-Auslieferung gebaut, bei der das Bildgewicht Seitengeschwindigkeit und UX beeinflusst."
+      "title": "Stapelkonvertierung + ZIP",
+      "description": "Lade Dutzende PNG- oder JPG-Bilder gleichzeitig hoch und lade alle WebP-Dateien als einzelnes ZIP herunter."
     },
     {
-      "title": "Kleinere Dateigröße",
-      "description": "WebP erzeugt oft kleinere Dateien als JPG oder PNG und behält dennoch eine starke sichtbare Qualität."
+      "title": "Kein sichtbarer Qualitätsverlust",
+      "description": "Justiere den Qualitätsregler (85–100 %), damit Texturen, Schrift und Kanten gestochen scharf bleiben."
     },
     {
-      "title": "Transparenz-Unterstützung",
-      "description": "WebP kann transparente Pixel beibehalten und ist dadurch für viele Web-Asset-Workflows flexibler als JPG."
+      "title": "Transparenz bleibt erhalten",
+      "description": "Transparente Hintergründe bleiben beim Konvertieren von PNG-Grafiken und Freistellern in WebP erhalten."
     },
     {
-      "title": "Modernes Auslieferungsformat",
-      "description": "WebP ist oft am stärksten als finales Veröffentlichungsformat, wenn die Bearbeitung bereits abgeschlossen ist."
+      "title": "100 % Browser-Datenschutz",
+      "description": "Jede Konvertierung läuft lokal auf deinem Gerät — ohne Upload-Warteschlange, Wasserzeichen oder Konto."
     }
   ],
   "gridOne": [
     {
-      "title": "Was ist das WebP-Format?",
+      "title": "Ohne Qualitätsverlust in WebP konvertieren",
       "paragraphs": [
-        "WebP ist ein modernes Bildformat zur Verbesserung der Web-Performance. Praktisch bietet es Website-Betreibern, Entwicklern und Content-Teams eine Möglichkeit, leichtere Bilder auszuliefern, ohne sich auf deutlich ältere Format-Kompromisse verlassen zu müssen. Deshalb sind Suchanfragen wie image to WebP converter und jpg to webp meist performancegetrieben.",
-        "WebP ist nicht immer das beste Arbeitsformat für Bearbeitung, aber oft eines der besten Endformate für die Auslieferung. Genau dieser Unterschied steckt hinter vielen Bild-SEO- und Website-Optimierungs-Workflows."
+        "Eine häufige Sorge beim Wechsel von JPG oder PNG zu WebP ist möglicher Schärfeverlust. Durch die effizientere Komprimierung von WebP entspricht eine Qualität von 85–92 % meist der sichtbaren Schärfe eines guten JPGs bei 25–35 % kleinerer Datei.",
+        "Für Logos, UI-Screenshots und transparente Grafiken empfiehlt sich der Start über [PNG in WebP](/convert-to-webp/png) bei 90–100 % Qualität. Kanten und Alpha-Transparenz bleiben sauber erhalten, während die Dateigröße drastisch sinkt."
       ]
     },
     {
-      "title": "Wann solltest du WebP verwenden?",
+      "title": "Batch-Konvertierung in WebP für schnellere Websites",
       "paragraphs": [
-        "Nutze WebP, wenn Web-Performance das Hauptziel ist. Das Format ist eine starke Wahl für Blog-Bilder, E-Commerce-Produktgrids, Landingpages, CMS-Uploads, Dokumentationsseiten und andere Umgebungen, in denen zu viele schwere Bilder die Seite ausbremsen.",
-        "Wenn du das Bild noch wiederholt bearbeitest, können PNG oder JPG die einfacheren Zwischenformate sein. Sobald das Asset veröffentlichungsbereit ist, wird WebP oft zum besseren finalen Export."
+        "Bilder einzeln zu optimieren bremst das Veröffentlichen in WordPress, Shopify oder Online-Shops aus. Mit der Stapelkonvertierung verarbeitest du ganze Ordner in einem Durchgang mit konsistenter Qualität und lädst das fertige ZIP herunter.",
+        "Für Fotogalerien nutze die spezialisierte Ansicht [JPG in WebP](/convert-to-webp/jpg). Falls Partner oder ältere Apps später klassische JPEGs brauchen, wechselst du jederzeit mit [WebP in JPG](/convert-to-jpg/webp) zurück."
       ]
     }
   ],
   "gridTwo": [
     {
-      "title": "WebP vs. JPG - Welches ist besser?",
+      "title": "WebP vs. JPG — Welches Format ist besser?",
       "paragraphs": [
-        "WebP ist oft besser für moderne Web-Auslieferung, weil es die Dateigröße aggressiver reduzieren kann. JPG bleibt stärker, wenn du universelle Kompatibilität oder ein einfacheres Übergabeformat brauchst. Wenn deine Hauptfrage Publishing-Effizienz ist, gewinnt oft WebP. Wenn deine Hauptfrage Kompatibilität ist, bleibt JPG meist sicherer.",
-        "Das bedeutet, dass ein gesunder Bild-Workflow mit [JPG](/convert-to-jpg) für Bearbeitung oder Kundenübergabe beginnen und mit WebP für die finale Web-Ausgabe enden kann."
+        "WebP gewinnt für moderne Websites, weil alle gängigen Browser es unterstützen und Seiten spürbar schneller laden. JPG bleibt sinnvoll für ältere Desktop-Programme, E-Mail-Anhänge oder Druckübergaben mit maximaler Kompatibilität.",
+        "Ein bewährter Workflow: Behalte Arbeits- oder Kundendateien als [JPG](/convert-to-jpg) und exportiere WebP-Versionen im Stapel gezielt für die Web-Auslieferung."
       ]
     },
     {
-      "title": "WebP vs. PNG - Welches solltest du wählen?",
+      "title": "WebP vs. PNG — Was solltest du wählen?",
       "paragraphs": [
-        "PNG ist oft besser als sauberes Bearbeitungsformat, besonders für Grafiken, Screenshots und transparente Assets. WebP ist oft besser als leichtes Auslieferungsformat für Websites. Wenn das Asset noch Design-Arbeit braucht, kann [PNG](/convert-to-png) die klügere Zwischenwahl sein.",
-        "Wenn das Asset veröffentlichungsbereit ist und Seitengeschwindigkeit zählt, wird WebP attraktiver. In diesem Sinn ist PNG oft das Arbeitsformat und WebP das finale Veröffentlichungsformat."
+        "PNG ist ideal, solange Grafiken, Screenshots oder transparente Assets noch bearbeitet werden. Sobald die Grafik fertig ist, behält die Umwandlung von [PNG](/convert-to-png) in WebP die Transparenz bei und reduziert die Ladegröße stark.",
+        "Wenn du Vektorgrafiken für das Web rastern möchtest, steht dir zusätzlich [SVG in WebP](/convert-to-webp/svg) zur Verfügung."
       ]
     }
   ],
   "howTo": {
-    "title": "So konvertierst du Bilder in WebP",
+    "title": "Empfohlene WebP-Qualitätseinstellungen",
     "paragraphs": [
-      "Lade das Quellbild hoch, wähle die WebP-Qualität und lade das Ergebnis herunter. Wenn das Bild zusätzlich neue Abmessungen braucht, nutze [Bildgröße ändern](/resize-image). Wenn du Ausgabeformate vergleichen möchtest, probiere [In JPG konvertieren](/convert-to-jpg) oder [In PNG konvertieren](/convert-to-png). Für noch leichtere Auslieferungsdateien kombiniere das Ergebnis mit [Bild komprimieren](/compress-image)."
+      "Starte mit 85–90 % Qualität für Blog-Fotos und Shop-Banner oder 92–100 % für feine Schrift und UI-Screenshots. Bei zu großen Pixelmaßen nutze vorab [Bildgröße ändern](/resize-image) oder kombiniere den Export mit [Bild komprimieren](/compress-image) sowie [In JPG konvertieren](/convert-to-jpg) und [In PNG konvertieren](/convert-to-png)."
     ]
   },
   "workflow": {
-    "title": "Baue einen Web-Performance-Workflow rund um WebP",
+    "title": "Einen schnellen Web-Workflow rund um WebP aufbauen",
     "paragraphs": [
-      "WebP funktioniert am besten als Teil eines vollständigen Bild-Workflows. Kombiniere [Größenänderung](/resize-image), [Komprimierung](/compress-image), [JPG-Konvertierung](/convert-to-jpg) und [PNG-Konvertierung](/convert-to-png), damit deine Bilder vor der Veröffentlichung leicht und gestochen scharf bleiben."
+      "Die größten Ladezeitgewinne entstehen durch passende Abmessungen plus modernes Format: passe übergroße Dateien über [Größenänderung](/resize-image) an, reduziere unnötige Bytes per [Komprimierung](/compress-image) und wechsle bei Bedarf auf [JPG](/convert-to-jpg) oder [PNG](/convert-to-png)."
     ]
   }
 }

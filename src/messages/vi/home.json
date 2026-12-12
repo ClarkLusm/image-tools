@@ -38,6 +38,10 @@
       "title": "Chuyển sang PNG",
       "description": "Chuyển file JPG hoặc WebP sang PNG lossless có hỗ trợ nền trong suốt."
     },
+    "convertToSvg": {
+      "title": "Chuyển sang SVG",
+      "description": "Dò nét logo và biểu tượng PNG, JPG, WebP thành file vector SVG sắc nét."
+    },
     "cropImage": {
       "title": "Cắt ảnh",
       "description": "Cắt ảnh online đúng vùng bạn cần."
@@ -74,7 +78,7 @@
     "compressBySizeTitle": "Nén theo dung lượng",
     "compressBySizeDescription": "Nhắm tới các mốc dung lượng như 50 KB, 100 KB hoặc 200 KB.",
     "convertFormatsTitle": "Chuyển đổi định dạng",
-    "convertFormatsDescription": "Chuyển đổi giữa PNG, JPG, JPEG và WebP để tối ưu tương thích và tốc độ.",
+    "convertFormatsDescription": "Chuyển đổi giữa PNG, JPG, WebP và vector SVG để tối ưu tốc độ, nền trong suốt và tương thích.",
     "socialPresetsTitle": "Mẫu kích thước mạng xã hội",
     "socialPresetsDescription": "Đổi kích thước cho các nền tảng phổ biến với kích thước dựng sẵn.",
     "resizeForInstagram": "Đổi kích thước cho Instagram",
