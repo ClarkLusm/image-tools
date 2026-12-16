@@ -95,23 +95,9 @@ export default function RemoveBackgroundClient() {
   );
   return <div data-tool-active-image={source ? "true" : undefined} className="min-w-0">
     {!source && <p className="mx-auto mb-4 max-w-xl text-center text-sm text-body">{limitNote}</p>}
-    <div className={source ? "grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-6" : "mx-auto max-w-3xl"}>
-      <div className="min-w-0 space-y-3">
-        <Uploader key={editor.resetKey} onFileSelect={select} accept={ACCEPT} maxSizeMB={20}
-          processingLocation="local" isProcessing={busy} interactivePreview={Boolean(result)}
-          previewLabel={result ? tr("Before / After", "Trước / Sau", "Vorher / Nachher") : undefined}
-          previewContent={source && result && source.dimensions
-            ? <ComparisonCanvas key={source.url} beforeUrl={source.url} afterUrl={result.url} beforeDimensions={source.dimensions} afterDimensions={result.dimensions} backgroundOptions compactControls />
-            : source && !error && (!ready || updating) ? <div className="flex min-h-48 w-full flex-col items-center justify-center gap-3 px-3 text-center" role="status">
-              <Loader2 aria-hidden="true" className="size-8 animate-spin text-primary motion-reduce:animate-none" />
-              <p className="font-semibold">{ready ? tr("Removing background…", "Đang xóa nền…", "Hintergrund wird entfernt…") : tr("Reading image…", "Đang đọc ảnh…", "Bild wird gelesen…")}</p>
-              <p className="text-xs text-muted-foreground">{tr("Processing on your device", "Đang xử lý trên thiết bị", "Verarbeitung auf deinem Gerät")}</p>
-            </div> : undefined} />
-        {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
-        {source && result && updating && <ToolFeedback tone="processing">{tr("Updating preview… The last successful result stays visible.", "Đang cập nhật xem trước… Kết quả thành công trước vẫn được hiển thị.", "Vorschau wird aktualisiert… Das letzte erfolgreiche Ergebnis bleibt sichtbar.")}</ToolFeedback>}
-      </div>
-      {source && <div className="min-w-0 space-y-3">
-        <Card className="space-y-3">
+    <div className={source ? "grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-3" : "mx-auto max-w-3xl"}>
+      {source && (
+        <Card className={result ? "space-y-3 lg:col-start-2 lg:row-start-1" : "row-start-2 space-y-3 lg:col-start-2 lg:row-start-1"}>
           {result && <>
             <h2 role="status" className="flex items-center gap-2 text-base font-semibold">
               <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-success" />
@@ -130,6 +116,22 @@ export default function RemoveBackgroundClient() {
           {result && !updating && (stale || error) && <Button className="w-full" variant="secondary" onClick={applyCurrent}>{tr("Apply settings", "Áp dụng thiết lập", "Einstellungen anwenden")}</Button>}
           <Button className="w-full" variant="secondary" disabled={busy} onClick={reset}>{tr("Process Another", "Xử lý ảnh khác", "Weiteres Bild bearbeiten")}</Button>
         </Card>
+      )}
+      <div className={source ? "min-w-0 space-y-3 lg:col-start-1 lg:row-start-1 lg:row-span-2" : "min-w-0 space-y-3"}>
+        <Uploader key={editor.resetKey} onFileSelect={select} accept={ACCEPT} maxSizeMB={20}
+          processingLocation="local" isProcessing={busy} interactivePreview={Boolean(result)}
+          previewLabel={result ? tr("Before / After", "Trước / Sau", "Vorher / Nachher") : undefined}
+          previewContent={source && result && source.dimensions
+            ? <ComparisonCanvas key={source.url} beforeUrl={source.url} afterUrl={result.url} beforeDimensions={source.dimensions} afterDimensions={result.dimensions} backgroundOptions compactControls />
+            : source && !error && (!ready || updating) ? <div className="flex min-h-48 w-full flex-col items-center justify-center gap-3 px-3 text-center" role="status">
+              <Loader2 aria-hidden="true" className="size-8 animate-spin text-primary motion-reduce:animate-none" />
+              <p className="font-semibold">{ready ? tr("Removing background…", "Đang xóa nền…", "Hintergrund wird entfernt…") : tr("Reading image…", "Đang đọc ảnh…", "Bild wird gelesen…")}</p>
+              <p className="text-xs text-muted-foreground">{tr("Processing on your device", "Đang xử lý trên thiết bị", "Verarbeitung auf deinem Gerät")}</p>
+            </div> : undefined} />
+        {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
+        {source && result && updating && <ToolFeedback tone="processing">{tr("Updating preview… The last successful result stays visible.", "Đang cập nhật xem trước… Kết quả thành công trước vẫn được hiển thị.", "Vorschau wird aktualisiert… Das letzte erfolgreiche Ergebnis bleibt sichtbar.")}</ToolFeedback>}
+      </div>
+      {source && <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-start-2">
         {ready && <Card>
           <details>
             <summary className={summaryClass}>{tr("Refine edges", "Tinh chỉnh đường viền", "Kanten verfeinern")}</summary>

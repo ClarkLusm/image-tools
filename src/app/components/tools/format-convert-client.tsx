@@ -8,7 +8,7 @@ import { Button, IconButton } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { Slider } from "@/app/components/ui/slider";
 import { ToolWorkspace } from "@/app/components/shared/tool-workspace";
-import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
+import { ResultActions } from "@/app/components/shared/result-actions";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
@@ -202,14 +202,15 @@ export default function FormatConvertClient({
           <p className="text-xs text-muted-foreground">{pickText(locale, { en: "Existing results keep their applied quality until converted again.", vi: "Kết quả hiện có giữ chất lượng đã áp dụng cho đến khi chuyển đổi lại.", de: "Vorhandene Ergebnisse behalten ihre Qualität bis zur erneuten Konvertierung." })}</p>
           {changed.length > 0 && <Button variant="secondary" className="w-full" disabled={busy || zipBusy} onClick={() => void run(changed)}>{reconvertLabel} ({changed.length})</Button>}
         </Card>
-      ) : undefined} actions={items.length > 0 ? (
-        <ToolActionBar>
-          {!auto && pending.length > 0 && <Button disabled={busy || zipBusy} onClick={() => void run(pending)}>{buttonLabel ?? pickText(locale, { en: "Convert", vi: "Chuyển đổi", de: "Konvertieren" })} ({pending.length})</Button>}
-          {failed.length > 0 && <Button variant="secondary" disabled={busy || zipBusy} onClick={() => void run(failed)}>{retryLabel} ({failed.length})</Button>}
-          <Button variant="secondary" disabled={busy || zipBusy} onClick={clear}>{pickText(locale, { en: "Clear list", vi: "Xóa danh sách", de: "Liste leeren" })}</Button>
-          {done.length > 0 && <Button disabled={busy || zipBusy} loading={zipBusy} onClick={() => void downloadResults()}><Download aria-hidden="true" className="size-4" />{done.length > 1 ? zipLabel : downloadLabel}</Button>}
-        </ToolActionBar>
       ) : undefined}>
+        {items.length > 0 && (
+          <ResultActions>
+            {done.length > 0 && <Button disabled={busy || zipBusy} loading={zipBusy} onClick={() => void downloadResults()}><Download aria-hidden="true" className="size-4" />{done.length > 1 ? zipLabel : downloadLabel}</Button>}
+            {!auto && pending.length > 0 && <Button disabled={busy || zipBusy} onClick={() => void run(pending)}>{buttonLabel ?? pickText(locale, { en: "Convert", vi: "Chuyển đổi", de: "Konvertieren" })} ({pending.length})</Button>}
+            {failed.length > 0 && <Button variant="secondary" disabled={busy || zipBusy} onClick={() => void run(failed)}>{retryLabel} ({failed.length})</Button>}
+            <Button variant="secondary" disabled={busy || zipBusy} onClick={clear}>{pickText(locale, { en: "Clear list", vi: "Xóa danh sách", de: "Liste leeren" })}</Button>
+          </ResultActions>
+        )}
         <Uploader processingLocation={task === "convert-to-svg" ? "server" : "local"}
           onFileSelect={(file) => selectFiles([file])} onFilesSelect={selectFiles}
           accept={accept} maxFiles={10} showSelectedPreview={false} isProcessing={busy || zipBusy}

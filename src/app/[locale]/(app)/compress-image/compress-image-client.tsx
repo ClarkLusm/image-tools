@@ -15,7 +15,7 @@ import { downloadZip } from "@/lib/zip-utils";
 import { Button, IconButton } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { ToolWorkspace } from "@/app/components/shared/tool-workspace";
-import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
+import { ResultActions } from "@/app/components/shared/result-actions";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
 import { BatchFileRow, FileStatus } from "@/app/components/shared/batch-file-row";
@@ -559,16 +559,16 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
     : pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" });
 
   return (
-    <ToolWorkspace className="space-y-4" settings={settings}
-      actions={!compact && completedCount > 0 ? (
-        <ToolActionBar>
-          <Button className="w-full sm:w-auto" disabled={!isBatchComplete || zipBusy} loading={zipBusy} onClick={() => void downloadGroup(completedJobs)}>
-            <Download aria-hidden="true" className="size-5" />
-            {completedCount > 1 ? pickText(locale, { en: "Download All (ZIP)", vi: "Tải tất cả (ZIP)", de: "Alle herunterladen (ZIP)" }) : pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}
-          </Button>
-        </ToolActionBar>
-      ) : undefined}>
+    <ToolWorkspace className="space-y-4" settings={settings}>
       <div data-tool-active-image={jobs.length > 0 ? "true" : undefined} className="space-y-4">
+        {!compact && completedCount > 0 && (
+          <ResultActions>
+            <Button disabled={!isBatchComplete || zipBusy} loading={zipBusy} onClick={() => void downloadGroup(completedJobs)}>
+              <Download aria-hidden="true" className="size-5" />
+              {completedCount > 1 ? pickText(locale, { en: "Download All (ZIP)", vi: "Tải tất cả (ZIP)", de: "Alle herunterladen (ZIP)" }) : pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}
+            </Button>
+          </ResultActions>
+        )}
         {compactActive && (
           <Card className="space-y-3 p-3 sm:p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
