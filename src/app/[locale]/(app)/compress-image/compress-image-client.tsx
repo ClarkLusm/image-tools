@@ -547,9 +547,20 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
     />
   );
 
+  const compactActive = compact && jobs.length > 0;
+  const compactStatus = isPending
+    ? pickText(locale, { en: `Compressing: ${completedCount}/${jobs.length} ready`, vi: `Đang nén: ${completedCount}/${jobs.length} ảnh đã xong`, de: `Komprimierung: ${completedCount}/${jobs.length} fertig` })
+    : pickText(locale, { en: `${completedCount}/${jobs.length} compressed`, vi: `${completedCount}/${jobs.length} ảnh đã nén`, de: `${completedCount}/${jobs.length} komprimiert` });
+  const compactFailureStatus = failedCount > 0
+    ? pickText(locale, { en: ` · ${failedCount} failed`, vi: ` · ${failedCount} lỗi`, de: ` · ${failedCount} fehlgeschlagen` })
+    : "";
+  const compactDownloadLabel = completedCount > 1
+    ? pickText(locale, { en: `Download ZIP (${completedCount} images)`, vi: `Tải ZIP (${completedCount} ảnh)`, de: `ZIP herunterladen (${completedCount} Bilder)` })
+    : pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" });
+
   return (
     <ToolWorkspace className="space-y-4" settings={settings}
-      actions={completedCount > 0 ? (
+      actions={!compact && completedCount > 0 ? (
         <ToolActionBar>
           <Button className="w-full sm:w-auto" disabled={!isBatchComplete || zipBusy} loading={zipBusy} onClick={() => void downloadGroup(completedJobs)}>
             <Download aria-hidden="true" className="size-5" />
@@ -558,12 +569,35 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
         </ToolActionBar>
       ) : undefined}>
       <div data-tool-active-image={jobs.length > 0 ? "true" : undefined} className="space-y-4">
+        {compactActive && (
+          <Card className="space-y-3 p-3 sm:p-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <p role="status" className="text-sm font-semibold text-body">{compactStatus}{compactFailureStatus}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                {completedCount > 0 && (
+                  <Button className="w-full sm:w-auto" disabled={!isBatchComplete || zipBusy} loading={zipBusy} onClick={() => void downloadGroup(completedJobs)}>
+                    <Download aria-hidden="true" className="size-5" />
+                    {compactDownloadLabel}
+                  </Button>
+                )}
+                {isBatchComplete && retryableJobs.length > 0 && (
+                  <Button variant="secondary" disabled={zipBusy} onClick={() => retryJobs(retryableJobs)}>
+                    {pickText(locale, { en: `Retry failed (${retryableJobs.length})`, vi: `Thử lại ảnh lỗi (${retryableJobs.length})`, de: `Fehlgeschlagene erneut versuchen (${retryableJobs.length})` })}
+                  </Button>
+                )}
+              </div>
+            </div>
+            {isPending && <ProgressBar value={overallProgress} label={progressLabel} />}
+          </Card>
+        )}
         <Uploader processingLocation="server" onFileSelect={(file) => handleUploaderSelection([file])}
           onFilesSelect={handleUploaderSelection} accept={COMPRESS_ACCEPT} isProcessing={isPending || zipBusy}
-          maxFiles={0} maxSizeMB={10} maxTotal={50} showSelectedPreview={false} />
+          maxFiles={0} maxSizeMB={10} maxTotal={50} showSelectedPreview={false}
+          selectButtonLabel={compact ? pickText(locale, { en: "Choose images to compress", vi: "Chọn ảnh để nén nhanh", de: "Bilder zum Komprimieren auswählen" }) : undefined}
+          compactButtonLabel={compactActive ? pickText(locale, { en: "Add images", vi: "Thêm ảnh", de: "Bilder hinzufügen" }) : undefined} />
         {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
         {jobs.length > 0 && <>
-          <Card className="space-y-3">
+          {!compact && <Card className="space-y-3">
             <h2 className="text-base font-semibold">{progressLabel}</h2>
             <p role="status" className="text-sm text-body">{pickText(locale, {
               en: `${completedCount} of ${jobs.length} completed · ${failedCount} failed`,
@@ -575,7 +609,7 @@ export default function CompressImageClient({ compact = false }: { compact?: boo
               label={progressLabel}
               tone={failedCount > 0 ? (completedCount > 0 ? "warning" : "error") : "primary"}
             />
-          </Card>
+          </Card>}
           {completedCount > 0 && <ResultSummary metrics={[
             { label: pickText(locale, { en: "Original", vi: "Gốc", de: "Original" }), value: formatBytes(aggregateStats.originalBytes) },
             { label: pickText(locale, { en: "Output", vi: "Đầu ra", de: "Ausgabe" }), value: formatBytes(aggregateStats.compressedBytes) },

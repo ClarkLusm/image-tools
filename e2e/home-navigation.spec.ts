@@ -154,10 +154,10 @@ test("brand links still open the localized homepage with its quick compressor", 
   await header.getByRole("link", { name: "Optimges", exact: true }).click();
   await expect(page).toHaveURL(/\/de\/?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Kostenlose Online-Bildtools", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Bilder auswählen", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Bilder zum Komprimieren auswählen", exact: true })).toBeEnabled();
   await page.goto("/vi/resize-image");
   await page.locator("footer").getByRole("link", { name: "Optimges", exact: true }).click();
   await expect(page).toHaveURL(/\/vi\/?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Bộ công cụ ảnh trực tuyến miễn phí", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Chọn ảnh", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Chọn ảnh để nén nhanh", exact: true })).toBeEnabled();
 });
