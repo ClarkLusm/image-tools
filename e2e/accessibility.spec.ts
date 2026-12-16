@@ -119,7 +119,7 @@ for (const scheme of ["light", "dark"] as const) test(`shared text tokens meet n
 test("reduced motion disables nonessential animations and transitions", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const picker = page.getByRole("button", { name: "Select images", exact: true });
+  const picker = page.getByRole("button", { name: "Choose images to compress", exact: true });
   await expect(picker).toBeEnabled();
   const duration = await picker.evaluate((element) => parseFloat(getComputedStyle(element).transitionDuration));
   expect(duration).toBeLessThanOrEqual(0.00001);

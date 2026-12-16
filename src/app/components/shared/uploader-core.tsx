@@ -29,6 +29,8 @@ export interface UploaderProps {
   showSelectedPreview?: boolean;
   topRightAction?: ReactNode;
   processingLocation?: "local" | "server";
+  selectButtonLabel?: string;
+  compactButtonLabel?: string;
 }
 
 const DEFAULT_ACCEPT = {
@@ -48,6 +50,7 @@ export function UploaderCore({
   className, isProcessing = false, maxFiles = 1, aside, asideClassName,
   previewContent, previewLabel, interactivePreview = false, maxTotal = 0,
   showSelectedPreview = true, topRightAction, processingLocation,
+  selectButtonLabel, compactButtonLabel,
 }: UploaderProps) {
   const locale = useLocale();
   const helpId = useId();
@@ -176,9 +179,10 @@ export function UploaderCore({
     return () => window.removeEventListener("paste", listener);
   }, []);
 
-  const selectLabel = multiple
+  const compactPicker = Boolean(compactButtonLabel) && !hasPreview;
+  const selectLabel = compactButtonLabel ?? selectButtonLabel ?? (multiple
     ? pickText(locale, { en: "Select images", vi: "Chọn ảnh", de: "Bilder auswählen" })
-    : pickText(locale, { en: "Select image", vi: "Chọn ảnh", de: "Bild auswählen" });
+    : pickText(locale, { en: "Select image", vi: "Chọn ảnh", de: "Bild auswählen" }));
   const replaceLabel = multiple
     ? pickText(locale, { en: "Select different images", vi: "Chọn các ảnh khác", de: "Andere Bilder wählen" })
     : pickText(locale, { en: "Select different image", vi: "Chọn ảnh khác", de: "Anderes Bild wählen" });
@@ -205,14 +209,15 @@ export function UploaderCore({
               accept={nativeAccept || undefined} multiple={multiple} disabled={isProcessing} onChange={onNativeSelection} />}
             {topRightAction && <div className="flex justify-end px-3 pt-3">{topRightAction}</div>}
             {!hasPreview ? (
-              <div className="flex flex-col items-center gap-3 px-4 py-8 text-center sm:px-8 sm:py-12">
-                <div className="flex size-12 items-center justify-center rounded-ui-lg bg-primary-soft text-primary sm:size-14">
+              <div className={cn("flex items-center justify-center text-center", compactPicker ? "gap-2 px-3 py-2" : "flex-col gap-3 px-4 py-8 sm:px-8 sm:py-12")}>
+                <div className={cn("size-12 items-center justify-center rounded-ui-lg bg-primary-soft text-primary sm:size-14", compactPicker ? "hidden" : "flex")}>
                   <UploadCloud aria-hidden="true" className="size-7" />
                 </div>
-                <Button onClick={openPicker} disabled={pickerDisabled} aria-describedby={helpId} className="w-full max-w-64 sm:w-auto">
+                <Button onClick={openPicker} disabled={pickerDisabled} aria-describedby={helpId}
+                  variant={compactPicker ? "secondary" : undefined} className={compactPicker ? undefined : "w-full max-w-64 sm:w-auto"}>
                   {selectLabel}
                 </Button>
-                <p className="text-sm text-body">
+                <p className={cn("text-sm text-body", compactPicker && !isDragActive && "hidden sm:block")}>
                   {isDragActive
                     ? (multiple
                       ? pickText(locale, { en: "Drop images here", vi: "Thả ảnh vào đây", de: "Bilder hier ablegen" })
@@ -221,7 +226,7 @@ export function UploaderCore({
                       ? pickText(locale, { en: "or drag and drop images here", vi: "hoặc kéo thả ảnh vào đây", de: "oder Bilder hierher ziehen" })
                       : pickText(locale, { en: "or drag and drop an image here", vi: "hoặc kéo thả ảnh vào đây", de: "oder ein Bild hierher ziehen" }))}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className={cn("text-xs text-muted-foreground", compactPicker && "sr-only")}>
                   {pickText(locale, { en: "Or paste an image anywhere on this page (Ctrl/⌘+V).", vi: "Hoặc dán ảnh từ bộ nhớ tạm bất cứ lúc nào (Ctrl/⌘+V).", de: "Oder füge jederzeit ein Bild aus der Zwischenablage ein (Strg/⌘+V)." })}
                 </p>
               </div>
@@ -276,7 +281,7 @@ export function UploaderCore({
                 )}
               </div>
             )}
-            <div id={helpId} className="flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-border px-3 py-3 text-center text-xs text-muted-foreground">
+            <div id={helpId} className={cn("flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-border px-3 text-center text-xs text-muted-foreground", compactPicker ? "py-1.5" : "py-3")}>
               {formats && <span>{formats}</span>}
               <span>{pickText(locale, { en: `Max ${maxSizeMB} MB per file`, vi: `Tối đa ${maxSizeMB} MB mỗi tệp`, de: `Max. ${maxSizeMB} MB pro Datei` })}</span>
               {limit > 1 && <span>{pickText(locale, { en: `Up to ${limit} files`, vi: `Tối đa ${limit} tệp`, de: `Bis zu ${limit} Dateien` })}</span>}
@@ -289,7 +294,7 @@ export function UploaderCore({
               ? pickText(locale, { en: "Image processing takes place on your device.", vi: "Ảnh được xử lý trên thiết bị của bạn.", de: "Die Bildverarbeitung erfolgt auf deinem Gerät." })
               : pickText(locale, { en: "Images are uploaded to the server for processing.", vi: "Ảnh được gửi đến máy chủ để xử lý.", de: "Bilder werden zur Verarbeitung auf den Server hochgeladen." })}
           </p>}
-          {isProcessing && <ToolFeedback tone="processing">{pickText(locale, { en: "Processing images…", vi: "Đang xử lý ảnh…", de: "Bilder werden verarbeitet…" })}</ToolFeedback>}
+          {isProcessing && !compactPicker && <ToolFeedback tone="processing">{pickText(locale, { en: "Processing images…", vi: "Đang xử lý ảnh…", de: "Bilder werden verarbeitet…" })}</ToolFeedback>}
           {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
         </div>
         {hasAside && <Card className={cn("min-w-0", asideClassName)}>{aside}</Card>}
