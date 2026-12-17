@@ -1,14 +1,14 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { Download, X } from "lucide-react";
 import { Uploader } from "@/app/components/shared/uploader";
 import { Button, IconButton, buttonVariants } from "@/app/components/ui/button";
 import { Card } from "@/app/components/ui/card";
 import { ToolWorkspace } from "@/app/components/shared/tool-workspace";
-import { ToolActionBar } from "@/app/components/shared/tool-action-bar";
+import { ResultActions } from "@/app/components/shared/result-actions";
 import { ToolFeedback } from "@/app/components/shared/tool-feedback";
 import { BatchFileRow, FileStatus, type BatchStatus } from "@/app/components/shared/batch-file-row";
 import { ProgressBar } from "@/app/components/shared/batch-progress";
@@ -28,11 +28,13 @@ const ACCEPT = { "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"], "image/
 
 export default function TargetCompressClient({ targetSizeKB, targetLabel }: TargetCompressClientProps) {
   const locale = useLocale();
+  const overTargetNoteId = useId();
   const exportNames = useBatchExportNames(`compressed-${targetSizeKB}kb.zip`);
   const targetSizeBytes = targetSizeKB * 1024;
   const [jobs, setJobs] = useState<FileJob[]>([]);
   const manager = useBatchManager(jobs);
-  const [busy, setBusy] = useState(false);
+  const [operation, setOperation] = useState<"compress" | "retry" | null>(null);
+  const busy = operation !== null;
   const [zipBusy, setZipBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const jobsRef = useRef<FileJob[]>([]);
@@ -79,7 +81,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
     const controller = new AbortController();
     activeRef.current = controller;
     const ids = new Set(selected.map((job) => job.id));
-    setBusy(true);
+    setOperation(selected.every(job => job.status === "failed") ? "retry" : "compress");
     setError(null);
     commitJobs(jobsRef.current.map((job) => ids.has(job.id) ? { ...job, status: "processing", progress: 0, blob: undefined, error: undefined } : job));
     const failureLabel = pickText(locale, { en: "Compression failed for this file.", vi: "Nén thất bại cho tệp này.", de: "Die Komprimierung dieser Datei ist fehlgeschlagen." });
@@ -117,7 +119,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
     } finally {
       if (activeRef.current === controller) {
         activeRef.current = null;
-        setBusy(false);
+        setOperation(null);
       }
     }
   }
@@ -175,15 +177,42 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
           vi: `${extreme || aggressive} tệp cần giảm dung lượng ${extreme ? "rất " : ""}mạnh. Chất lượng có thể giảm rõ rệt.`,
           de: `${extreme || aggressive} Datei(en) müssen ${extreme ? "sehr " : ""}stark verkleinert werden. Die Qualität kann merklich sinken.`,
         })}</p>}
-        {failed.length > 0 && <Button variant="secondary" className="w-full" disabled={busy || zipBusy} onClick={() => void run(failed)}>{retryLabel} ({failed.length})</Button>}
-      </Card>} actions={jobs.length > 0 ? (
-        <ToolActionBar>
-          {pending.length > 0 && <Button disabled={busy || zipBusy} onClick={() => void run(pending)}>{pickText(locale, { en: `Compress to ${targetLabel}`, vi: `Nén về ${targetLabel}`, de: `Auf ${targetLabel} komprimieren` })}</Button>}
-          <Button variant="secondary" disabled={busy || zipBusy} onClick={clear}>{pickText(locale, { en: "Clear list", vi: "Xóa danh sách", de: "Liste leeren" })}</Button>
-          {done.length > 0 && <Button disabled={busy || zipBusy} loading={zipBusy} onClick={() => void downloadResults()}><Download aria-hidden="true" className="size-4" />{done.length > 1 ? pickText(locale, { en: "Download All (ZIP)", vi: "Tải tất cả (ZIP)", de: "Alle herunterladen (ZIP)" }) : pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}</Button>}
-        </ToolActionBar>
-      ) : undefined}>
-        <Uploader processingLocation="server" onFileSelect={(file) => selectFiles([file])} onFilesSelect={selectFiles} accept={ACCEPT} maxFiles={10} showSelectedPreview={false} isProcessing={busy || zipBusy} />
+      </Card>}>
+        {jobs.length > 0 && (
+          <ResultActions note={<>
+            {over > 0 && (
+              <p id={overTargetNoteId} role="status" className="text-sm text-warning">
+                {pickText(locale, {
+                  en: `${over} file(s) stayed above ${targetLabel}. Download includes these files.`,
+                  vi: `${over} tệp vẫn vượt ${targetLabel}. Kết quả tải xuống bao gồm cả các tệp vượt mốc.`,
+                  de: `${over} Datei(en) liegen über ${targetLabel}. Sie sind im Download enthalten.`,
+                })}
+              </p>
+            )}
+            {busy || zipBusy ? (
+              <p role="status" className="text-sm text-body">{operation === "retry"
+                ? pickText(locale, { en: "Retrying failed images…", vi: "Đang thử lại ảnh lỗi…", de: "Fehlgeschlagene Bilder werden erneut verarbeitet…" })
+                : zipBusy ? pickText(locale, { en: "Preparing ZIP…", vi: "Đang tạo ZIP…", de: "ZIP wird erstellt…" })
+                  : pickText(locale, { en: "Compressing images…", vi: "Đang nén ảnh…", de: "Bilder werden komprimiert…" })}
+              </p>
+            ) : failed.length > 0 && (
+              <p role="status" className="text-sm text-warning">
+                {pickText(locale, {
+                  en: failed.length + " of " + jobs.length + " images failed. Retry processes only those images.",
+                  vi: failed.length + "/" + jobs.length + " ảnh nén thất bại. Thử lại chỉ xử lý các ảnh lỗi.",
+                  de: failed.length + " von " + jobs.length + " Bildern sind fehlgeschlagen. Nur diese werden erneut verarbeitet.",
+                })}
+              </p>
+            )}
+          </>}>
+            {done.length > 0 && <Button disabled={busy || zipBusy} loading={zipBusy} aria-describedby={over > 0 ? overTargetNoteId : undefined} onClick={() => void downloadResults()}><Download aria-hidden="true" className="size-4" />{done.length > 1 ? pickText(locale, { en: "Download All (ZIP)", vi: "Tải tất cả (ZIP)", de: "Alle herunterladen (ZIP)" }) : pickText(locale, { en: "Download Image", vi: "Tải ảnh xuống", de: "Bild herunterladen" })}</Button>}
+            {pending.length > 0 && <Button variant={done.length ? "secondary" : undefined} disabled={busy || zipBusy} onClick={() => void run(pending)}>{pickText(locale, { en: `Compress to ${targetLabel}`, vi: `Nén về ${targetLabel}`, de: `Auf ${targetLabel} komprimieren` })}</Button>}
+            {failed.length > 0 && <Button variant={done.length || pending.length ? "secondary" : undefined} disabled={busy || zipBusy} onClick={() => void run(failed)}>{retryLabel} ({failed.length})</Button>}
+            <Button variant="secondary" disabled={busy || zipBusy} onClick={clear}>{pickText(locale, { en: "Clear list", vi: "Xóa danh sách", de: "Liste leeren" })}</Button>
+          </ResultActions>
+        )}
+        <Uploader processingLocation="server" onFileSelect={(file) => selectFiles([file])} onFilesSelect={selectFiles} accept={ACCEPT} maxFiles={10} showSelectedPreview={false} isProcessing={busy || zipBusy}
+          compactButtonLabel={jobs.length > 0 ? pickText(locale, { en: "Replace image batch", vi: "Thay lô ảnh", de: "Bilderstapel ersetzen" }) : undefined} />
         {jobs.length > 0 && <p className="text-xs text-muted-foreground">{pickText(locale, { en: "Selecting new images replaces this batch.", vi: "Chọn ảnh mới sẽ thay thế danh sách hiện tại.", de: "Eine neue Auswahl ersetzt diesen Stapel." })}</p>}
         {error && <ToolFeedback tone="error">{error}</ToolFeedback>}
         {jobs.length > 0 && <>
@@ -223,7 +252,7 @@ export default function TargetCompressClient({ targetSizeKB, targetLabel }: Targ
               </>} />} />
           </section>
           {over > 0 && <Card className="space-y-3">
-            <p className="text-sm text-warning">{pickText(locale, { en: `${over} file(s) stayed above target. Try resizing, cropping or changing format first.`, vi: `${over} tệp vẫn vượt mục tiêu. Hãy thử đổi kích thước, cắt ảnh hoặc đổi định dạng trước.`, de: `${over} Datei(en) liegen über dem Ziel. Versuche zuerst eine Größenänderung, einen Zuschnitt oder einen Formatwechsel.` })}</p>
+            <p className="text-sm text-warning">{pickText(locale, { en: `Try resizing, cropping or changing format to reduce file size further.`, vi: `Hãy thử đổi kích thước, cắt ảnh hoặc đổi định dạng để giảm dung lượng thêm.`, de: `Versuche eine Größenänderung, einen Zuschnitt oder einen Formatwechsel, um Dateien weiter zu verkleinern.` })}</p>
             <div className="flex flex-wrap gap-2">
               <Link href="/resize-image" className={buttonVariants({ variant: "secondary", size: "compact" })}>{pickText(locale, { en: "Resize Image", vi: "Đổi kích thước ảnh", de: "Größe ändern" })}</Link>
               <Link href="/crop-image" className={buttonVariants({ variant: "secondary", size: "compact" })}>{pickText(locale, { en: "Crop Image", vi: "Cắt ảnh", de: "Bild zuschneiden" })}</Link>

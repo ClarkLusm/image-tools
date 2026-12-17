@@ -40,7 +40,7 @@ test("P4 integrated dark workflow uses saved slots, queued output, export naming
   await expect(results.getByText("Ready", { exact: true })).toBeVisible();
   await page.getByRole("textbox", { name: "File name prefix", exact: true }).fill("audit");
   const pending = page.waitForEvent("download");
-  await results.getByRole("button", { name: "Download Image", exact: true }).click();
+  await page.getByRole("region", { name: "Workflow actions" }).getByRole("button", { name: "Download Image", exact: true }).click();
   const download = await pending;
   expect(download.suggestedFilename()).toBe("audit_private-audit_workflow.png");
   const bytes = await readFile((await download.path())!);
