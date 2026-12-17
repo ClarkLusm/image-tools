@@ -43,7 +43,7 @@ test("local workflow reorders steps, processes a batch and exports actual JPEG Z
   await page.getByRole("textbox", { name: "File name prefix", exact: true }).fill("site");
   await page.getByRole("textbox", { name: "ZIP file name (without extension)", exact: true }).fill("assets");
   const pending = page.waitForEvent("download");
-  await results.getByRole("button", { name: "Download All (ZIP)", exact: true }).click();
+  await page.getByRole("region", { name: "Workflow actions" }).getByRole("button", { name: "Download All (ZIP)", exact: true }).click();
   const download = await pending;
   expect(download.suggestedFilename()).toBe("assets.zip");
   const zip = await JSZip.loadAsync(await readFile((await download.path())!));
@@ -57,7 +57,7 @@ test("local workflow reorders steps, processes a batch and exports actual JPEG Z
   await test.info().attach("workflow-mobile", { body: await page.screenshot(), contentType: "image/png" });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole("spinbutton", { name: "Maximum width (px)", exact: true }).fill("20");
-  await expect(results.getByRole("button", { name: "Download All (ZIP)" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Workflow actions" }).getByRole("button", { name: "Download All (ZIP)" })).toHaveCount(0);
   await expect(results.getByText("Waiting", { exact: true })).toHaveCount(2);
 });
 
@@ -81,7 +81,7 @@ test("local workflow isolates a corrupt image and saves only validated settings 
   await expect(results.getByText("Failed — check format, dimensions or browser support.", { exact: true })).toBeVisible();
   await expect(results.getByText("Ready", { exact: true })).toBeVisible();
   const pending = page.waitForEvent("download");
-  await results.getByRole("button", { name: "Download Image", exact: true }).click();
+  await page.getByRole("region", { name: "Workflow actions" }).getByRole("button", { name: "Download Image", exact: true }).click();
   const output = await pending;
   expect(output.suggestedFilename()).toBe("valid_workflow.png");
   const bytes = await readFile((await output.path())!);
@@ -90,6 +90,7 @@ test("local workflow isolates a corrupt image and saves only validated settings 
   await page.evaluate(() => localStorage.setItem("optimges.workflow.v1", JSON.stringify([{ kind: "resize", width: 99999 }])));
   await page.getByRole("button", { name: "Load preset", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "No valid saved preset." })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Workflow actions" }).getByRole("button", { name: "Download Image", exact: true })).toBeEnabled();
   await expect(page.getByRole("spinbutton", { name: "Maximum width (px)", exact: true })).toHaveValue("32");
 });
 
